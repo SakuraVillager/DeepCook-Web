@@ -148,10 +148,12 @@ export function Modal({
   title,
   children,
   onClose,
+  className = '',
 }: {
   title: string
   children: ReactNode
   onClose: () => void
+  className?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -161,7 +163,7 @@ export function Modal({
   }, [])
   return (
     <dialog
-      className="k-modal"
+      className={`k-modal ${className}`.trim()}
       ref={ref}
       onCancel={(event) => { event.preventDefault(); onClose() }}
       onClick={(e) => {

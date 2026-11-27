@@ -17,6 +17,7 @@ import { Empty, Flip } from './ui'
 import { useAccount } from './useAccount'
 import { readCloudUser, saveCloudUser, userScope } from './account-api'
 import { AccountPage } from './AccountPage'
+import { AiAssistant } from './AiAssistant'
 import { accountPagePath } from './account-routes'
 
 function currentRoute() {
@@ -432,6 +433,7 @@ export default function KitchenApp() {
           {!reader && !authPage && (
             <Footer homeHref="../index.html" assetPrefix="../" />
           )}
+          {!authPage && <AiAssistant key={accountId ?? 'guest'} recipe={recipe} />}
           {message && (
             <div key={message.key} className="k-toast" role="status">
               <span>{message.text}</span>
