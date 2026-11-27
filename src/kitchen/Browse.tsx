@@ -3,16 +3,18 @@ import { useKitchen } from './context'
 import { filterRecipes } from './domain'
 import { CATEGORIES, REGIONS, type Filter, type Recipe } from './types'
 import { Empty, Flip, Heading, Photo, Star } from './ui'
-import { recommendRecipes } from './food-recommendations'
+import { effectiveFoodProfile, hasFoodAnswers, rankedRecommendations } from './food-recommendations'
 
 export function RecipeCard({
   recipe,
   number,
   onRemove,
+  reason,
 }: {
   recipe: Recipe
   number: number
   onRemove?: () => void
+  reason?: string
 }) {
   const { go, user, favorite, ready } = useKitchen(),
     saved = user.favorites.some((f) => f.recipeId === recipe.id)
@@ -48,6 +50,7 @@ export function RecipeCard({
           {recipe.categories.slice(0, 2).join(' · ')}
           <span>{recipe.servings}</span>
         </p>
+        {reason && <p className="k-card__reason">{reason}</p>}
         <button
           className={`k-icon k-card__star ${saved ? 'is-saved' : ''}`}
           disabled={!ready}
@@ -143,10 +146,12 @@ export function Browse({
     filter.time ||
     filter.difficulty,
   )
-  const featured =
+  const foodProfile = useMemo(() => effectiveFoodProfile(user),
+    [user.foodSetup.profile, user.profile.likes, user.profile.avoids])
+  const featured = useMemo(() =>
     mode === 'discover' && !searching
-      ? recommendRecipes([...catalog, ...user.recipes], user.foodSetup.profile)
-      : []
+      ? rankedRecommendations([...catalog, ...user.recipes], foodProfile)
+      : [], [mode, searching, catalog, user.recipes, foodProfile])
   const settings = {
     discover: ['01', 'FIND YOUR DISH', '今天，想做点什么？'],
     favorites: ['02', 'SAVED FOR LATER', '收藏好菜，慢慢下厨。'],
@@ -268,16 +273,17 @@ export function Browse({
       {featured.length > 0 && (
         <section className="k-featured">
           <div className="k-section-label">
-            <span className="label">{user.foodSetup.profile.cuisines.length || user.foodSetup.profile.allergens?.length || user.foodSetup.profile.goals.length ? 'MADE FOR YOUR KITCHEN / 为你推荐' : 'TONIGHT’S TABLE / 今晚的灵感'}</span>
+            <span className="label">{hasFoodAnswers(foodProfile) ? 'MADE FOR YOUR KITCHEN / 为你推荐' : 'TONIGHT’S TABLE / 今晚的灵感'}</span>
             <span className="label">SELECTED {String(featured.length).padStart(2, '0')}</span>
           </div>
           <div className="k-featured__track">
-            {featured.map((r, i) => (
-              <RecipeCard key={r.id} recipe={r} number={i + 1} />
+            {featured.map(({ recipe, reasons }, i) => (
+              <RecipeCard key={recipe.id} recipe={recipe} number={i + 1} reason={reasons.slice(0, 2).join(' · ')} />
             ))}
           </div>
         </section>
       )}
+      {mode === 'discover' && !searching && hasFoodAnswers(foodProfile) && featured.length === 0 && <div className="k-notice">暂时没有符合当前饮食限制的推荐。你仍可搜索全部菜谱，并在下厨前核对食材。</div>}
       <section>
         <div className="k-section-label">
           <h2>

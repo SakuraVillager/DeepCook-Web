@@ -283,7 +283,7 @@ export function Profile({ focusFood = false }: { focusFood?: boolean }) {
           <span className="label">TASTE NOTES</span>
           <h2>喜欢的，与不想吃的。</h2>
           <p>
-            先记下常吃偏好；下方的饮食设置会用于首页推荐，搜索仍可浏览全部菜谱。
+            口味、忌口与饮食设置会共同调整首页推荐，搜索仍可浏览全部菜谱。
           </p>
         </div>
         <div>

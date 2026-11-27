@@ -1,3 +1,5 @@
+import { FoodWarning } from './FoodWarning'
+import { effectiveFoodProfile } from './food-recommendations'
 import { useEffect, useRef, useState } from 'react'
 import { useCommunity } from './useCommunity'
 import { useRecipeInteractions } from './Community'
@@ -109,6 +111,7 @@ export function RecipeView({ recipe }: { recipe?: Recipe }) {
             ))}
           </div>
           <p>{recipe.description}</p>
+          <FoodWarning recipe={recipe} profile={effectiveFoodProfile(user)} />
           <div className="k-metadata">
             <div>
               <span>参考用时</span>

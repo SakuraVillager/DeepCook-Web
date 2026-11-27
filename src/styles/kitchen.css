@@ -1770,3 +1770,11 @@
     height: 40px;
   }
 }
+
+.k-food-warning { margin: 20px 0; padding: 18px 20px; border: 1px solid var(--line); border-left: 3px solid var(--yolk); background: var(--paper-3); }
+.k-food-warning.has-conflict { border-left-color: var(--chili); }
+.k-food-warning h2 { margin: 0 0 10px; font-size: 15px; line-height: 1.6; }
+.k-food-warning p, .k-food-warning li { font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
+.k-food-warning p { margin-top: 8px; color: var(--muted); }
+.k-food-warning ul { padding-left: 18px; list-style: disc; }
+.k-card .k-card__reason { display: block; margin-top: 10px; padding-right: 0; font-size: 11px; line-height: 1.7; color: var(--olive); }
