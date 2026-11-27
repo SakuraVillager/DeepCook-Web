@@ -1,3 +1,4 @@
+import { ServingsPicker, useServings } from './ServingsPicker'
 import { FoodWarning } from './FoodWarning'
 import { effectiveFoodProfile } from './food-recommendations'
 import { useEffect, useRef, useState } from 'react'
@@ -10,9 +11,10 @@ import { isMine, lines, recordVisit, safeUrl, visible } from './domain'
 import type { Recipe } from './types'
 import { Empty, Flip, Modal, Photo, Star } from './ui'
 
-export function RecipeView({ recipe }: { recipe?: Recipe }) {
+export function RecipeView({ recipe: original }: { recipe?: Recipe }) {
+  const { recipe, selection, select } = useServings(original)
   const { go, user, commit, favorite, ready, notify } = useKitchen()
-  const community = useCommunity(recipe)
+  const community = useCommunity(original)
   const interactions = useRecipeInteractions({
     recipeId: recipe?.id ?? '',
     community,
@@ -128,10 +130,11 @@ export function RecipeView({ recipe }: { recipe?: Recipe }) {
               </b>
             </div>
             <div>
-              <span>原始份量</span>
+              <span>{selection ? '当前份量' : '原始份量'}</span>
               <b className="k-servings">{recipe.servings}</b>
             </div>
           </div>
+          <ServingsPicker key={`${original!.id}/${original!.version}`} original={original!} selection={selection} select={select} />
           {interactions.rating}
           <RecipeNutrition nutrition={community.content.nutrition} />
           <div className="k-detail-actions">
@@ -207,12 +210,12 @@ export function RecipeView({ recipe }: { recipe?: Recipe }) {
           <div className="k-section-title">
             <span className="label">01 / INGREDIENTS</span>
             <h2>先备好，这些。</h2>
-            <p>材料用量按原文保留 · {recipe.servings}</p>
+            <p>当前材料用量 · {recipe.servings}</p>
           </div>
           <div className="k-ingredient-sheet">
             <div className="k-ingredient-sheet__head">
               <span className="label">WHAT YOU’LL NEED</span>
-              <span>原始用量</span>
+              <span>{selection ? '换算用量' : '原始用量'}</span>
             </div>
             <ul className="k-ingredients">
               {recipe.ingredients.map((i) => (
@@ -223,7 +226,7 @@ export function RecipeView({ recipe }: { recipe?: Recipe }) {
               ))}
             </ul>
             <p className="k-ingredient-sheet__note">
-              用量与份量保留原文，未提供的参数显示「无」。
+              明确用量按人数换算；适量等模糊描述保留原文。
             </p>
           </div>
         </section>

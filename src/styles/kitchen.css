@@ -1778,3 +1778,13 @@
 .k-food-warning p { margin-top: 8px; color: var(--muted); }
 .k-food-warning ul { padding-left: 18px; list-style: disc; }
 .k-card .k-card__reason { display: block; margin-top: 10px; padding-right: 0; font-size: 11px; line-height: 1.7; color: var(--olive); }
+
+.k-servings-picker { margin: 20px 0; border-block: 1px solid var(--line); padding-block: 16px; }
+.k-servings-picker__quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+.k-servings-picker__quick button { padding: 7px 10px; border: 1px solid var(--line); border-radius: 99px; }
+.k-servings-picker__quick button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.k-servings-picker__custom { display: flex; gap: 12px; margin-top: 12px; align-items: end; }
+.k-servings-picker__custom label { flex: 1; min-width: 0; font-size: 11px; }
+.k-servings-picker__custom input { display: block; margin-top: 6px; }
+.k-servings-picker__custom button { flex: none; padding: 12px 0; font-size: 12px; }
+.k-servings-picker p { font-size: 11px; line-height: 1.8; color: var(--muted); margin-top: 12px; }

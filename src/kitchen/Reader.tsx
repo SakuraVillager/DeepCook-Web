@@ -1,3 +1,4 @@
+import { useServings } from './ServingsPicker'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useKitchen } from './context'
 import { visible } from './domain'
@@ -6,12 +7,13 @@ import { Empty, Flip, Modal, Photo } from './ui'
 import { useReaderSwipe } from './useReaderSwipe'
 
 export function Reader({
-  recipe,
+  recipe: original,
   stepId,
 }: {
   recipe?: Recipe
   stepId?: string
 }) {
+  const { recipe } = useServings(original)
   const { user, go, notify } = useKitchen()
   const [directory, setDirectory] = useState(false)
   const [direction, setDirection] = useState<'next' | 'previous'>('next')
