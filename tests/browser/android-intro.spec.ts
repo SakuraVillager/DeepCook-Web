@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { appDownload } from '../../src/data/app-download'
 
 test('APP introduction fits phones, tablets and desktops with working download and browser entries', async ({
   page,
@@ -28,11 +29,11 @@ test('APP introduction fits phones, tablets and desktops with working download a
     const download = page.locator('.android-download__card a[download]')
     await expect(download).toHaveAttribute(
       'href',
-      'https://deepcook-backend.jijiz.cn/deepcook-api/v1/downloads/DeepCook-0.6.1.apk',
+      appDownload.url,
     )
     await expect(page.locator('.android-download__mirror')).toHaveAttribute(
       'href',
-      'https://github.com/SakuraVillager/DeepCook/releases/download/v0.6.1/DeepCook-0.6.1.apk',
+      appDownload.githubUrl,
     )
     await page.locator('#download').scrollIntoViewIfNeeded()
     await expect(download).toBeInViewport()
@@ -40,9 +41,9 @@ test('APP introduction fits phones, tablets and desktops with working download a
       '安装包使用正式签名',
     )
   }
-  const apk = await page.request.head('/download/DeepCook-0.6.1.apk')
+  const apk = await page.request.head(`/download/${appDownload.fileName}`)
   expect(apk.ok()).toBeTruthy()
-  expect(Number(apk.headers()['content-length'])).toBe(144_547_847)
+  expect(Number(apk.headers()['content-length'])).toBe(appDownload.sizeBytes)
   await page.goto('/android')
   await expect(page).toHaveURL(/\/android\/$/)
   await page.getByRole('link', { name: 'DeepCook 官网首页' }).click()

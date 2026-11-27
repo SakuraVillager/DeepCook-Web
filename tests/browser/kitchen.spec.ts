@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { appDownload } from '../../src/data/app-download'
 
 async function open(page: Page, route = '/discover') {
   await page.goto(`/app/#${route}`)
@@ -396,7 +397,7 @@ test('online footer reuses the homepage footer and keeps app navigation intact',
   await expect(footer.locator('.footer__word')).toHaveText('DEEPCOOK')
   await expect(
     footer.getByRole('link', { name: '下载 Android 版' }),
-  ).toHaveAttribute('href', 'https://deepcook-backend.jijiz.cn/deepcook-api/v1/downloads/DeepCook-0.6.1.apk')
+  ).toHaveAttribute('href', appDownload.url)
   await expect(
     footer.getByRole('link', { name: '在线使用', exact: true }),
   ).toHaveAttribute('href', '../app/')

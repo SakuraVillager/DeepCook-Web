@@ -2,7 +2,7 @@
 
 从找到一道菜，到看懂步骤、动手烹饪，再到分享成品与保存自己的拿手菜。DeepCook 将官网、浏览器应用、原生 Android App 和云端服务连接成一套持续使用的厨房工具：固定菜谱离线可读，个人资料随账号同步，评分、评论和交作业由云端共享。
 
-[访问官网](https://deepcook.jijiz.cn/) · [打开网页版](https://deepcook.jijiz.cn/app/) · [Android 项目](https://github.com/SakuraVillager/DeepCook) · [服务器下载 APK](https://deepcook-backend.jijiz.cn/deepcook-api/v1/downloads/DeepCook-0.6.1.apk) · [GitHub Release](https://github.com/SakuraVillager/DeepCook/releases/tag/v0.6.1)
+[访问官网](https://deepcook.jijiz.cn/) · [打开网页版](https://deepcook.jijiz.cn/app/) · [Android 项目](https://github.com/SakuraVillager/DeepCook) · [服务器下载 APK](https://deepcook-backend.jijiz.cn/deepcook-api/v1/downloads/DeepCook-0.6.2.apk) · [GitHub Release](https://github.com/SakuraVillager/DeepCook/releases/tag/v0.6.2)
 
 ## 项目亮点
 
@@ -129,7 +129,7 @@ npm run preview
 | `/android/` | Android 功能介绍与两种 APK 下载入口 |
 | `/app/` | 浏览器应用，支持内部路由直接刷新 |
 | `/catalog/` | 固定菜谱、引用图片和来源许可 |
-| `/download/DeepCook-0.6.1.apk` | 重定向至服务器的正式 APK 下载 |
+| `/download/DeepCook-0.6.2.apk` | 重定向至服务器的正式 APK 下载 |
 | `/download/DeepCook-0.5.1-preview.apk` | 旧下载路径兼容跳转 |
 
 EdgeOne 重定向在 [edgeone.json](edgeone.json) 中配置，并随构建复制到产物；本地开发与预览也提供相同的下载跳转。APK 保存在服务器和 GitHub Releases，静态站点中不包含大型安装包。
@@ -149,7 +149,9 @@ python3 tools/sync-catalog.py ~/DeepCook
 3. 更新 [app-download.ts](src/data/app-download.ts) 与 [edgeone.json](edgeone.json)，网站各入口共用版本和地址；保留旧下载路径兼容跳转。
 4. 重新构建和部署静态站点，检查两个下载源及断点续传。
 
-当前正式包为 **0.6.1 / Android 8.0+ / 137.9 MB**。正式签名与旧调试版不同，旧用户需先同步资料，卸载旧版后安装；后续正式版本需持续使用同一发布密钥。
+当前正式包为 **0.6.2 / Android 8.0+ / 137.9 MB**。正式签名与旧调试版不同，旧用户需先同步资料，卸载旧版后安装；后续正式版本需持续使用同一发布密钥。
+
+0.6.2 已核对版本、非调试标记、原正式签名与包内密钥检查；服务器和 GitHub 安装包校验值一致。网页 AI 预览、响应式对话框与下载入口回归通过。网页 AI 当前只返回固定测试消息；正式 APK 尚未启用在线 AI 服务。
 
 ## 验证与质量保障
 
@@ -162,7 +164,7 @@ python3 tools/sync-catalog.py ~/DeepCook
 | 浏览器交互 | 搜索、收藏、编辑与草稿、触控阅读、离线重开、响应式、共享组件、动画与下载入口 | [浏览器回归](tests/browser/) |
 | 本机云端联调 | 独立浏览器共享互动、跨设备资料与图片、上传失败、响应丢失、账号切换和并发恢复 | [账号联调](tests/browser/account-cloud.spec.ts)、[互动联调](tests/browser/community-cloud.spec.ts) |
 
-最近一次 0.6.1 发布验证通过 **11 项 Web 领域测试、27 项 Python API 测试和 4 项下载页／导航／页脚浏览器回归**；下载页用例检查了 320、390、768、1024、1440 像素宽度。APK 的版本、非调试标记、正式签名和两下载源的校验值已核对，服务器下载验证了字节范围请求。APP 图文介绍与品牌更新另通过 8 项定向浏览器回归，覆盖三个功能区、响应式、导航、页脚和鼠标动效。其余浏览器与云端联调用例的执行命令见下方。
+0.6.1 发布时的验证记录为 **11 项 Web 领域测试、27 项 Python API 测试和 4 项下载页／导航／页脚浏览器回归**；下载页用例检查了 320、390、768、1024、1440 像素宽度。APK 的版本、非调试标记、正式签名和两下载源的校验值已核对，服务器下载验证了字节范围请求。APP 图文介绍与品牌更新另通过 8 项定向浏览器回归，覆盖三个功能区、响应式、导航、页脚和鼠标动效。其余浏览器与云端联调用例的执行命令见下方。
 
 ```bash
 # 领域与 API

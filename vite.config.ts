@@ -14,10 +14,13 @@ function redirectOnlineEntry(
   const path = req.url?.split('?')[0]
   if (
     path === `/download/${appDownload.fileName}` ||
-    path === '/download/DeepCook-0.5.1-preview.apk'
+    path === '/download/DeepCook-0.5.1-preview.apk' ||
+    path === '/download/DeepCook-0.6.1.apk'
   ) {
     res.writeHead(302, {
-      Location: appDownload.url,
+      Location: path === '/download/DeepCook-0.6.1.apk'
+        ? 'https://deepcook-backend.jijiz.cn/deepcook-api/v1/downloads/DeepCook-0.6.1.apk'
+        : appDownload.url,
       'Cache-Control': 'no-cache',
     })
     res.end()
