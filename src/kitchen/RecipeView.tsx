@@ -131,7 +131,7 @@ export function RecipeView({ recipe: original }: { recipe?: Recipe }) {
             </div>
             <div>
               <span>{selection ? '当前份量' : '原始份量'}</span>
-              <b className="k-servings">{recipe.servings}</b>
+              <b className="k-servings">{recipe.servings.replace(/^原始份量\s*[·・:：]?\s*/, '')}</b>
             </div>
           </div>
           <ServingsPicker key={`${original!.id}/${original!.version}`} original={original!} selection={selection} select={select} />

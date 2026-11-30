@@ -11,6 +11,7 @@ test('AI preview shows a local test reply for all questions without calling a mo
   const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
   await expect(dialog).toContainText('正在翻阅「红烧肉」')
   await expect(dialog).toContainText('界面预览 · 固定测试回复')
+  await expect(dialog).toHaveAttribute('aria-modal', 'false')
   await dialog.getByRole('button', { name: /这道菜缺了材料怎么办/ }).click()
   await expect(dialog.locator('.is-assistant')).toHaveText(`小厨${reply}`)
   const input = dialog.getByRole('textbox', { name: '向 AI 小厨提问' })
@@ -18,7 +19,16 @@ test('AI preview shows a local test reply for all questions without calling a mo
   await input.press('Enter')
   await expect(dialog.locator('.is-assistant')).toHaveCount(2)
   await expect(dialog.locator('.is-assistant').last()).toContainText(reply)
+  // Reading and navigation keep working while the conversation stays open.
+  const mainBox = (await page.locator('main').boundingBox())!
+  const panelBox = (await dialog.boundingBox())!
+  expect(mainBox.x + mainBox.width).toBeLessThan(panelBox.x)
+  await page.getByRole('button', { name: '← 回到菜谱', exact: true }).click()
+  await page.getByRole('searchbox').fill('红烧肉')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('.is-assistant')).toHaveCount(2)
   expect(aiRequests).toEqual([])
+  await input.focus()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(launcher).toBeFocused()
@@ -43,7 +53,26 @@ test('AI dialog fits mobile and desktop screens and keeps its send controls visi
     expect(rect.y).toBeGreaterThanOrEqual(0)
     expect(rect.x + rect.width).toBeLessThanOrEqual(width + 1)
     expect(rect.y + rect.height).toBeLessThanOrEqual(height + 1)
+    if (width < 600) expect(rect.height).toBeLessThan(height * .65)
+    await dialog.getByRole('button', { name: '展开对话面板' }).click()
+    await expect(dialog.getByRole('button', { name: '发送消息' })).toBeInViewport()
     await page.screenshot({ path: test.info().outputPath(`ai-${width}.png`) })
     await dialog.getByRole('button', { name: '关闭', exact: true }).click()
   }
+})
+
+test('desktop cooking steps and conversation remain usable side by side', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/app/#/read/braised-pork/braised-pork-s1')
+  await page.getByRole('button', { name: '打开 AI 小厨' }).click()
+  const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
+  const next = page.locator('.k-reader__footer').getByRole('button', { name: /下一步/ })
+  const panelBox = (await dialog.boundingBox())!
+  const nextBox = (await next.boundingBox())!
+  expect(nextBox.x + nextBox.width).toBeLessThan(panelBox.x)
+  await next.click()
+  await expect(page).toHaveURL(/braised-pork-s2$/)
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toContainText('正在翻阅「红烧肉」')
+  await page.screenshot({ path: test.info().outputPath('ai-reading-desktop.png') })
 })
