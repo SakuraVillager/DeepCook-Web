@@ -24,3 +24,14 @@ test('excluded tastes lose priority and repeat ids cannot duplicate recommendati
   assert.deepEqual(profile.tastes, ['酸甜'])
   assert.deepEqual(rankedRecommendations([...recipes,...recipes],profile).map((e)=>e.recipe.id),rankedRecommendations(recipes,profile).map((e)=>e.recipe.id))
 })
+
+test('allergies and dislikes retain independent warning levels and no hit produces no conflicts', () => {
+  const profile = { ...cases[0].profile, allergens: ['西红柿'], avoided: ['鸡蛋'] }
+  const tomato = recipes.find((recipe) => recipe.id === 'tomato')
+  assert.deepEqual(foodAssessment(tomato, profile).conflicts.map((item) => [item.label, item.level]), [['西红柿', 'attention'], ['鸡蛋', 'warning']])
+  assert.deepEqual(foodAssessment(recipes.find((recipe) => recipe.id === 'mushroom'), profile).conflicts, [])
+  assert.deepEqual(foodAssessment(recipes.find((recipe) => recipe.id === 'unknown'), profile).conflicts, [])
+  const reversed = { ...tomato, ingredients: [{ name: '西红柿酱' }], steps: [], preparation: [] }
+  assert.equal(foodAssessment(reversed, { ...profile, allergens: ['番茄'], avoided: [] }).conflicts[0].ingredients[0], '西红柿酱')
+  assert.equal(foodAssessment(tomato, { ...profile, allergens: ['对西红柿过敏'], avoided: [] }).conflicts[0].level, 'attention')
+})

@@ -1,11 +1,23 @@
 import rules from '../data/food-rules.json' with { type: 'json' }
 import type { FoodProfile, Recipe, UserData } from './types'
 
-const has = (value: string, terms: string[]) => terms.some((term) => value.toLowerCase().includes(term.toLowerCase()))
+const foodSynonyms: Record<string, string> = rules.synonyms
+const foodAliasPattern = new RegExp(Object.keys(foodSynonyms).sort((a, b) => b.length - a.length)
+  .map((alias) => alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g')
+const normalizeFood = (text: string) => text.toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '')
+  .replace(foodAliasPattern, (alias) => foodSynonyms[alias]!)
+const has = (value: string, terms: string[]) => {
+  const normalized = normalizeFood(value)
+  return terms.some((term) => { const food = normalizeFood(term); return food.length > 0 && normalized.includes(food) })
+}
+const customFoodTerms = (label: string) => label.split(/[、,，/|；;（）()]+/)
+  .map((term) => term.trim().replace(/^(?:不喜欢吃|不喜欢|不想吃|不吃|对)/, '').replace(/(?:过敏|不耐受)$/, '').trim())
+  .filter(Boolean)
+const ingredientTerms = (label: string) => aliases[label] ?? customFoodTerms(label).flatMap((term) => aliases[normalizeFood(term)] ?? [term])
+
 const aliases: Record<string, string[]> = rules.aliases
 const cuisines: Record<string, string[]> = rules.cuisines
 const tastes: Record<string, string[]> = rules.tastes
-export const foodNotice = rules.notice
 
 /** Include both generations of cloud preferences; exclusions always take priority. */
 export function effectiveFoodProfile(user: Pick<UserData, 'foodSetup' | 'profile'>): FoodProfile {
@@ -21,7 +33,7 @@ export function hasFoodAnswers(profile: FoodProfile) {
 export function hasFoodRestrictions(profile: FoodProfile) {
   return Boolean(profile.allergens?.length || profile.avoided.length || profile.spice === '不吃辣' || ['蛋奶素', '纯素'].includes(profile.diet ?? ''))
 }
-export interface FoodConflict { kind: 'allergen' | 'avoid' | 'diet' | 'spice'; label: string; ingredients: string[] }
+export interface FoodConflict { kind: 'allergen' | 'avoid' | 'diet' | 'spice'; level: 'attention' | 'warning'; label: string; ingredients: string[] }
 export function foodAssessment(recipe: Recipe, profile: FoodProfile) {
   const names = recipe.ingredients.map((item) => item.name.trim())
   // Also inspect cooking instructions: some recipes mention a seasoning only in a step.
@@ -30,12 +42,12 @@ export function foodAssessment(recipe: Recipe, profile: FoodProfile) {
   const add = (kind: FoodConflict['kind'], label: string, terms: string[], clean: (text: string) => string = (text) => text) => {
     const ingredients = names.filter((name) => has(clean(name), terms))
     if (instructions.some((text) => has(clean(text), terms))) ingredients.push('步骤或准备中提及相关食材')
-    if (ingredients.length) conflicts.push({ kind, label, ingredients: [...new Set(ingredients)] })
+    if (ingredients.length) conflicts.push({ kind, level: kind === 'allergen' ? 'attention' : 'warning', label, ingredients: [...new Set(ingredients)] })
   }
   const plantFree = (text: string) => rules.plantNames.reduce((value, term) => value.replaceAll(term, ''), text)
   const aliasClean = (term: string) => ['牛奶及乳制品', '鱼类', '贝类', '海鲜', '动物内脏', '内脏'].includes(term) ? plantFree : (text: string) => text
-  for (const term of profile.allergens ?? []) add('allergen', term, aliases[term] ?? [term], aliasClean(term))
-  for (const term of profile.avoided) add('avoid', term, aliases[term] ?? [term], aliasClean(term))
+  for (const term of profile.allergens ?? []) add('allergen', term, ingredientTerms(term), aliasClean(term))
+  for (const term of profile.avoided) add('avoid', term, ingredientTerms(term), aliasClean(term))
   if (profile.spice === '不吃辣') add('spice', '不吃辣', aliases['辣']!)
   if (['蛋奶素', '纯素'].includes(profile.diet ?? ''))
     add('diet', profile.diet!, rules.animal, (text) => plantFree(text).replaceAll('鸡蛋', '').replaceAll('鸭蛋', '').replaceAll('鹌鹑蛋', ''))

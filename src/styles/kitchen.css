@@ -1772,22 +1772,29 @@
 }
 
 .k-food-warning { margin: 20px 0; padding: 18px 20px; border: 1px solid var(--line); border-left: 3px solid var(--yolk); background: var(--paper-3); }
-.k-food-warning.has-conflict { border-left-color: var(--chili); }
+.k-food-warning.is-attention { border-left-color: var(--chili); }
+.k-food-warning.is-warning { border-left-color: var(--yolk); }
 .k-food-warning h2 { margin: 0 0 10px; font-size: 15px; line-height: 1.6; }
-.k-food-warning p, .k-food-warning li { font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
-.k-food-warning p { margin-top: 8px; color: var(--muted); }
+.k-food-warning li { font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
 .k-food-warning ul { padding-left: 18px; list-style: disc; }
+.k-food-warning__group + .k-food-warning__group { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.k-food-warning__group h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 500; }
+.k-food-warning__badge { padding: 3px 6px; font: 600 9px/1.4 var(--font-display); letter-spacing: .06em; }
+.k-food-warning__group.is-attention .k-food-warning__badge { color: var(--paper-3); background: var(--chili); }
+.k-food-warning__group.is-warning .k-food-warning__badge { color: #16130d; background: var(--yolk); }
+
 .k-card .k-card__reason { display: block; margin-top: 10px; padding-right: 0; font-size: 11px; line-height: 1.7; color: var(--olive); }
 
-.k-servings-picker { margin: 20px 0; border-block: 1px solid var(--line); padding-block: 16px; }
-.k-servings-picker__quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
-.k-servings-picker__quick button { padding: 7px 10px; border: 1px solid var(--line); border-radius: 99px; }
-.k-servings-picker__quick button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
-.k-servings-picker__custom { display: flex; gap: 12px; margin-top: 12px; align-items: end; }
-.k-servings-picker__custom label { flex: 1; min-width: 0; font-size: 11px; }
-.k-servings-picker__custom input { display: block; margin-top: 6px; }
-.k-servings-picker__custom button { flex: none; padding: 12px 0; font-size: 12px; }
-.k-servings-picker p { font-size: 11px; line-height: 1.8; color: var(--muted); margin-top: 12px; }
+.k-servings-picker { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 12px; margin: 16px 0; padding-block: 12px; border-block: 1px solid var(--line); }
+.k-servings-picker__label { font-size: 12px; }
+.k-servings-picker__controls { display: inline-flex; align-items: center; gap: 8px; }
+.k-servings-picker__stepper { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 99px; overflow: hidden; }
+.k-servings-picker__controls button { display: grid; place-items: center; width: 40px; height: 40px; flex: none; background: transparent; color: var(--ink); font-size: 20px; transition: background .2s var(--ease); }
+.k-servings-picker__controls button:hover:not(:disabled) { background: var(--paper-2); }
+.k-servings-picker__count { display: inline-flex; align-items: center; justify-content: center; width: 60px; font-size: 11px; color: var(--muted); }
+.kitchen .k-servings-picker__count input { width: 42px; height: 40px; padding: 0; border: 0; background: transparent; text-align: center; font: 500 17px/1 var(--font-display); appearance: textfield; -moz-appearance: textfield; }
+.k-servings-picker__count input::-webkit-inner-spin-button, .k-servings-picker__count input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
+.k-servings-picker__reset { border: 1px solid var(--line); border-radius: 50%; }
 
 .k-ai-launcher { position: fixed; z-index: 105; right: clamp(20px, 3vw, 48px); bottom: max(28px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; padding: 12px 17px 12px 12px; border: 1px solid var(--ink); border-radius: 99px; background: var(--ink); color: var(--paper); box-shadow: 0 8px 32px rgba(22,19,13,.16); font-size: 12px; letter-spacing: .06em; }
 .k-ai-launcher__mark { display: grid; place-items: center; width: 29px; height: 29px; }

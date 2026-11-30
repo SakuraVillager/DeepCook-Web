@@ -26,13 +26,57 @@ export function ServingsPicker({ original, selection, select }: {
   selection: { base: number; target: number } | null
   select: (base: number, target: number | null) => void
 }) {
-  const [base, setBase] = useState(String(selection?.base ?? parseServings(original.servings) ?? ''))
-  const [target, setTarget] = useState(String(selection?.target ?? ''))
-  useEffect(() => { setTarget(String(selection?.target ?? '')) }, [selection])
-  const validBase = Number(base) >= .5 && Number(base) <= 100
-  return <form className="k-servings-picker" aria-label="调整用餐人数" onSubmit={(event) => { event.preventDefault(); if (validBase) select(Number(base), Number(target)) }}>
-    <div className="k-servings-picker__quick"><span>用餐人数</span>{[1,2,4,6].map((n) => <button type="button" key={n} disabled={!validBase} aria-pressed={selection?.target === n} onClick={() => select(Number(base), n)}>{n} 人份</button>)}<button type="button" onClick={() => select(Number(base) || 1, null)}>原始份量</button></div>
-    <div className="k-servings-picker__custom"><label>原配方人数<input type="number" required min="0.5" max="100" step="0.5" value={base} onChange={(e) => setBase(e.target.value)} /></label><label>自定义人数<input type="number" required min="1" max="100" step="1" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="例如 3" /></label><button type="submit">换算 ↗</button></div>
-    <p>{selection ? `已按 ${selection.base} → ${selection.target} 人份换算。` : `原始份量：${original.servings}。`}{!parseServings(original.servings) ? '请先填写原配方人数。' : /[~～\-—–至到]/.test(original.servings) ? '范围份量按较小人数预填，可调整。' : ''}明确用量同步更新；时间、温度、切块尺寸及“适量”等保留原文，调味请按口味调整。营养估算对应原配方。</p>
-  </form>
+  const originalBase = parseServings(original.servings)
+  const base = selection?.base ?? originalBase ?? 1
+  const count = selection?.target ?? base
+  const [input, setInput] = useState(String(count))
+  useEffect(() => setInput(String(count)), [count])
+
+  const validCount = (value: number) => Number.isInteger(value) && value >= 1 && value <= 100
+  const change = (value: number) => {
+    if (!validCount(value)) return
+    setInput(String(value))
+    select(base, value)
+  }
+  const finishInput = () => {
+    if (input.trim() && validCount(Number(input)) && Number(input) !== count) change(Number(input))
+    else setInput(String(count))
+  }
+  return (
+    <div className="k-servings-picker" role="group" aria-label="调整用餐人数">
+      <span className="k-servings-picker__label">用餐人数</span>
+      <div className="k-servings-picker__controls">
+        <div className="k-servings-picker__stepper">
+          <button type="button" aria-label="减少用餐人数" disabled={count <= 1} onClick={() => change(Math.ceil(count) - 1)}>−</button>
+          <label className="k-servings-picker__count">
+            <input
+              type="number"
+              aria-label="用餐人数"
+              min="1"
+              max="100"
+              step="1"
+              inputMode="numeric"
+              value={input}
+              onChange={(event) => {
+                const next = event.target.value
+                setInput(next)
+                if (next.trim() && validCount(Number(next))) select(base, Number(next))
+              }}
+              onBlur={finishInput}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') { event.preventDefault(); finishInput(); event.currentTarget.blur() }
+              }}
+            />
+            <span aria-hidden="true">人</span>
+          </label>
+          <button type="button" aria-label="增加用餐人数" disabled={count >= 100} onClick={() => change(Math.floor(count) + 1)}>+</button>
+        </div>
+        <button type="button" className="k-servings-picker__reset" aria-label="恢复原份量" title="恢复原份量" disabled={!selection} onClick={() => { setInput(String(originalBase ?? 1)); select(base, null) }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 10a9 9 0 1 1 2.7 8.4" /><path d="M3 4v6h6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  )
 }

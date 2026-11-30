@@ -32,3 +32,38 @@ test('saved kitchen restrictions affect recommendations and recipe-opening warni
   await page.getByRole('searchbox').fill('简易红烧肉 五花肉')
   await expect(page.locator('.k-count')).toHaveText('1')
 })
+
+test('custom food synonyms show independent levels and unmatched recipes have no warning', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/app/#/profile')
+  const allergy = page.locator('fieldset').filter({ has: page.locator('legend', { hasText: '有过敏或不耐受的食材吗' }) })
+  await allergy.getByLabel('添加过敏食材').fill('西红柿')
+  await allergy.getByRole('button', { name: '添加', exact: true }).click()
+  const saved = (kind: 'allergens' | 'avoided', value: string) => page.evaluate(({kind,value}) => new Promise<boolean>((resolve) => {
+    const request = indexedDB.open('deepcook-kitchen', 1)
+    request.onsuccess = () => {
+      const db = request.result
+      const read = db.transaction('data').objectStore('data').get('user')
+      read.onsuccess = () => { resolve(Boolean(read.result?.foodSetup?.profile[kind]?.includes(value))); db.close() }
+    }
+  }), { kind, value })
+  await expect.poll(() => saved('allergens', '西红柿')).toBe(true)
+  const avoid = page.locator('fieldset').filter({ has: page.locator('legend', { hasText: '有不喜欢或不吃的食材吗' }) })
+  await avoid.getByLabel('添加忌口食材').fill('鸡蛋')
+  await avoid.getByRole('button', { name: '添加', exact: true }).click()
+  await expect.poll(() => saved('avoided', '鸡蛋')).toBe(true)
+  await page.goto('/app/#/recipe/world-shakshouka')
+  const warning = page.getByRole('complementary', { name: '饮食与过敏原提醒' })
+  await expect(warning.locator('[data-level=attention]')).toContainText('ATTENTION')
+  await expect(warning.locator('[data-level=attention]')).toContainText('西红柿')
+  await expect(warning.locator('[data-level=attention]')).toContainText('小番茄')
+  await expect(warning.locator('[data-level=warning]')).toContainText('WARNING')
+  await expect(warning.locator('[data-level=warning]')).toContainText('鸡蛋')
+  await expect(warning).not.toContainText('材料信息可能不完整')
+  await page.goto('/app/#/recipe/silky-eggs')
+  await expect(warning.locator('[data-level=warning]')).toBeVisible()
+  await expect(warning.locator('[data-level=attention]')).toHaveCount(0)
+  await page.goto('/app/#/recipe/world-brigadeiro')
+  await expect(page.getByRole('heading', { name: '巴西炼乳巧克力球', exact: true })).toBeVisible()
+  await expect(warning).toHaveCount(0)
+})
