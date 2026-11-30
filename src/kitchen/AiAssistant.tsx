@@ -15,6 +15,7 @@ function Microphone() {
 /** Browser speech is optional; questions still receive the local preview reply. */
 export function AiAssistant({ recipe }: { recipe?: Recipe }) {
   const [open, setOpen] = useState(false)
+  const [quickOpen, setQuickOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState<Message[]>([])
@@ -24,6 +25,7 @@ export function AiAssistant({ recipe }: { recipe?: Recipe }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const log = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
+  const quickField = useRef<HTMLInputElement>(null)
   const launcher = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLElement>(null)
   const inputRef = useRef(input)
@@ -36,7 +38,7 @@ export function AiAssistant({ recipe }: { recipe?: Recipe }) {
       wakeSession.current = fromWake
       dictationBase.current = fromWake ? '' : inputRef.current
     },
-    onWake: () => { setOpen(false); setExpanded(false); setVoiceBubble({ phase: 'listening', text: '' }) },
+    onWake: () => { setOpen(false); setQuickOpen(false); setExpanded(false); setVoiceBubble({ phase: 'listening', text: '' }) },
     onTranscript: (text) => {
       if (wakeSession.current) setVoiceBubble({ phase: 'listening', text: text.slice(0, 1000) })
       else setInput((dictationBase.current + (dictationBase.current && text ? ' ' : '') + text).slice(0, 1000))
@@ -48,11 +50,16 @@ export function AiAssistant({ recipe }: { recipe?: Recipe }) {
       if (!send(question, true, fromWake)) {
         setInput(question)
         setVoiceBubble(null)
-        setOpen(true)
+        setQuickOpen(true)
       }
     },
   })
   const listening = voice.state === 'dictation'
+  const lastReply = messages.findLast((message) => message.role === 'assistant')
+
+  useLayoutEffect(() => {
+    if (quickOpen && !open && !voiceBubble) quickField.current?.focus({ preventScroll: true })
+  }, [quickOpen, open, voiceBubble])
 
   useLayoutEffect(() => {
     const text = voiceText.current
@@ -89,7 +96,19 @@ export function AiAssistant({ recipe }: { recipe?: Recipe }) {
   const close = () => {
     voice.stopDictation()
     setOpen(false)
+    setQuickOpen(true)
     setExpanded(false)
+  }
+  const openConversation = () => {
+    voice.stopDictation()
+    setVoiceBubble(null)
+    setQuickOpen(false)
+    setOpen(true)
+    requestAnimationFrame(() => field.current?.focus({ preventScroll: true }))
+  }
+  const closeQuick = () => {
+    voice.stopDictation()
+    setQuickOpen(false)
     requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true }))
   }
   useEffect(() => {
@@ -110,11 +129,28 @@ export function AiAssistant({ recipe }: { recipe?: Recipe }) {
       {voice.wakeEnabled && <button type="button" className="k-ai-wake-indicator" aria-label="关闭语音唤醒" onClick={voice.toggleWake}><i aria-hidden="true" /><span>{voice.state === 'paused' ? '唤醒已暂停' : listening ? '正在听你说' : '唤醒已开启'}</span><span aria-hidden="true">×</span></button>}
       {voiceBubble ? <div className="k-ai-orb-session">
         <div className="k-ai-orb-caption" role="status">{voiceBubble.phase === 'listening' ? voiceBubble.text ? '正在听 · 说完自动发送' : '小厨在听，说吧' : voiceBubble.phase === 'thinking' ? '已发送' : '点击查看对话'}</div>
-        <div className="k-ai-orb-row"><button type="button" className={`k-ai-orb is-${voiceBubble.phase}${voiceBubble.text ? ' has-text' : ''}`} style={{ '--voice-width': `${Math.min(480, 80 + voiceBubble.text.length * 13)}px` } as CSSProperties} aria-label="打开 AI 小厨对话" onClick={() => { voice.stopDictation(); setVoiceBubble(null); setOpen(true) }}>
+        <div className="k-ai-orb-row"><button type="button" className={`k-ai-orb is-${voiceBubble.phase}${voiceBubble.text ? ' has-text' : ''}`} style={{ '--voice-width': `${Math.min(480, 80 + voiceBubble.text.length * 13)}px` } as CSSProperties} aria-label="打开 AI 小厨对话" onClick={openConversation}>
           <span className="k-ai-orb__wave" aria-hidden="true"><i /><i /><i /></span><span ref={voiceText} className="k-ai-orb__text" aria-live="polite">{voiceBubble.text}</span>
         </button><button type="button" className="k-ai-orb-cancel" aria-label="取消语音对话" onClick={() => { voice.stopDictation(); setVoiceBubble(null) }}>×</button></div>
-      </div> : <button ref={launcher} type="button" className="k-ai-launcher" aria-label="打开 AI 小厨" aria-haspopup="dialog" aria-controls="ai-assistant-panel" aria-expanded={open} onClick={() => { setOpen(true); requestAnimationFrame(() => field.current?.focus({ preventScroll: true })) }}>
-        <span className="k-ai-launcher__mark"><BrandMark /></span><span>AI 小厨</span><span aria-hidden="true">↗</span>
+      </div> : quickOpen ? <div className="k-ai-quick-session">
+        {(busy || lastReply) && <button type="button" className="k-ai-quick-reply" aria-label="查看小厨回复" onClick={openConversation}><span>小厨</span><p role="status">{busy ? '正在想…' : lastReply?.text}</p></button>}
+        <div className="k-ai-orb-row">
+          <form id="ai-quick-input" className="k-ai-quick" aria-label="小厨胶囊输入框" onSubmit={(event) => { event.preventDefault(); send(input) }}>
+            <button type="button" className="k-ai-quick__history" aria-label="查看完整对话" title="查看完整对话" onClick={openConversation}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H4l1.6-3.2A8 8 0 1 1 20 11.5Z" /><path d="M8 10h8m-8 4h5" /></svg></button>
+            <input ref={quickField} type="text" aria-label="向 AI 小厨提问" maxLength={1000} value={input} placeholder={listening ? '正在听你说…' : '问问小厨…'} onChange={(event) => { if (listening) voice.stopDictation(); setInput(event.target.value) }} onKeyDown={(event) => {
+              if (event.key === 'Escape') { event.preventDefault(); closeQuick() }
+              if (event.key === 'Enter' && event.nativeEvent.isComposing) event.preventDefault()
+            }} />
+            <div className="k-ai-quick__actions">
+              <button type="submit" className="k-ai-quick__send" disabled={busy || !input.trim()} aria-label="发送消息" title="发送消息"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button>
+              <button type="button" className={`k-ai-quick__mic${listening ? ' is-listening' : ''}`} disabled={!voice.supported || busy} aria-label={listening ? '结束语音并发送' : '语音输入'} aria-pressed={listening} title={voice.supported ? listening ? '说完了，发送' : '语音输入 · 说完自动发送' : '当前浏览器不支持语音输入'} onClick={() => listening ? voice.finishDictation() : voice.dictate()}><Microphone /></button>
+            </div>
+          </form>
+          <button type="button" className="k-ai-orb-cancel" aria-label="收起小厨输入框" onClick={closeQuick}>×</button>
+        </div>
+        {listening && <p className="k-ai-quick-note" role="status">正在听 · 说完自动发送</p>}
+      </div> : <button ref={launcher} type="button" className="k-ai-launcher" aria-label="打开 AI 小厨" aria-controls="ai-quick-input" aria-expanded={quickOpen} onClick={() => setQuickOpen(true)}>
+        <span className="k-ai-launcher__mark"><BrandMark /></span><span>AI 小厨</span>
       </button>}
     </div>
     {!open && voice.error && <div className="k-ai-floating-error" role="status">{voice.error}</div>}

@@ -1840,6 +1840,26 @@
 .k-ai-orb.has-text .k-ai-orb__text { margin-left: 14px; opacity: 1; }
 .k-ai-orb.is-reply .k-ai-orb__text { text-overflow: ellipsis; }
 .k-ai-orb-cancel { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); color: var(--ink); font-size: 18px; }
+.k-ai-quick-session { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.k-ai-quick { --quick-width: min(520px, calc(100vw - 104px)); display: flex; align-items: center; gap: 8px; width: var(--quick-width); height: 64px; padding: 12px; overflow: hidden; border-radius: 99px; background: #16130d; color: #fffbf4; box-shadow: 0 8px 32px rgba(22,19,13,.2); animation: ai-quick-unfold .45s var(--ease) both; }
+.k-ai-quick button { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; }
+.k-ai-quick__history { color: #fffbf4; }
+.k-ai-quick__history:hover, .k-ai-quick__mic:hover:not(:disabled) { background: rgba(255,251,244,.13); }
+.kitchen .k-ai-quick input { flex: 1; width: 0; min-width: 0; height: 40px; padding: 0; border: 0; border-radius: 0; outline-offset: 2px; background: transparent; color: #fffbf4; font-size: 14px; }
+.kitchen .k-ai-quick input::placeholder { color: rgba(255,251,244,.55); }
+.kitchen .k-ai-quick input:focus-visible { outline: none; }
+.k-ai-quick:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--line-strong), 0 8px 32px rgba(22,19,13,.2); }
+.k-ai-quick__actions { display: flex; flex: none; align-items: center; gap: 4px; }
+.k-ai-quick__send { background: #fffbf4; color: #16130d; }
+.k-ai-quick__mic { color: #fffbf4; }
+.k-ai-quick__mic.is-listening { background: #fffbf4; color: #16130d; }
+.k-ai-quick > input, .k-ai-quick__actions { animation: ai-quick-content .45s var(--ease) both; }
+.k-ai-quick-reply { max-width: min(440px, calc(100vw - 104px)); margin-right: 38px; padding: 14px 18px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 6px 20px rgba(22,19,13,.08); text-align: left; }
+.k-ai-quick-reply > span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 10px; }
+.k-ai-quick-reply p { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12px; line-height: 1.8; }
+.k-ai-quick-note { padding-right: 50px; color: var(--muted); font-size: 10px; }
+@keyframes ai-quick-unfold { 0%, 10% { width: 64px; } 100% { width: var(--quick-width); } }
+@keyframes ai-quick-content { 0%, 18% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes ai-orb-breathe { 0%, 100% { transform: scale(.94); box-shadow: 0 4px 16px rgba(22,19,13,.15); } 50% { transform: scale(1.04); box-shadow: 0 8px 36px rgba(22,19,13,.3); } }
 @keyframes ai-orb-wave { from { height: 5px; opacity: .6; } to { height: 21px; opacity: 1; } }
 .k-ai-floating-error { position: fixed; z-index: 106; right: 20px; bottom: 104px; max-width: min(340px, calc(100vw - 40px)); padding: 12px 16px; background: var(--paper); border: 1px solid var(--line-strong); font-size: 12px; }
@@ -1879,6 +1899,11 @@
 }
 @media (min-width: 601px) and (max-width: 1279px) { .k-ai-dialog.is-expanded { height: calc(100dvh - 120px); width: min(500px, calc(100vw - 48px)); } }
 @media (max-width: 600px) {
+  .k-ai-quick { --quick-width: calc(100vw - 78px); height: 60px; padding: 10px; gap: 4px; }
+  .k-ai-quick button { width: 36px; height: 36px; }
+  .k-ai-quick__actions { gap: 2px; }
+  .kitchen .k-ai-quick input { font-size: 16px; }
+  .k-ai-quick-reply { max-width: calc(100vw - 78px); }
   .k-ai-dialog { inset: auto 8px max(8px, env(safe-area-inset-bottom)); width: calc(100% - 16px); height: min(480px, 60dvh); }
   .k-ai-dialog.is-expanded { height: calc(100dvh - 96px); }
   .k-ai-dock { bottom: max(20px, env(safe-area-inset-bottom)); right: 20px; }
@@ -1895,7 +1920,7 @@
   .k-ai-voice-note { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .k-ai-typing span, .k-ai-dialog, .k-ai-orb.is-listening:not(.has-text), .k-ai-orb .k-ai-orb__wave i { animation: none !important; }
+  .k-ai-typing span, .k-ai-dialog, .k-ai-quick, .k-ai-quick > input, .k-ai-quick__actions, .k-ai-orb.is-listening:not(.has-text), .k-ai-orb .k-ai-orb__wave i { animation: none !important; }
   .k-ai-orb, .k-ai-orb__text { transition: none; }
 }
 .kitchen--reader .k-ai-dock { bottom: max(106px, calc(env(safe-area-inset-bottom) + 96px)); }
