@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { voiceDeclinedStorage } from '../fixtures/browser-voice-consent'
 const API = 'http://127.0.0.1:4199/deepcook-api/v1'
 const PASSWORD = '123456'
 test.use({ reducedMotion: 'reduce' })
@@ -234,7 +235,7 @@ test('registration imports the guest kitchen and all private data follows the ac
   await page.getByRole('button', { name: '保存这道菜 ↗', exact: true }).click()
   await expect(page).toHaveURL(/#\/recipe\/user-/)
   const ownRecipe = page.url().split('#')[1]!
-  const second = await browser.newContext({ reducedMotion: 'reduce' })
+  const second = await browser.newContext({ reducedMotion: 'reduce', storageState: voiceDeclinedStorage })
   try {
     const other = await second.newPage()
     await accountForm(other, username)

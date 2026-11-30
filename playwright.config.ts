@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test'
+import { voiceDeclinedStorage } from './tests/fixtures/browser-voice-consent'
 
 export default defineConfig({
   testDir: './tests/browser',
@@ -6,6 +7,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   use: {
+    storageState: voiceDeclinedStorage,
     baseURL: 'http://127.0.0.1:4173',
     browserName: 'chromium',
     launchOptions: process.env.CHROME_PATH

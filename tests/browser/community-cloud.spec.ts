@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { voiceDeclinedStorage } from '../fixtures/browser-voice-consent'
 const API = 'http://127.0.0.1:4199/deepcook-api/v1'
 test.use({ reducedMotion: 'reduce' })
 async function open(page: Page, id = 'braised-pork') {
@@ -130,7 +131,7 @@ test('an existing public homework photo is migrated from its original browser', 
     'src',
     /^http:/,
   )
-  const otherContext = await browser.newContext({ reducedMotion: 'reduce' })
+  const otherContext = await browser.newContext({ reducedMotion: 'reduce', storageState: voiceDeclinedStorage })
   try {
     const other = await otherContext.newPage()
     await open(other, 'silky-eggs')
@@ -158,7 +159,7 @@ test('independent visitors share ratings and comments without sharing ownership'
   page,
   browser,
 }) => {
-  const otherContext = await browser.newContext({ reducedMotion: 'reduce' })
+  const otherContext = await browser.newContext({ reducedMotion: 'reduce', storageState: voiceDeclinedStorage })
   try {
     const other = await otherContext.newPage()
     await open(page)
@@ -250,7 +251,7 @@ test('homework photos are shared across browsers and removed with their post', a
     /^http:\/\/127\.0\.0\.1:4199\/deepcook-api\/v1\/photos\//,
   )
   const url = (await ownPost(page, text).locator('img').getAttribute('src'))!
-  const otherContext = await browser.newContext({ reducedMotion: 'reduce' })
+  const otherContext = await browser.newContext({ reducedMotion: 'reduce', storageState: voiceDeclinedStorage })
   try {
     const other = await otherContext.newPage()
     await open(other, 'silky-eggs')

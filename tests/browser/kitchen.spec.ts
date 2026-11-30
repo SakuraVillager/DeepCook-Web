@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { appDownload } from '../../src/data/app-download'
+import { voiceDeclinedStorage } from '../fixtures/browser-voice-consent'
 
 async function open(page: Page, route = '/discover') {
   await page.goto(`/app/#${route}`)
@@ -297,6 +298,7 @@ test('remote prefill uses the pinned source when local content has no match', as
 }) => {
   // Request interception must run without a service worker consuming the index.
   const context = await browser.newContext({
+    storageState: voiceDeclinedStorage,
     serviceWorkers: 'block',
     baseURL: 'http://127.0.0.1:4173',
   })
@@ -760,6 +762,7 @@ test('catalog opening waits for actual data and reduced motion skips the timed t
   browser,
 }) => {
   const context = await browser.newContext({
+    storageState: voiceDeclinedStorage,
     baseURL: 'http://127.0.0.1:4173',
     serviceWorkers: 'block',
   })

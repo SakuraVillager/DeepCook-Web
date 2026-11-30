@@ -12,9 +12,9 @@ const mockSpeech = `
   }
   window.SpeechRecognition = Speech;
   window.webkitSpeechRecognition = undefined;
-  voice.result = (parts) => {
+  voice.result = (parts, final = false) => {
     const instance = voice.instances.at(-1);
-    instance.onresult?.({ resultIndex: Math.max(0, parts.length - 1), results: parts.map(text => ({ 0: { transcript: text }, isFinal: false })) });
+    instance.onresult?.({ resultIndex: Math.max(0, parts.length - 1), results: parts.map(text => ({ 0: { transcript: text }, isFinal: final })) });
   };
   voice.end = () => voice.instances.at(-1).onend?.();
   voice.speechEnd = () => voice.instances.at(-1).onspeechend?.();
@@ -198,4 +198,120 @@ test('capsule voice input streams into the compact field and sends after speakin
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('button', { name: '查看完整对话' }).click()
   await expect(page.locator('.k-ai-message.is-user')).toHaveText('你可以少放盐吗？')
+})
+
+test('a final-only engine can end after the wake word and take the question in its next session', async ({ page }) => {
+  await page.addInitScript({ content: mockSpeech })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/app/#/discover')
+  await page.getByRole('button', { name: '打开 AI 小厨', exact: true }).click()
+  await page.getByRole('button', { name: '查看完整对话' }).click()
+  await page.getByRole('button', { name: '语音唤醒', exact: true }).click()
+  await page.getByRole('button', { name: '关闭', exact: true }).click()
+  await expect(page.getByRole('button', { name: '关闭语音唤醒' })).toContainText('正在收听唤醒词')
+  for (const phrase of ['小厨', '小区小区', '今天要下厨']) {
+    await page.evaluate((text) => (window as any).__voice.result([text], true), phrase)
+    await expect(page.locator('.k-ai-orb')).toHaveCount(0)
+  }
+  await page.evaluate(() => (window as any).__voice.result(['小初，小初。'], true))
+  await expect(page.locator('.k-ai-orb')).toBeVisible()
+  await page.evaluate(() => (window as any).__voice.end())
+  await expect.poll(() => starts(page)).toBe(2)
+  await expect(page.locator('.k-ai-orb')).toBeVisible()
+  await page.evaluate(() => (window as any).__voice.result(['番茄应该怎么切？'], true))
+  await expect(page.locator('.k-ai-orb')).toHaveClass(/is-reply/)
+  await page.getByRole('button', { name: '打开 AI 小厨对话', exact: true }).click()
+  await expect(page.locator('.k-ai-message.is-user')).toHaveText('你番茄应该怎么切？')
+  await expect(page.locator('.k-ai-message.is-assistant')).toHaveCount(1)
+})
+
+test('prefixed recognition accepts a wake word split between sessions and survives quiet time', async ({ page }) => {
+  await page.addInitScript({ content: mockSpeech + '\nwindow.webkitSpeechRecognition = window.SpeechRecognition; window.SpeechRecognition = undefined;' })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/app/#/discover')
+  await page.getByRole('button', { name: '打开 AI 小厨', exact: true }).click()
+  await page.getByRole('button', { name: '查看完整对话' }).click()
+  await page.getByRole('button', { name: '语音唤醒', exact: true }).click()
+  await page.evaluate(() => (window as any).__voice.error('no-speech'))
+  await expect.poll(() => starts(page)).toBe(2)
+  await page.evaluate(() => (window as any).__voice.result(['小楚'], true))
+  await expect(page.locator('.k-ai-orb')).toHaveCount(0)
+  await page.evaluate(() => (window as any).__voice.end())
+  await expect.poll(() => starts(page)).toBe(3)
+  await page.evaluate(() => (window as any).__voice.result(['小厨，鸡蛋要几个？'], true))
+  await expect(page.locator('.k-ai-orb')).toHaveClass(/is-reply/)
+  await page.getByRole('button', { name: '打开 AI 小厨对话', exact: true }).click()
+  await expect(page.locator('.k-ai-message.is-user')).toHaveText('你鸡蛋要几个？')
+  await expect(page.locator('.k-ai-message.is-user')).toHaveCount(1)
+})
+
+test('unsupported continuous mode falls back to one-shot listening without disabling wake', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: '语音唤醒', exact: true }).click()
+  await page.evaluate(() => (window as any).__voice.error('service-not-allowed'))
+  await expect.poll(() => starts(page)).toBe(2)
+  expect(await page.evaluate(() => (window as any).__voice.instances.at(-1).continuous)).toBe(false)
+  await expect(page.getByRole('button', { name: '语音唤醒', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.evaluate(() => (window as any).__voice.result(['小厨小厨，怎么少放油？'], true))
+  await expect(page.locator('.k-ai-orb')).toHaveClass(/is-reply/)
+  await page.getByRole('button', { name: '打开 AI 小厨对话', exact: true }).click()
+  await expect(page.locator('.k-ai-message.is-user')).toHaveText('你怎么少放油？')
+})
+
+test.describe('first-visit microphone consent', () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test('asks before listening, remembers declining, and keeps recipe navigation available', async ({ page }) => {
+    await page.addInitScript({ content: mockSpeech })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/app/#/discover')
+    const consent = page.getByRole('dialog', { name: '开启语音唤醒' })
+    await expect(consent).toBeVisible()
+    await expect(consent.getByRole('button', { name: '授权麦克风并开启' })).toBeInViewport()
+    await page.screenshot({ path: test.info().outputPath('voice-permission-mobile.png') })
+    expect(await starts(page)).toBe(0)
+    await consent.getByRole('button', { name: '暂不开启' }).click()
+    await expect(consent).toHaveCount(0)
+    await page.getByRole('searchbox').fill('鸡蛋')
+    await expect(page.getByRole('searchbox')).toHaveValue('鸡蛋')
+    expect(await page.evaluate(() => localStorage.getItem('deepcook-voice-consent'))).toBe('declined')
+    await page.reload()
+    await expect(page.getByRole('searchbox')).toBeVisible()
+    await expect(consent).toHaveCount(0)
+    expect(await starts(page)).toBe(0)
+  })
+
+  test('granting starts wake immediately and a later visit restores the accepted choice', async ({ page }) => {
+    await page.addInitScript({ content: mockSpeech })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/app/#/discover')
+    await page.getByRole('button', { name: '授权麦克风并开启' }).click()
+    await expect.poll(() => starts(page)).toBe(1)
+    await expect(page.getByRole('dialog', { name: '开启语音唤醒' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: '关闭语音唤醒' })).toContainText('正在收听唤醒词')
+    expect(await page.evaluate(() => localStorage.getItem('deepcook-voice-consent'))).toBe('enabled')
+    await page.evaluate(() => (window as any).__voice.result(['小厨小厨，青菜炒多久？'], true))
+    await expect(page.locator('.k-ai-orb')).toHaveClass(/is-reply/)
+    await page.reload()
+    await expect.poll(() => starts(page)).toBe(1)
+    await expect(page.getByRole('button', { name: '关闭语音唤醒' })).toContainText('正在收听唤醒词')
+    await expect(page.getByRole('dialog', { name: '开启语音唤醒' })).toHaveCount(0)
+  })
+
+  test('denied browser permission stops listening and offers an explicit recovery action', async ({ page }) => {
+    await page.addInitScript({ content: mockSpeech })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/app/#/discover')
+    await page.getByRole('button', { name: '授权麦克风并开启' }).click()
+    await page.evaluate(() => (window as any).__voice.error('not-allowed'))
+    await expect(page.locator('.k-ai-floating-error')).toContainText('麦克风权限未开启')
+    await expect(page.getByRole('button', { name: '关闭语音唤醒' })).toHaveCount(0)
+    await expect(page.getByRole('dialog', { name: '开启语音唤醒' })).toHaveCount(0)
+    await page.getByRole('button', { name: '重新开启语音唤醒' }).click()
+    await expect.poll(() => starts(page)).toBe(2)
+    await expect(page.getByRole('button', { name: '关闭语音唤醒' })).toBeVisible()
+    await page.getByRole('button', { name: '关闭语音唤醒' }).click()
+    expect(await page.evaluate(() => localStorage.getItem('deepcook-voice-consent'))).toBe('declined')
+  })
 })
