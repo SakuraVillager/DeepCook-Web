@@ -1,6 +1,7 @@
 """Independent admin authentication and read-only projections of DeepCook's databases."""
 from collections import OrderedDict
 from contextlib import closing
+from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 from threading import Lock
 from urllib.parse import parse_qs
@@ -17,7 +18,7 @@ from sessions import cookie_token, session_token_hash
 
 ADMIN_PATH = '/deepcook-api/v1/ai/admin'
 ENDPOINTS = frozenset(ADMIN_PATH + suffix for suffix in (
-    '', '/access', '/login', '/logout', '/users', '/settings', '/provider', '/database', '/database/rows',
+    '', '/access', '/login', '/logout', '/users', '/users/create', '/settings', '/provider', '/database', '/database/rows',
 ))
 SESSION_SECONDS = 8 * 60 * 60
 USERNAME = re.compile(r'[a-zA-Z0-9_]{3,24}')
@@ -142,10 +143,11 @@ def table_rows(db, params, quota_path):
 
 
 class AdminConsole:
-    def __init__(self, quota, admins, secure_cookies=True):
+    def __init__(self, quota, admins, secure_cookies=True, provision_token=None):
         self.quota = quota
         self.admins = frozenset(admin_id for admin_id in admins if admin_id)
         self.secure_cookies = secure_cookies
+        self.provision_token = provision_token
         self.cookie_name = '__Host-deepcook_admin' if secure_cookies else 'deepcook_admin'
         self.lock = Lock()
         self.password_lock = Lock()
@@ -261,6 +263,28 @@ class AdminConsole:
             user.update(displayName=row[2], createdAt=row[3], activeSessions=row[4], administrator=row[0] in self.admins)
         return {'users': users, 'next': rows[29][1] if len(rows) > 30 else None}
 
+    def create_user(self, environ):
+        if not self.provision_token:
+            raise ApiError(503, '添加用户服务尚未配置。')
+        data = read_body(environ, {'username', 'password'})
+        try:
+            with closing(HTTPConnection('127.0.0.1', 8391, timeout=6)) as connection:
+                connection.request('POST', '/internal/admin/accounts', json.dumps(data), {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + self.provision_token,
+                })
+                with connection.getresponse() as response:
+                    status = response.status
+                    result = json.loads(response.read(4096))
+        except (OSError, HTTPException, ValueError):
+            raise ApiError(503, '暂时无法确认账号是否已创建，请刷新用户列表后再试。') from None
+        if status in (400, 409, 429) and isinstance(result, dict) and isinstance(result.get('error'), str):
+            raise ApiError(status, result['error'])
+        if status != 200 or not isinstance(result, dict) or not all(field in result for field in ('id', 'username', 'displayName', 'createdAt')):
+            raise ApiError(503, '暂时无法创建账号，请稍后再试。')
+        access = self.quota.account_access([(result['id'], result['username'])])[0]
+        return {**result, **access, 'administrator': False, 'activeSessions': 0}
+
     def dispatch(self, db, environ, path, headers, providers):
         method = environ['REQUEST_METHOD']
         if path == ADMIN_PATH + '/login' and method == 'POST':
@@ -283,6 +307,8 @@ class AdminConsole:
             return table_rows(db, query_params(environ), self.quota.path)
         if path == ADMIN_PATH + '/users' and method == 'GET':
             return self.users(db, query_params(environ))
+        if path == ADMIN_PATH + '/users/create' and method == 'POST':
+            return self.create_user(environ)
         if path == ADMIN_PATH + '/users' and method == 'POST':
             data = read_body(environ, {'id', 'enabled', 'dailyLimit'})
             account_id = data['id']

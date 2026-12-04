@@ -4,6 +4,51 @@ import { Drawer, Icon, Notice, PageButton, useAdminGet } from './ui'
 
 type Access = Pick<ManagedUser, 'id' | 'enabled' | 'dailyLimit' | 'usedToday'>
 
+function CreateUser({ request, onClose, onCreated }: {
+  request: AdminRequest; onClose: () => void; onCreated: (user: ManagedUser) => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  return <Drawer title="添加用户" onClose={() => { if (!saving) onClose() }} dialogRef={dialog}>
+    <form className="access-form" onSubmit={async (event) => {
+      event.preventDefault()
+      if (saving) return
+      if (password !== confirmation) {
+        setError('两次输入的密码不一致。')
+        return
+      }
+      setSaving(true)
+      setError('')
+      try {
+        onCreated(await request<ManagedUser>('/users/create', { body: { username: username.trim(), password } }))
+      } catch (failure) {
+        setError(errorMessage(failure))
+      } finally { setSaving(false) }
+    }}>
+      <label>用户名
+        <input value={username} onChange={(event) => setUsername(event.target.value)} required minLength={3} maxLength={24}
+          pattern="[a-zA-Z0-9_]{3,24}" title="3–24 位字母、数字或下划线" placeholder="3–24 位字母、数字或下划线"
+          autoCapitalize="none" autoComplete="off" spellCheck={false} disabled={saving} />
+      </label>
+      <label>初始密码
+        <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={6} maxLength={128}
+          autoComplete="new-password" disabled={saving} />
+      </label>
+      <label>确认密码
+        <input type="password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} required minLength={6} maxLength={128}
+          autoComplete="new-password" disabled={saving} />
+      </label>
+      {error && <Notice type="alert">{error}</Notice>}
+      <button type="submit" className="button button--primary" disabled={saving}>{saving ? '创建中…' : '创建账号'}</button>
+    </form>
+  </Drawer>
+}
+
 function UserDetail({ user, request, onClose, onSave }: {
   user: ManagedUser; request: AdminRequest; onClose: () => void; onSave: (access: Access) => void
 }) {
@@ -56,6 +101,7 @@ export function Users({ request }: { request: AdminRequest }) {
   const [search, setSearch] = useState('')
   const [pages, setPages] = useState([''])
   const [selected, setSelected] = useState<ManagedUser | null>(null)
+  const [creating, setCreating] = useState(false)
   const [saved, setSaved] = useState<Record<string, Access>>({})
   const query = new URLSearchParams({ search, after: pages.at(-1) ?? '' })
   const { data, loading, error, refresh } = useAdminGet<{ users: ManagedUser[]; next: string | null }>(request, '/users?' + query)
@@ -67,6 +113,7 @@ export function Users({ request }: { request: AdminRequest }) {
         <button type="submit" className="button">搜索</button>
         {search && <button type="button" className="button button--subtle" onClick={() => { setInput(''); setSearch(''); setPages(['']) }}>清除</button>}
         <button type="button" className="icon-button users-refresh" aria-label="刷新用户" title="刷新用户" disabled={loading} onClick={() => { setSaved({}); refresh() }}><Icon name="refresh" /></button>
+        <button type="button" className="button button--primary" onClick={() => setCreating(true)}>添加用户</button>
       </form>
       {loading && <Notice>正在读取用户…</Notice>}
       {error && <Notice type="alert">{error}</Notice>}
@@ -90,6 +137,14 @@ export function Users({ request }: { request: AdminRequest }) {
         </div></div>
       </>}
     </section>
+    {creating && <CreateUser request={request} onClose={() => setCreating(false)} onCreated={(user) => {
+      setCreating(false)
+      setInput(user.username)
+      setSearch(user.username)
+      setPages([''])
+      refresh()
+      setSelected(user)
+    }} />}
     {selected && <UserDetail key={selected.id} user={{ ...selected, ...saved[selected.id] }} request={request} onClose={() => setSelected(null)}
       onSave={(access) => setSaved((current) => ({ ...current, [access.id]: access }))} />}
   </>

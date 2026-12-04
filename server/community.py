@@ -28,7 +28,7 @@ PHOTO_LIMIT = 1024 * 1024
 
 
 class CommunityApp:
-    def __init__(self, database, recipe_ids, origins, rate_limits=True, media_limit=5 * 1024**3, reserve_bytes=2 * 1024**3, backup_token=None, secure_cookies=True):
+    def __init__(self, database, recipe_ids, origins, rate_limits=True, media_limit=5 * 1024**3, reserve_bytes=2 * 1024**3, backup_token=None, secure_cookies=True, provision_token=None):
         self.recipes = frozenset(recipe_ids)
         self.origins = frozenset(origins)
         self.rate_limits = rate_limits
@@ -39,6 +39,7 @@ class CommunityApp:
         self.backups = Path(database).parent / 'backups'
         self.media_limit, self.reserve_bytes = media_limit, reserve_bytes
         self.backup_token = backup_token or secrets.token_hex(32)
+        self.provision_token = provision_token
         # A single connection serializes tiny indexed operations, including checkpoints.
         # Do not increase Gunicorn workers: each process would own another connection.
         self.db = sqlite3.connect(database, check_same_thread=False, isolation_level=None)
@@ -314,6 +315,13 @@ class CommunityApp:
             return self.accounts.dispatch(environ)
         if path == '/internal/backup' and method == 'POST' and environ.get('REMOTE_ADDR') == '127.0.0.1' and not environ.get('HTTP_X_REAL_IP') and hmac.compare_digest(environ.get('HTTP_AUTHORIZATION', ''), 'Bearer '+self.backup_token):
             return self.backup()
+        if path == '/internal/admin/accounts':
+            authorization = environ.get('HTTP_AUTHORIZATION', '').encode('utf-8')
+            if (not self.provision_token or method != 'POST' or environ.get('REMOTE_ADDR') != '127.0.0.1'
+                    or environ.get('HTTP_X_REAL_IP') or environ.get('HTTP_ORIGIN')
+                    or not hmac.compare_digest(authorization, ('Bearer ' + self.provision_token).encode())):
+                raise ApiError(404, '接口不存在。')
+            return self.accounts.provision(environ)
         match = re.fullmatch(re.escape(PREFIX) + r"/recipes/([a-z0-9-]{1,128})(?:/(rating|posts|uploads)(?:/(post-[a-f0-9-]+))?(?:/(photo))?)?", path)
         if not match:
             raise ApiError(404, "接口不存在。")
@@ -436,7 +444,7 @@ class CommunityApp:
         origin = environ.get("HTTP_ORIGIN", "")
         headers = [("Content-Type", "application/json; charset=utf-8"), ("Cache-Control", "private, no-cache"),
                    ("X-Content-Type-Options", "nosniff"), ("Vary", "Origin, Authorization, Cookie, X-DeepCook-Account")]
-        if environ['PATH_INFO'].startswith((PREFIX+'/auth/', PREFIX+'/account/')):
+        if environ['PATH_INFO'].startswith((PREFIX+'/auth/', PREFIX+'/account/', '/internal/')):
             headers = [(key, 'private, no-store' if key == 'Cache-Control' else value) for key,value in headers]
         if self.allowed_origin(origin):
             headers += [("Access-Control-Allow-Origin", origin), ("Access-Control-Allow-Credentials", "true"), ("Access-Control-Allow-Headers", "Authorization, Content-Type, X-DeepCook-Account"),
@@ -475,4 +483,5 @@ def create_app():
     path.parent.mkdir(parents=True, exist_ok=True)
     recipes = json.loads(Path(os.environ.get("DEEPCOOK_RECIPE_IDS", str(Path(__file__).with_name("recipe-ids.json")))).read_text())
     origins = os.environ.get("DEEPCOOK_ORIGINS", "http://127.0.0.1:4173").split(",")
-    return CommunityApp(path, recipes, origins, backup_token=os.environ['DEEPCOOK_BACKUP_TOKEN'])
+    return CommunityApp(path, recipes, origins, backup_token=os.environ['DEEPCOOK_BACKUP_TOKEN'],
+                        provision_token=os.environ.get('DEEPCOOK_ACCOUNT_PROVISION_TOKEN'))

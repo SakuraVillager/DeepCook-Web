@@ -340,14 +340,14 @@ class ChatProvider:
 
 
 class AIApp:
-    def __init__(self, session_db, quota, providers, origins, admins=(), secure_cookies=True, admin_origin='https://deepcook-backend.jijiz.cn'):
+    def __init__(self, session_db, quota, providers, origins, admins=(), secure_cookies=True, admin_origin='https://deepcook-backend.jijiz.cn', provision_token=None):
         self.session_db = Path(session_db).resolve()
         self.session_uri = self.session_db.as_uri() + '?mode=ro'
         self.quota = quota
         self.providers = providers
         self.origins = frozenset(origin for origin in origins if origin and origin != '*')
         self.cookie_name = cookie_name(secure_cookies)
-        self.console = AdminConsole(quota, admins, secure_cookies)
+        self.console = AdminConsole(quota, admins, secure_cookies, provision_token)
         self.admin_origin = admin_origin
         self.slots = BoundedSemaphore(2)
         self.active = set()
@@ -462,6 +462,7 @@ def create_app():
     app = AIApp(
         database, DailyQuota(quota_db, daily_limit), providers, origins, admins,
         admin_origin=os.environ.get('DEEPCOOK_ADMIN_ORIGIN', 'https://deepcook-backend.jijiz.cn'),
+        provision_token=os.environ.get('DEEPCOOK_ACCOUNT_PROVISION_TOKEN'),
     )
     app.quota.enroll_existing(app.session_uri)
     return app

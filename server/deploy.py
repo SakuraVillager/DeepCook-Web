@@ -60,6 +60,14 @@ backup_token=next((line.split('=',1)[1] for line in previous_env if line.startsw
 preserved=[line for line in previous_env if line and not line.startswith(('DEEPCOOK_ORIGINS=','DEEPCOOK_DATABASE=','DEEPCOOK_BACKUP_TOKEN='))]
 env.write_text('DEEPCOOK_ORIGINS='+','.join(CONFIG['origins'])+'\\nDEEPCOOK_DATABASE=/var/lib/deepcook-community/community.sqlite3\\nDEEPCOOK_BACKUP_TOKEN='+backup_token+'\\n'+'\\n'.join(preserved)+'\\n')
 env.chmod(0o600)
+provision_env = pathlib.Path('/etc/deepcook-account-provision.env')
+try:
+    fd = os.open(provision_env, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+except FileExistsError:
+    pass
+else:
+    with os.fdopen(fd, 'w') as credentials:
+        credentials.write('DEEPCOOK_ACCOUNT_PROVISION_TOKEN=' + secrets.token_hex(32) + '\n')
 for name in ['deepcook-community.service','deepcook-backup.service','deepcook-backup.timer']:
     shutil.copy2(root/name, pathlib.Path('/etc/systemd/system')/name)
 subprocess.run(['systemctl','daemon-reload'],check=True)

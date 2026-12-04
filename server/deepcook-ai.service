@@ -9,6 +9,7 @@ Group=deepcook
 WorkingDirectory=/opt/deepcook-ai
 Environment=PYTHONDONTWRITEBYTECODE=1
 EnvironmentFile=-/etc/deepcook-ai.env
+EnvironmentFile=-/etc/deepcook-account-provision.env
 ExecStart=/opt/deepcook-community/venv/bin/gunicorn --bind 127.0.0.1:8392 --workers 1 --threads 6 --worker-class gthread --worker-connections 32 --backlog 32 --timeout 50 --limit-request-line 2048 --limit-request-fields 30 --limit-request-field_size 4096 ai:create_app()
 Restart=on-failure
 RestartSec=3

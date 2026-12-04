@@ -93,6 +93,45 @@ class Accounts:
         self.db.execute('UPDATE posts SET owner=? WHERE owner=?', [owner,guest])
         self.db.execute('UPDATE photos SET owner=? WHERE owner=?', [owner,guest])
 
+    @staticmethod
+    def credentials(username, password):
+        if not isinstance(username, str) or not re.fullmatch(r'[a-zA-Z0-9_]{3,24}', username):
+            raise ApiError(400, '用户名需为 3–24 位字母、数字或下划线。')
+        if not isinstance(password, str) or not 6 <= len(password) <= 128:
+            raise ApiError(400, '密码需为 6–128 个字符。')
+        try:
+            password.encode('utf-8')
+        except UnicodeError:
+            raise ApiError(400, '密码包含无法处理的字符。') from None
+        return username.lower(), password
+
+    def insert_account(self, username, password_hash, name):
+        # The caller owns the write transaction.
+        account_id, owner, created_at = str(uuid.uuid4()), secrets.token_hex(32), int(time.time())
+        self.db.execute('INSERT INTO accounts VALUES(?,?,?,?,?)', (account_id, username, owner, password_hash, created_at))
+        self.db.execute('INSERT INTO profiles(owner,display_name) VALUES(?,?)', (owner, name))
+        self.db.execute('INSERT INTO account_data VALUES(?,0,?)', (account_id, json.dumps(empty_data(name), ensure_ascii=False)))
+        return account_id, owner, created_at
+
+    def provision(self, environ):
+        self.app.limit(('admin', 'provision'), 20, 600)
+        body = self.app.body(environ, {'username', 'password'}, maximum=2048)
+        username, password = self.credentials(body['username'], body['password'])
+        display_name = username[:12]
+        password_hash = self.password(password)
+        with self.lock:
+            self.db.execute('BEGIN IMMEDIATE')
+            try:
+                account_id, _, created_at = self.insert_account(username, password_hash, display_name)
+                self.db.execute('COMMIT')
+            except sqlite3.IntegrityError:
+                self.db.execute('ROLLBACK')
+                raise ApiError(409, '这个用户名已被使用，请换一个。') from None
+            except Exception:
+                self.db.execute('ROLLBACK')
+                raise
+        return {'id': account_id, 'username': username, 'displayName': display_name, 'createdAt': created_at}
+
     def dispatch(self, environ):
         path, method = environ['PATH_INFO'].removeprefix(PREFIX), environ['REQUEST_METHOD']
         if path == '/auth/session' and method == 'GET':
@@ -103,12 +142,7 @@ class Accounts:
         if path in ['/auth/register','/auth/login'] and method == 'POST':
             self.app.limit((ip,'auth'), 20, 600)
             body = self.app.body(environ, {'username','password','claimGuest'}, {'name'})
-            username, password = body['username'], body['password']
-            if not isinstance(username, str) or not re.fullmatch(r'[a-zA-Z0-9_]{3,24}', username): raise ApiError(400, '用户名需为 3–24 位字母、数字或下划线。')
-            username = username.lower()
-            if not isinstance(password, str) or not 6 <= len(password) <= 128: raise ApiError(400, '密码需为 6–128 个字符。')
-            try: password.encode('utf-8')
-            except UnicodeError: raise ApiError(400, '密码包含无法处理的字符。') from None
+            username, password = self.credentials(body['username'], body['password'])
             if type(body['claimGuest']) is not bool: raise ApiError(400, '请选择是否合并访客互动。')
             self.app.limit((username,'auth'), 12, 600)
             name = body.get('name', '').strip() if isinstance(body.get('name',''), str) else None
@@ -130,10 +164,7 @@ class Accounts:
                 self.db.execute('BEGIN IMMEDIATE')
                 try:
                     if path == '/auth/register':
-                        account_id, owner = str(uuid.uuid4()), secrets.token_hex(32)
-                        self.db.execute('INSERT INTO accounts VALUES(?,?,?,?,?)', [account_id,username,owner,encoded,int(time.time())])
-                        self.db.execute('INSERT INTO profiles(owner,display_name) VALUES(?,?)', [owner,name or username[:12]])
-                        self.db.execute('INSERT INTO account_data VALUES(?,0,?)', [account_id,json.dumps(empty_data(name or username[:12]),ensure_ascii=False)])
+                        account_id, owner, _ = self.insert_account(username, encoded, name or username[:12])
                     else: account_id, owner = existing['id'], existing['owner']
                     if body['claimGuest']: self.claim(owner, guest)
                     old_token = self.cookie_token(environ)
