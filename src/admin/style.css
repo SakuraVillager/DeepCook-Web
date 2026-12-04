@@ -218,7 +218,8 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .record-details small { color: var(--muted); font-size: 11px; }
 
 .usage-workspace { display: grid; gap: 12px; min-width: 0; padding: 10px; }
-.toolbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.usage-source { margin-right: auto; }
 .segments { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
 .segments button { padding: 3px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); white-space: nowrap; }
 .segments button[aria-pressed="true"] { background: var(--active-control); color: var(--text); }

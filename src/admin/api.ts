@@ -71,6 +71,7 @@ export interface UsageData {
   maximumDailyLimit: number
   today: string
   usage: UsageRow[]
+  demoUsage: UsageRow[]
   connection: {
     endpoint: string
     model: string

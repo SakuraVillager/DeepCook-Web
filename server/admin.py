@@ -63,6 +63,10 @@ TABLES = {
         SELECT day,requests,completed,failed,cancelled,usage_reported,input_tokens,output_tokens FROM ai_daily_usage
     ''', ('day:date', 'requests:integer', 'completed:integer', 'failed:integer', 'cancelled:integer',
           'usage_reported:integer', 'input_tokens:integer', 'output_tokens:integer'), 'day', 'day'),
+    'ai_demo_usage': ('ai', 'AI 用量演示数据', '''
+        SELECT day,requests,completed,failed,cancelled,usage_reported,input_tokens,output_tokens FROM ai_demo_usage
+    ''', ('day:date', 'requests:integer', 'completed:integer', 'failed:integer', 'cancelled:integer',
+          'usage_reported:integer', 'input_tokens:integer', 'output_tokens:integer'), 'day', 'day'),
 }
 
 
