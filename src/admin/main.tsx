@@ -1,4 +1,4 @@
-import { StrictMode, useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { StrictMode, useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AdminError, adminRequest, errorMessage, type AdminRequest } from './api'
 import { Database, DataGrid } from './Database'
@@ -16,21 +16,28 @@ const sections = [
 type Section = (typeof sections)[number]['id']
 type AdminAccount = { username: string }
 type Theme = 'dark' | 'light'
-const themeStorageKey = 'deepcook-admin-theme'
+type ThemePreference = Theme | 'system'
+const themeStorageKey = 'deepcook-admin-theme-preference'
+const systemColorScheme = window.matchMedia('(prefers-color-scheme: dark)')
 
-function savedTheme(): Theme {
+function savedTheme(): ThemePreference {
   try {
-    return localStorage.getItem(themeStorageKey) === 'light' ? 'light' : 'dark'
+    const preference = localStorage.getItem(themeStorageKey)
+    if (preference === 'dark' || preference === 'light' || preference === 'system') return preference
+    // The old console saved dark even when no choice was made.
+    return localStorage.getItem('deepcook-admin-theme') === 'light' ? 'light' : 'system'
   } catch {
-    return 'dark'
+    return 'system'
   }
 }
 
-function ThemeButton({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
-  const label = theme === 'dark' ? '切换到亮色主题' : '切换到深色主题'
-  return <button type="button" className="icon-button theme-button" aria-label={label} title={label} onClick={onToggle}>
-    <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-  </button>
+function getSystemTheme(): Theme {
+  return systemColorScheme.matches ? 'dark' : 'light'
+}
+
+function subscribeToSystemTheme(onChange: () => void) {
+  systemColorScheme.addEventListener('change', onChange)
+  return () => systemColorScheme.removeEventListener('change', onChange)
 }
 
 function currentPage(): Section {
@@ -41,13 +48,13 @@ function Mark() {
   return <span className="project-mark" aria-hidden="true">D</span>
 }
 
-function SignIn({ onLogin, notice, themeButton }: { onLogin: (account: AdminAccount) => void; notice: string; themeButton: ReactNode }) {
+function SignIn({ onLogin, notice, themePicker }: { onLogin: (account: AdminAccount) => void; notice: string; themePicker: ReactNode }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   return <main className="login-layout">
-    <div className="login-theme">{themeButton}</div>
+    <div className="login-theme">{themePicker}</div>
     <div className="login-card">
       <div className="login-brand"><Mark /><span>DeepCook</span></div>
       <h1>登录管理后台</h1>
@@ -80,17 +87,26 @@ function Console() {
   const [notice, setNotice] = useState('')
   const [page, setPage] = useState<Section>(currentPage)
   const [busy, setBusy] = useState(false)
-  const [theme, setTheme] = useState<Theme>(savedTheme)
+  const [preference, setPreference] = useState(savedTheme)
+  const systemTheme = useSyncExternalStore(subscribeToSystemTheme, getSystemTheme)
+  const theme = preference === 'system' ? systemTheme : preference
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f7f8fa' : '#17191c')
+  }, [theme])
+  const themePicker = <select aria-label="后台配色" value={preference} onChange={(event) => {
+    const next = event.currentTarget.value as ThemePreference
+    setPreference(next)
     try {
-      localStorage.setItem(themeStorageKey, theme)
+      localStorage.setItem(themeStorageKey, next)
     } catch {
       // Keep the selection active even when the browser blocks storage.
     }
-  }, [theme])
-  const themeButton = <ThemeButton theme={theme} onToggle={() => setTheme((value) => value === 'dark' ? 'light' : 'dark')} />
+  }}>
+    <option value="system">跟随系统</option>
+    <option value="light">亮色</option>
+    <option value="dark">深色</option>
+  </select>
   useEffect(() => {
     const controller = new AbortController()
     void adminRequest<AdminAccount>('/access', { signal: controller.signal }).then((result) => {
@@ -121,7 +137,7 @@ function Console() {
     }
   }, [])
   if (account === undefined) return <main className="login-layout"><Notice>正在读取管理会话…</Notice></main>
-  if (!account) return <SignIn notice={notice} themeButton={themeButton} onLogin={(result) => { setNotice(''); setAccount(result) }} />
+  if (!account) return <SignIn notice={notice} themePicker={themePicker} onLogin={(result) => { setNotice(''); setAccount(result) }} />
   return <div className="console-shell">
     <header className="console-top">
       <div className="console-project"><Mark /><strong>DeepCook</strong></div>
@@ -132,7 +148,7 @@ function Console() {
       </nav>
       <div className="console-account">
         <span className="account-name"><i aria-hidden="true" />{account.username}</span>
-        {themeButton}
+        {themePicker}
         <button type="button" className="icon-button" aria-label="退出后台" title="退出后台" disabled={busy} onClick={async () => {
           setBusy(true)
           setNotice('')

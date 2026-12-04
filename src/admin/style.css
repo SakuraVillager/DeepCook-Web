@@ -133,8 +133,9 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .console-project, .console-account { display: flex; gap: 12px; align-items: center; min-width: 0; white-space: nowrap; }
 .console-account { justify-content: flex-end; }
 .console-account .icon-button { border-color: transparent; background: transparent; }
-.account-name { display: inline-flex; align-items: center; gap: 7px; }
-.account-name i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.console-account select { flex: none; font-size: 13px; }
+.account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.account-name i { display: inline-block; width: 6px; height: 6px; margin-inline-end: 7px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
 .console-nav { align-self: stretch; display: flex; gap: 8px; }
 .console-nav a { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; border-bottom: 2px solid transparent; color: var(--muted); white-space: nowrap; }
 .console-nav a:hover { background: var(--hover); color: var(--text); }
@@ -288,12 +289,15 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 @media (max-width: 1060px) {
   .database-layout { grid-template-columns: 177px minmax(0, 1fr); }
 }
-@media (max-width: 720px) {
+@media (max-width: 790px) {
   .console-top { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 46px 38px; padding: 0 10px; }
   .console-project, .console-account { gap: 6px; }
+  .console-account { max-width: calc(100vw - 132px); }
   .console-nav { grid-column: 1 / -1; grid-row: 2; gap: 0; }
   .console-nav a { flex: 1; padding: 0 4px; gap: 5px; font-size: 13px; }
   .console-nav svg { width: 15px; }
+}
+@media (max-width: 720px) {
   .database-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .table-picker { max-height: min(150px, 28dvh); border-right: 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 8px; }
   .table-picker > label { width: 100%; margin-bottom: 3px; }
