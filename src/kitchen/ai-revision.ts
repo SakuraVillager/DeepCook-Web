@@ -6,6 +6,29 @@ export type RecipeRevision = { recipe: Recipe; originalTitle: string; diff: Diff
 export const REVISION_LIMIT = 16_000
 const SHAPE_ERROR = '小厨返回的修改格式不完整，请重试或缩小修改范围。'
 const fields = ['title', 'region', 'description', 'categories', 'minutes', 'difficulty', 'servings', 'ingredients', 'preparation', 'steps', 'notes']
+const revisionMarker = '```deepcook-revision'
+const revisionStart = /^```deepcook-revision[ \t]*(?:\r?\n|$)/m
+const revisionEnd = /^```[ \t]*(?:\r?\n|$)/m
+
+export function readRevisionReply(output: string, finished = false) {
+  const start = revisionStart.exec(output)
+  if (!start) {
+    // A stream chunk can end anywhere in the opening marker.
+    const lastLine = output.lastIndexOf('\n') + 1
+    const trailing = output.slice(lastLine).trimEnd()
+    const before = !finished && revisionMarker.startsWith(trailing) ? output.slice(0, lastLine) : output
+    return { before, after: '', revision: undefined, incomplete: false }
+  }
+  const before = output.slice(0, start.index).trimEnd()
+  const remaining = output.slice(start.index + start[0].length)
+  const end = revisionEnd.exec(remaining)
+  if (!end) return { before, after: '', revision: undefined, incomplete: true }
+  const after = remaining.slice(end.index + end[0].length).trimStart()
+  if (revisionStart.test(after)) return { before, after: '', revision: undefined, incomplete: true }
+  const lastLine = after.lastIndexOf('\n') + 1
+  const safeAfter = !finished && revisionMarker.startsWith(after.slice(lastLine).trimEnd()) ? after.slice(0, lastLine) : after
+  return { before, after: safeAfter, revision: remaining.slice(0, end.index), incomplete: false }
+}
 
 // Positions are only a reference to the snapshot shown to the model.
 export function revisionContext(recipe: Recipe) {

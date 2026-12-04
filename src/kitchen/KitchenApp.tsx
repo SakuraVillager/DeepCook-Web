@@ -42,6 +42,7 @@ const navItems = [
 export default function KitchenApp() {
   const revisionControl = useRef<RevisionControl>(null)
   const startRevision: RevisionControl = (base, stepId) => revisionControl.current?.(base, stepId)
+  const [revisionMount, setRevisionMount] = useState<HTMLDivElement | null>(null)
   const account = useAccount()
   const accountId = account.account?.id
   const currentAccount = useRef(accountId)
@@ -345,8 +346,8 @@ export default function KitchenApp() {
         mode={page as 'discover' | 'favorites' | 'recent' | 'mine'}
       />
     )
-  else if (page === 'recipe') content = <RecipeView key={id} recipe={recipe} onRevise={startRevision} />
-  else if (page === 'read') content = <Reader recipe={recipe} stepId={step} onRevise={startRevision} />
+  else if (page === 'recipe') content = <RecipeView key={id} recipe={recipe} onRevise={startRevision} revisionMount={setRevisionMount} />
+  else if (page === 'read') content = <Reader recipe={recipe} stepId={step} onRevise={startRevision} revisionMount={setRevisionMount} />
   else if (page === 'edit')
     content = ready ? (
       <Editor key={id} id={id} />
@@ -451,6 +452,7 @@ export default function KitchenApp() {
               stepId={reader ? step : undefined}
               reading={reader}
               revisionControl={revisionControl}
+              revisionMount={revisionMount}
               returnTo={routePath}
             />
           )}

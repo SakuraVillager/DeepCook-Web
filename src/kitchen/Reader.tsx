@@ -1,5 +1,5 @@
 import { useServings } from './ServingsPicker'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type Ref } from 'react'
 import { useKitchen } from './context'
 import { visible } from './domain'
 import type { Recipe } from './types'
@@ -10,10 +10,12 @@ export function Reader({
   recipe: original,
   stepId,
   onRevise,
+  revisionMount,
 }: {
   recipe?: Recipe
   stepId?: string
   onRevise?: (recipe: Recipe, stepId: string) => void
+  revisionMount?: Ref<HTMLDivElement>
 }) {
   const { recipe } = useServings(original)
   const { user, go, notify } = useKitchen()
@@ -150,6 +152,7 @@ export function Reader({
                 <p>{step.cue}</p>
               </aside>
             )}
+            <div className="k-ai-page-review" ref={revisionMount} />
             {onRevise && <button type="button" className="k-ai-edit-entry" onClick={() => onRevise(recipe, step.id)}>让小厨改这一步</button>}
           </article>
 

@@ -38,6 +38,7 @@ test('AI sends the current recipe and conversation to the DeepCook gateway', asy
   expect(aiRequests.every(({ url }) => url === 'http://127.0.0.1:4199/deepcook-api/v1/ai/chat')).toBe(true)
   expect(aiRequests[0]?.payload?.revision).toContain('红烧肉')
   expect(aiRequests[0]?.payload?.revisionIntent).toBe('auto')
+  expect(aiRequests[0]?.payload?.revisionFormat).toBe('inline')
   expect(aiRequests[0]?.payload).not.toHaveProperty('constraints')
   expect(aiRequests[1]?.payload?.history).toEqual([
     { role: 'user', content: '这道菜缺了材料怎么办？' },
@@ -64,7 +65,10 @@ test('automatic revisions preview before saving and ask permission before leavin
     '帮我把整道菜改成两人份': { scope: 'recipe', suggestion: '可以使用两人份的配方。' },
     '把步骤标题缩短': { scope: 'step', step: { title: '切肉' } },
   }
-  await mockAi(page, (question) => ({ mode: 'revision', text: JSON.stringify(proposals[question]) }))
+  await mockAi(page, (question) => ({
+    mode: 'reply',
+    text: ['切成小块会更容易入味。', '```deepcook-revision', JSON.stringify(proposals[question]), '```', '切好的肉大小尽量一致。'].join('\n'),
+  }))
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/app/#/read/braised-pork/braised-pork-s1')
   await page.getByRole('button', { name: '打开 AI 小厨', exact: true }).click()
@@ -72,9 +76,16 @@ test('automatic revisions preview before saving and ask permission before leavin
   await input.fill('把这一步的肉块改成两厘米')
   await input.press('Enter')
   const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
-  await expect(dialog.getByRole('button', { name: '手动编辑' })).toBeVisible()
-  await expect(dialog).toContainText('把五花肉切成两厘米的小块。')
-  await expect(page.locator('main')).not.toContainText('把五花肉切成两厘米的小块。')
+  const pagePreview = page.locator('main').getByRole('region', { name: '菜谱修改预览' })
+  await expect(pagePreview.getByRole('button', { name: '手动编辑' })).toBeVisible()
+  await expect(pagePreview).toContainText('把五花肉切成两厘米的小块。')
+  await expect(dialog.getByRole('region', { name: '菜谱修改预览' })).toHaveCount(0)
+  await expect(dialog).toContainText('切成小块会更容易入味。')
+  await expect(dialog).toContainText('切好的肉大小尽量一致。')
+  await expect(dialog).not.toContainText('deepcook-revision')
+  await dialog.getByRole('button', { name: '查看修改' }).click()
+  await expect(pagePreview).toBeFocused()
+  await page.getByRole('button', { name: '查看完整对话' }).click()
   const question = dialog.getByRole('textbox', { name: '向 AI 小厨提问' })
   await question.fill('帮我把整道菜改成两人份')
   await question.press('Enter')
@@ -104,8 +115,7 @@ test('AI dialog fits mobile and desktop screens and keeps its send controls visi
     expect(rect.x + rect.width).toBeLessThanOrEqual(width + 1)
     expect(rect.y + rect.height).toBeLessThanOrEqual(height + 1)
     if (width < 600) expect(rect.height).toBeLessThan(height * .65)
-    await dialog.getByRole('button', { name: '展开对话面板' }).click()
-    await expect(dialog.getByRole('button', { name: '发送消息' })).toBeInViewport()
+    await expect(dialog.getByRole('form').getByRole('button', { name: '关闭', exact: true })).toBeInViewport()
     await page.screenshot({ path: test.info().outputPath(`ai-${width}.png`) })
     await dialog.getByRole('button', { name: '关闭', exact: true }).click()
     await page.getByRole('button', { name: '收起小厨输入框' }).click()
@@ -131,6 +141,22 @@ test('desktop cooking steps and conversation remain usable side by side', async 
 
 test('sending from the capsule opens the conversation while recipes stay interactive', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    const fetchReal = window.fetch
+    window.fetch = (input, options) => {
+      if (!String(input).endsWith('/ai/chat')) return fetchReal(input, options)
+      return Promise.resolve(new Response(new ReadableStream({
+        start(controller) {
+          const sendEvent = (event: object) => controller.enqueue(new TextEncoder().encode(JSON.stringify(event) + '\n'))
+          Object.assign(window, {
+            pushChatChunk: (text: string) => sendEvent({ type: 'delta', text }),
+            finishChat: () => { sendEvent({ type: 'done' }); controller.close() },
+          })
+          sendEvent({ type: 'start' })
+        },
+      }), { headers: { 'Content-Type': 'application/x-ndjson' } }))
+    }
+  })
   await page.goto('/app/#/recipe/braised-pork')
   const launcher = page.getByRole('button', { name: '打开 AI 小厨', exact: true })
   await expect(launcher).not.toContainText('↗')
@@ -140,11 +166,28 @@ test('sending from the capsule opens the conversation while recipes stay interac
   await expect(input).toBeFocused()
   await expect(page.getByRole('dialog', { name: 'AI 小厨' })).toHaveCount(0)
   await expect(capsule.getByRole('button', { name: '发送消息' })).toBeDisabled()
+  const capsuleHeight = (await page.locator('.k-ai-capsule').boundingBox())!.height
   await input.fill('可以换一种调料吗？')
   await capsule.getByRole('button', { name: '发送消息' }).click()
   const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
-  await expect(dialog.getByRole('log')).toBeFocused()
-  await expect(dialog.getByRole('log').locator('.k-ai-turn')).toHaveText(`你可以换一种调料吗？小厨${reply}`)
+  const log = dialog.getByRole('log')
+  await expect(log).toBeFocused()
+  await expect(log.getByText('小厨思考中')).toBeVisible()
+  const thinkingHeight = (await dialog.boundingBox())!.height
+  expect(thinkingHeight).toBeGreaterThan(capsuleHeight)
+  await page.evaluate((chunk) => (window as any).pushChatChunk(chunk), reply.repeat(18))
+  await expect(log.locator('.is-assistant')).toContainText(reply)
+  await expect.poll(async () => (await dialog.boundingBox())!.height).toBeGreaterThan(thinkingHeight)
+  await page.evaluate((chunk) => (window as any).pushChatChunk(chunk), reply.repeat(100))
+  await expect.poll(() => log.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true)
+  const cappedHeight = (await dialog.boundingBox())!.height
+  await log.evaluate((node) => { node.scrollTop = 0 })
+  await expect.poll(() => log.evaluate((node) => node.scrollTop)).toBe(0)
+  await page.evaluate((chunk) => (window as any).pushChatChunk(chunk), reply.repeat(100))
+  await page.evaluate(() => (window as any).finishChat())
+  await expect(dialog.getByRole('button', { name: '发送消息' })).toBeVisible()
+  expect((await dialog.boundingBox())!.height).toBe(cappedHeight)
+  expect(await log.evaluate((node) => node.scrollTop)).toBe(0)
   await page.getByRole('button', { name: '← 回到菜谱', exact: true }).click()
   await page.getByRole('searchbox').fill('鸡蛋')
   await expect(dialog).toBeVisible()

@@ -9,9 +9,9 @@ const mockSpeech = `
   const voice = window.__voice = { instances: [], starts: 0, aborts: 0 };
   class Speech {
     constructor() { voice.instances.push(this); }
-    start() { voice.starts++; this.onstart?.(); }
-    stop() { this.onend?.(); }
-    abort() { voice.aborts++; setTimeout(() => this.onend?.(), 0); }
+    start() { this.listening = true; voice.starts++; this.onstart?.(); }
+    stop() { this.listening = false; this.onend?.(); }
+    abort() { this.listening = false; voice.aborts++; setTimeout(() => this.onend?.(), 0); }
   }
   window.SpeechRecognition = Speech;
   window.webkitSpeechRecognition = undefined;
@@ -83,13 +83,11 @@ test('wake word becomes a breathing orb, expands with live text, then automatica
   await expect(orb).toContainText('红烧肉可以少放糖吗？')
   await expect(page.locator('.k-ai-message')).toHaveCount(0)
   await page.evaluate(() => (window as any).__voice.speechEnd())
-  await expect(orb).toHaveClass(/is-reply/)
-  await expect(orb).toContainText(aiReply)
+  await expect(page.getByRole('dialog', { name: 'AI 小厨' }).locator('.is-assistant')).toContainText(aiReply)
   await expect.poll(() => starts(page)).toBe(2)
   await page.getByRole('button', { name: '关闭语音唤醒' }).click()
   await expect.poll(() => page.evaluate(() => (window as any).__voice.aborts as number)).toBe(1)
   await expect(page.getByRole('button', { name: '关闭语音唤醒' })).toHaveCount(0)
-  await orb.click()
   await expect(page.getByRole('dialog', { name: 'AI 小厨' })).toBeVisible()
   await expect(page.locator('.k-ai-message.is-user')).toHaveText('你红烧肉可以少放糖吗？')
   await expect(page.locator('.k-ai-message.is-assistant')).toHaveCount(1)
@@ -111,7 +109,7 @@ test('wake dictation keeps recognized text when the service reports a network er
     recognition.onerror?.({ error: 'network' })
     recognition.onend?.()
   })
-  await expect(page.locator('.k-ai-orb')).toHaveClass(/is-reply/)
+  await expect(page.getByRole('dialog', { name: 'AI 小厨' }).locator('.is-assistant')).toContainText(aiReply)
   await expect(page.getByText('语音识别服务连接失败，请检查网络后重试。')).toHaveCount(0)
   await expect.poll(() => starts(page)).toBe(2)
   await page.evaluate(() => (window as any).__voice.error('network'))
@@ -168,7 +166,7 @@ test('background pauses listening, foreground resumes, and the login route relea
     Object.defineProperty(document, 'hidden', { configurable: true, value: true })
     document.dispatchEvent(new Event('visibilitychange'))
   })
-  await expect(page.locator('.k-ai-voice')).toContainText('页面回到前台后继续唤醒')
+  await expect(page.getByRole('button', { name: '关闭语音唤醒' })).toContainText('唤醒已暂停')
   await expect.poll(() => page.evaluate(() => (window as any).__voice.aborts as number)).toBe(1)
   await result(page, '小厨小厨不能被后台唤醒')
   await expect(input(page)).toHaveValue('')
@@ -179,7 +177,9 @@ test('background pauses listening, foreground resumes, and the login route relea
   await expect.poll(() => starts(page)).toBe(2)
   await page.evaluate(() => { location.hash = '/login' })
   await expect(page.getByRole('dialog', { name: 'AI 小厨' })).toHaveCount(0)
-  await expect.poll(() => page.evaluate(() => (window as any).__voice.aborts as number)).toBe(2)
+  // This signed-in fixture is redirected back to the app and can start a new listener there.
+  await expect.poll(() => page.evaluate(() => (window as any).__voice.instances.slice(0, 2)
+    .every((engine: { listening: boolean }) => !engine.listening))).toBe(true)
 })
 
 test('permission and service failures stop wake listening and leave text input available', async ({ page }) => {
@@ -206,7 +206,7 @@ test('unsupported browsers keep the conversation usable with disabled voice cont
   await page.getByRole('button', { name: '打开 AI 小厨' }).click()
   await page.getByRole('button', { name: '查看完整对话' }).click()
   await expect(page.getByRole('button', { name: '语音输入', exact: true })).toBeDisabled()
-  await expect(page.locator('.k-ai-voice')).toContainText('当前浏览器不支持语音')
+  await expect(page.getByText('当前浏览器不支持语音，请使用文字输入。')).toBeVisible()
   await input(page).fill('测试文字输入')
   await page.getByRole('button', { name: '发送消息' }).click()
   await expect(page.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
@@ -246,8 +246,7 @@ test('a final-only engine can end after the wake word and take the question in i
   await expect.poll(() => starts(page)).toBe(2)
   await expect(page.locator('.k-ai-orb')).toBeVisible()
   await page.evaluate(() => (window as any).__voice.result(['番茄应该怎么切？'], true))
-  await expect(page.locator('.k-ai-orb')).toHaveClass(/is-reply/)
-  await page.getByRole('button', { name: '打开 AI 小厨对话', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'AI 小厨' }).locator('.is-assistant')).toContainText(aiReply)
   await expect(page.locator('.k-ai-message.is-user')).toHaveText('你番茄应该怎么切？')
   await expect(page.locator('.k-ai-message.is-assistant')).toHaveCount(1)
 })
@@ -266,8 +265,7 @@ test('prefixed recognition accepts a wake word split between sessions and surviv
   await page.evaluate(() => (window as any).__voice.end())
   await expect.poll(() => starts(page)).toBe(3)
   await page.evaluate(() => (window as any).__voice.result(['小厨，鸡蛋要几个？'], true))
-  await expect(page.locator('.k-ai-orb')).toHaveClass(/is-reply/)
-  await page.getByRole('button', { name: '打开 AI 小厨对话', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'AI 小厨' }).locator('.is-assistant')).toContainText(aiReply)
   await expect(page.locator('.k-ai-message.is-user')).toHaveText('你鸡蛋要几个？')
   await expect(page.locator('.k-ai-message.is-user')).toHaveCount(1)
 })
@@ -280,8 +278,7 @@ test('unsupported continuous mode falls back to one-shot listening without disab
   expect(await page.evaluate(() => (window as any).__voice.instances.at(-1).continuous)).toBe(false)
   await expect(page.getByRole('button', { name: '语音唤醒', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.evaluate(() => (window as any).__voice.result(['小厨小厨，怎么少放油？'], true))
-  await expect(page.locator('.k-ai-orb')).toHaveClass(/is-reply/)
-  await page.getByRole('button', { name: '打开 AI 小厨对话', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'AI 小厨' }).locator('.is-assistant')).toContainText(aiReply)
   await expect(page.locator('.k-ai-message.is-user')).toHaveText('你怎么少放油？')
 })
 
@@ -319,7 +316,7 @@ test.describe('first-visit microphone consent', () => {
     await expect(page.getByRole('button', { name: '关闭语音唤醒' })).toContainText('正在收听唤醒词')
     expect(await page.evaluate(() => localStorage.getItem('deepcook-voice-consent'))).toBe('enabled')
     await page.evaluate(() => (window as any).__voice.result(['小厨小厨，青菜炒多久？'], true))
-    await expect(page.locator('.k-ai-orb')).toHaveClass(/is-reply/)
+    await expect(page.getByRole('dialog', { name: 'AI 小厨' }).locator('.is-assistant')).toContainText(aiReply)
     await page.reload()
     await expect.poll(() => starts(page)).toBe(1)
     await expect(page.getByRole('button', { name: '关闭语音唤醒' })).toContainText('正在收听唤醒词')

@@ -12,7 +12,7 @@ export function AiRevisionPreview({ proposal, profile, saving, disabled, onSave,
   onRefine: () => void
   onDiscard: () => void
 }) {
-  return <section className="k-ai-revision" aria-label="菜谱修改预览">
+  return <section className="k-ai-revision" aria-label="菜谱修改预览" tabIndex={-1}>
     <header><span>修改预览</span><h3>{proposal.originalTitle}</h3></header>
     {proposal.diff.map(({ title, lines }) => <section className="k-ai-diff" key={title} aria-label={title}>
       <h4>{title}</h4>

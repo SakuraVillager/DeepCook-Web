@@ -1,7 +1,7 @@
 import { ServingsPicker, useServings } from './ServingsPicker'
 import { FoodWarning } from './FoodWarning'
 import { effectiveFoodProfile } from './food-recommendations'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type Ref } from 'react'
 import { useCommunity } from './useCommunity'
 import { useRecipeInteractions } from './Community'
 import { removeRecipeCommunity } from './community-storage'
@@ -11,7 +11,11 @@ import { isMine, lines, recordVisit, safeUrl, visible } from './domain'
 import type { Recipe } from './types'
 import { Empty, Flip, Modal, Photo, Star } from './ui'
 
-export function RecipeView({ recipe: original, onRevise }: { recipe?: Recipe; onRevise?: (recipe: Recipe) => void }) {
+export function RecipeView({ recipe: original, onRevise, revisionMount }: {
+  recipe?: Recipe
+  onRevise?: (recipe: Recipe) => void
+  revisionMount?: Ref<HTMLDivElement>
+}) {
   const { recipe, selection, select } = useServings(original)
   const { go, user, commit, favorite, ready, notify } = useKitchen()
   const community = useCommunity(original)
@@ -170,6 +174,7 @@ export function RecipeView({ recipe: original, onRevise }: { recipe?: Recipe; on
           </div>
         </div>
       </div>
+      <div className="k-ai-page-review" ref={revisionMount} />
       <nav className="k-detail-nav" aria-label="菜谱分段">
         <span className="k-detail-nav__title">{recipe.title}</span>
         <div className="k-detail-nav__links">

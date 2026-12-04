@@ -15,6 +15,7 @@ interface AiQuestion {
   revision?: string
   revisionStep?: number
   revisionIntent?: 'auto' | 'edit'
+  revisionFormat?: 'inline'
   constraints?: string
 }
 type ReplyMode = 'reply' | 'revision'
