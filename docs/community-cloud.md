@@ -59,6 +59,22 @@ python3 server/deploy.py --host root@YOUR_SERVER --identity /path/to/key.pem \
 
 SSH 使用临时 0600 密钥副本，退出后清理。应用位于 `/opt/deepcook-community`，数据及图片位于 `/var/lib/deepcook-community`。来源与内部备份密钥位于 `/etc/deepcook-community.env`，不回传前端。旧源码保留在 `previous-*`，部署不清空数据。
 
+## 网页 AI 网关
+
+- 网页调用 `POST /deepcook-api/v1/ai/chat`，独立服务监听 `127.0.0.1:8392`。HTTPS 反代保留完整路径，并为 AI 路由关闭响应缓冲。原有互动 API 继续使用 8391。
+- 网关以只读连接查验同一 DeepCook 账号会话。首次启动时已有的账号可每天对话 20 次，之后注册的账号须管理员手动开通。次数按北京时间零点重置。每条获准转发的请求计一次，包含用户中止和供应商异常。
+- 运营后台位于 `/app/#/admin`，使用现有 DeepCook 账号登录，且请求账号须在 `DEEPCOOK_AI_ADMINS` 的账号 ID 白名单内。后台支持按用户名查找账号、开关 AI 权限、设置每日对话次数、暂停新请求、调整全站限额，并查看数据库统计和最近 30 天的 AI 用量。
+- AI 配额和用量保存在 `/var/lib/deepcook-ai/quota.sqlite3`。有些中断的请求没有完整 Token 数据，汇总以网关收到的数据为准。AI 数据库独立于社区的图文联合备份，需要时单独纳入运维备份。
+
+安装脚本可通过 `--admin` 绑定已注册用户名。1Panel 环境可同时指定 OpenResty 容器以安装反代，其他环境可用 [Nginx 模板](../server/nginx-ai.conf)。
+
+```bash
+python3 server/deploy_ai.py --host root@YOUR_SERVER --identity /path/to/key.pem \
+  --admin EXISTING_USERNAME --openresty-container OPENRESTY_CONTAINER
+```
+
+使用服务器管理员权限把新的智谱标准 API Key 写入 `/etc/deepcook-ai.env` 的 `DEEPCOOK_AI_KEY`，并重启 `deepcook-ai`。配置文件权限为 0600，密钥无需进入 Vite 或 Git。默认模型与 Android 一样使用 `glm-4.7-flash`，可通过 `DEEPCOOK_AI_MODEL` 调整。服务器配置 `DEEPCOOK_AI_DAILY_REQUESTS` 限制后台可设定的全站每日次数，默认硬上限为 200。
+
 ## 初始互动迁移
 
 冻结清单为 `server/legacy-community.json`，仅包含原先首 12 道及精选菜谱的互动。管理员在 API 停止时，以服务用户执行 `server/promote_community.py --assets /path/to/catalog`。脚本先将原附图按现有上传流程保存到云端文件目录，再按菜谱事务提交评分、正文和公开关联。

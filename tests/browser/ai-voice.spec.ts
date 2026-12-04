@@ -1,4 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
+import { aiReply, mockAi } from '../fixtures/browser-ai'
+
+test.beforeEach(async ({ page }) => { await mockAi(page) })
 
 // Exercise browser events deterministically without recording real audio or contacting a service.
 const mockSpeech = `
@@ -49,7 +52,7 @@ test('browser dictation shows interim text and automatically sends once speech e
   await expect(page.locator('.k-ai-message')).toHaveCount(0)
   await page.evaluate(() => (window as any).__voice.speechEnd())
   await expect(page.locator('.k-ai-message.is-user')).toHaveText('你请问： 番茄怎么切？')
-  await expect(page.locator('.k-ai-message.is-assistant')).toContainText('这是一条测试消息')
+  await expect(page.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
   await expect(page.getByRole('button', { name: '语音输入', exact: true })).toBeVisible()
   await expect(input(page)).toHaveValue('')
   await page.evaluate(() => (window as any).__voice.end())
@@ -81,7 +84,7 @@ test('wake word becomes a breathing orb, expands with live text, then automatica
   await expect(page.locator('.k-ai-message')).toHaveCount(0)
   await page.evaluate(() => (window as any).__voice.speechEnd())
   await expect(orb).toHaveClass(/is-reply/)
-  await expect(orb).toContainText('这是一条测试消息')
+  await expect(orb).toContainText(aiReply)
   await expect.poll(() => starts(page)).toBe(2)
   await page.getByRole('button', { name: '关闭语音唤醒' }).click()
   await expect.poll(() => page.evaluate(() => (window as any).__voice.aborts as number)).toBe(1)
@@ -181,7 +184,7 @@ test('unsupported browsers keep the conversation usable with disabled voice cont
   await expect(page.locator('.k-ai-voice')).toContainText('当前浏览器不支持语音')
   await input(page).fill('测试文字输入')
   await page.getByRole('button', { name: '发送消息' }).click()
-  await expect(page.locator('.k-ai-message.is-assistant')).toContainText('这是一条测试消息')
+  await expect(page.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
 })
 
 test('capsule voice input streams into the compact field and sends after speaking', async ({ page }) => {
@@ -193,7 +196,7 @@ test('capsule voice input streams into the compact field and sends after speakin
   await result(page, '可以少放盐吗？')
   await expect(input(page)).toHaveValue('可以少放盐吗？')
   await page.evaluate(() => (window as any).__voice.speechEnd())
-  await expect(page.getByRole('button', { name: '查看小厨回复' })).toContainText('这是一条测试消息')
+  await expect(page.getByRole('button', { name: '查看小厨回复' })).toContainText(aiReply)
   await expect(input(page)).toHaveValue('')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('button', { name: '查看完整对话' }).click()

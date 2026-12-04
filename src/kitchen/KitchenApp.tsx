@@ -18,6 +18,7 @@ import { useAccount } from './useAccount'
 import { readCloudUser, saveCloudUser, userScope } from './account-api'
 import { AccountPage } from './AccountPage'
 import { AiAssistant } from './AiAssistant'
+import { AiAdmin } from './AiAdmin'
 import { accountPagePath } from './account-routes'
 
 function currentRoute() {
@@ -306,6 +307,7 @@ export default function KitchenApp() {
       edit: '写一道菜',
       login: '登录厨房账号',
       register: '注册厨房账号',
+      admin: '运营后台',
     }
     document.title = `${recipe?.title ?? titles[page ?? ''] ?? '在线版'} — DeepCook`
   }, [page, recipe?.title])
@@ -317,6 +319,7 @@ export default function KitchenApp() {
         next={new URLSearchParams(routeQuery).get('next')}
       />
     )
+  else if (page === 'admin') content = <AiAdmin />
   else if (loading)
     content = <div className="k-loading-placeholder" aria-hidden="true" />
   else if (catalogError)
@@ -433,7 +436,14 @@ export default function KitchenApp() {
           {!reader && !authPage && (
             <Footer homeHref="../index.html" assetPrefix="../" />
           )}
-          {!authPage && <AiAssistant key={accountId ?? 'guest'} recipe={recipe} />}
+          {!authPage && page !== 'admin' && (
+            <AiAssistant
+              key={!account.expired && accountId ? accountId : 'guest'}
+              recipe={page === 'recipe' || reader ? recipe : undefined}
+              stepId={reader ? step : undefined}
+              returnTo={routePath}
+            />
+          )}
           {message && (
             <div key={message.key} className="k-toast" role="status">
               <span>{message.text}</span>

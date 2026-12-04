@@ -12,10 +12,10 @@ import tempfile
 import threading
 import time
 import uuid
-from http.cookies import SimpleCookie, CookieError
 from PIL import Image, UnidentifiedImageError
 from errors import ApiError
 from account_data import empty_data, validate_data, PRIVATE_PHOTO
+from sessions import cookie_name, cookie_token, session_token_hash
 
 PREFIX = '/deepcook-api/v1'
 LIFETIME = 7 * 86400
@@ -28,7 +28,7 @@ class Accounts:
     def __init__(self, app, secure_cookies=True):
         self.app, self.db, self.lock = app, app.db, app.lock
         self.secure_cookies = secure_cookies
-        self.cookie_name = '__Host-deepcook_session' if secure_cookies else 'deepcook_session'
+        self.cookie_name = cookie_name(secure_cookies)
         self.password_lock = threading.Lock()
         self.media = app.media.parent / 'account-media'
         self.media.mkdir(mode=0o700, exist_ok=True)
@@ -58,17 +58,13 @@ class Accounts:
         ''')
 
     def cookie_token(self, environ):
-        cookie = SimpleCookie()
-        try: cookie.load(environ.get('HTTP_COOKIE', ''))
-        except CookieError: return ''
-        token = cookie[self.cookie_name].value if self.cookie_name in cookie else ''
-        return token if re.fullmatch(r'[a-f0-9]{64}', token) else ''
+        return cookie_token(environ, self.cookie_name)
 
     def current(self, environ, required=False):
         token = self.cookie_token(environ)
         with self.lock:
             row = self.db.execute('SELECT accounts.*,profiles.display_name FROM sessions JOIN accounts ON sessions.account_id=accounts.id LEFT JOIN profiles ON accounts.owner=profiles.owner WHERE sessions.token_hash=? AND sessions.expires_at>?',
-                                  [hashlib.sha256(token.encode()).hexdigest(), int(time.time())]).fetchone() if token else None
+                                  [session_token_hash(token), int(time.time())]).fetchone() if token else None
         if not row and required: raise ApiError(401, '登录已过期，请重新登录。')
         expected = environ.get('HTTP_X_DEEPCOOK_ACCOUNT')
         if expected and (not row or row['id'] != expected): raise ApiError(401, '登录身份已变化，请重新登录后重试。')

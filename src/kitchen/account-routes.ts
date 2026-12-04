@@ -1,6 +1,6 @@
 export function accountReturnPath(value?: string | null) {
   return value &&
-    /^\/(?:discover|favorites|recent|mine|profile|settings|recipe\/[a-zA-Z0-9_-]+|read\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+)$/.test(
+    /^\/(?:discover|favorites|recent|mine|profile|settings|admin|recipe\/[a-zA-Z0-9_-]+|read\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+)$/.test(
       value,
     )
     ? value

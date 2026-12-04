@@ -1,9 +1,15 @@
 import { test, expect } from '@playwright/test'
-const reply = '这是一条测试消息。AI 暂未接入，当前仅演示对话界面。'
+import { aiReply as reply, mockAi } from '../fixtures/browser-ai'
 
-test('AI preview shows a local test reply for all questions without calling a model', async ({ page }) => {
-  const aiRequests: string[] = []
-  page.on('request', (request) => { if (/\/ai(?:\/|$)|chat\/completions|bigmodel\.cn/.test(request.url())) aiRequests.push(request.url()) })
+test.beforeEach(async ({ page }) => { await mockAi(page) })
+
+test('AI sends the current recipe and conversation to the DeepCook gateway', async ({ page }) => {
+  const aiRequests: { url: string; payload: Record<string, unknown> | null }[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && /\/ai\/chat|chat\/completions|bigmodel\.cn/.test(request.url())) {
+      aiRequests.push({ url: request.url(), payload: request.postDataJSON() })
+    }
+  })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/app/#/recipe/braised-pork')
   const launcher = page.getByRole('button', { name: '打开 AI 小厨' })
@@ -11,7 +17,7 @@ test('AI preview shows a local test reply for all questions without calling a mo
   await page.getByRole('button', { name: '查看完整对话' }).click()
   const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
   await expect(dialog).toContainText('正在翻阅「红烧肉」')
-  await expect(dialog).toContainText('界面预览 · 固定测试回复')
+  await expect(dialog).toContainText('智谱 AI')
   await expect(dialog).toHaveAttribute('aria-modal', 'false')
   await dialog.getByRole('button', { name: /这道菜缺了材料怎么办/ }).click()
   await expect(dialog.locator('.is-assistant')).toHaveText(`小厨${reply}`)
@@ -28,7 +34,14 @@ test('AI preview shows a local test reply for all questions without calling a mo
   await page.getByRole('searchbox').fill('红烧肉')
   await expect(dialog).toBeVisible()
   await expect(dialog.locator('.is-assistant')).toHaveCount(2)
-  expect(aiRequests).toEqual([])
+  expect(aiRequests).toHaveLength(2)
+  expect(aiRequests.every(({ url }) => url === 'http://127.0.0.1:4199/deepcook-api/v1/ai/chat')).toBe(true)
+  expect(aiRequests[0]?.payload?.recipe).toContain('红烧肉')
+  expect(aiRequests[0]?.payload).not.toHaveProperty('constraints')
+  expect(aiRequests[1]?.payload?.history).toEqual([
+    { role: 'user', content: '这道菜缺了材料怎么办？' },
+    { role: 'assistant', content: reply },
+  ])
   await input.focus()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)

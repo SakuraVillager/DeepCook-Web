@@ -1,0 +1,41 @@
+import type { Page } from '@playwright/test'
+import { emptyUser } from '../../src/kitchen/domain'
+
+export const aiReply = '可以先少放一点调料，再尝味调整。'
+const account = { id: 'browser-ai-account', username: 'cook', name: '厨房朋友' }
+const url = /^http:\/\/127\.0\.0\.1:4199\/deepcook-api\/v1\/(auth\/session|account\/data|ai\/chat)$/
+
+export async function mockAi(page: Page) {
+  await page.addInitScript((hint) => {
+    localStorage.setItem('deepcook-account-v1', JSON.stringify(hint))
+  }, account)
+  await page.route(url, async (route) => {
+    const headers = {
+      'Access-Control-Allow-Origin': 'http://127.0.0.1:4173',
+      'Access-Control-Allow-Credentials': 'true',
+      'Access-Control-Allow-Headers': 'authorization, content-type, x-deepcook-account',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    }
+    if (route.request().method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers })
+    } else if (route.request().url().endsWith('/auth/session')) {
+      await route.fulfill({ headers, json: { account } })
+    } else if (route.request().url().endsWith('/account/data')) {
+      const data = emptyUser()
+      data.foodSetup.completed = true
+      await route.fulfill({ headers, json: { account, revision: 0, data } })
+    } else {
+      const events = [
+        { type: 'start' },
+        { type: 'delta', text: aiReply.slice(0, 10) },
+        { type: 'delta', text: aiReply.slice(10) },
+        { type: 'done', truncated: false },
+      ]
+      await route.fulfill({
+        headers,
+        contentType: 'application/x-ndjson; charset=utf-8',
+        body: events.map((event) => JSON.stringify(event)).join('\n') + '\n',
+      })
+    }
+  })
+}

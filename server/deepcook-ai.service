@@ -1,0 +1,26 @@
+[Unit]
+Description=DeepCook AI gateway and admin API
+After=network-online.target deepcook-community.service
+Wants=network-online.target
+
+[Service]
+User=deepcook
+Group=deepcook
+WorkingDirectory=/opt/deepcook-ai
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=-/etc/deepcook-ai.env
+ExecStart=/opt/deepcook-community/venv/bin/gunicorn --bind 127.0.0.1:8392 --workers 1 --threads 6 --worker-class gthread --worker-connections 32 --backlog 32 --timeout 50 --limit-request-line 2048 --limit-request-fields 30 --limit-request-field_size 4096 ai:create_app()
+Restart=on-failure
+RestartSec=3
+StateDirectory=deepcook-ai
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+MemoryMax=96M
+TasksMax=24
+
+[Install]
+WantedBy=multi-user.target

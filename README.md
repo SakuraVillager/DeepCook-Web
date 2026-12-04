@@ -13,6 +13,7 @@
 | 离线阅读与云端持久化结合 | 494 道内置菜谱、806 张引用图片；Service Worker 缓存应用与菜谱，IndexedDB 保存本机状态和按账号隔离的缓存 | [内容同步工具](tools/sync-catalog.py)、[离线缓存](public/app/sw.js)、[本机存储](src/kitchen/storage.ts) |
 | 面向真实网络故障的同步设计 | 保存带版本校验和操作标识，处理多设备冲突、重复请求与响应丢失；失败时保留输入和草稿 | [账号同步](src/kitchen/account-api.ts)、[互动提交](src/kitchen/useCommunity.ts)、[服务端事务](server/accounts.py) |
 | 围绕做菜场景组织交互 | 详情居中阅读、桌面步骤与图片分栏、手机与 iPad 触控翻步、进度恢复和可选阅读常亮 | [阅读页](src/kitchen/Reader.tsx)、[手势处理](src/kitchen/useReaderSwipe.ts)、[详情页](src/kitchen/RecipeView.tsx) |
+| 网页端 AI 小厨 | 边看菜谱边问做法或找替料，支持打字、浏览器语音和流式回复；管理后台可启停账号的 AI 权限并设置每日对话次数 | [小厨](src/kitchen/AiAssistant.tsx)、[网关](server/ai.py)、[运营后台](src/kitchen/AiAdmin.tsx) |
 | 从开发延伸到部署与交付 | 多页面静态构建、轻量 API、定时备份、正式签名 APK、双下载源、SHA-256 校验和断点续传 | [构建配置](vite.config.ts)、[服务部署](server/deploy.py)、[下载服务](server/downloads.py) |
 
 ## 功能与体验路径
@@ -56,6 +57,7 @@ flowchart LR
 | 内置菜谱的评分、评论和交作业 | 云端统一维护；Web 个人菜谱互动保存在本机账号空间，Android 私有互动通过账号扩展同步 |
 | 作业照、头像和个人菜谱图片 | 文件存储与数据库关联分开；已发布的作业照公开，私人图片需登录并校验归属 |
 | 未发布草稿与阅读状态 | 本机保存，用于刷新恢复和失败重试；发布或云端保存需要联网 |
+| 网页 AI 权限、次数和用量 | 独立 SQLite 数据库保存授权、每日次数和智谱返回的 Token 汇总。对话正文保留在当前页面会话中 |
 
 静态内容与动态业务分开部署，使浏览菜谱不必为每张固定图片访问数据库。后端采用单进程、多线程和 SQLite WAL，适合当前小规模单机部署；通过索引、游标分页、ETag、请求大小限制和图片压缩控制资源使用。数据库写入通过锁与事务协调，避免将多进程扩容当作默认部署方式。
 
