@@ -9,7 +9,8 @@ import { accountPagePath } from './account-routes'
 import { askAi, constraintsForAi, QUESTION_LIMIT, recipeForAi, type AiMessage } from './ai-api'
 import { isMine } from './domain'
 
-type Message = { id: number; role: 'user' | 'assistant'; text: string }
+type Turn = { id: number; question: string; reply?: string }
+type SentMotion = { id: number; origin: DOMRect; opening: boolean }
 type VoiceBubble = { phase: 'listening' | 'thinking' | 'reply'; text: string }
 const recipeSuggestions = ['这道菜缺了材料怎么办？', '帮我解释一下做法', '我想修改这道菜的做法']
 const generalSuggestions = ['一人份的晚饭怎么搭配？', '没有料酒可以用什么代替？']
@@ -32,8 +33,9 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
   const [open, setOpen] = useState(false)
   const [quickOpen, setQuickOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [openingFromInput, setOpeningFromInput] = useState(false)
   const [input, setInput] = useState('')
-  const [messages, setMessages] = useState<Message[]>([])
+  const [turns, setTurns] = useState<Turn[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [needsLogin, setNeedsLogin] = useState(false)
@@ -45,6 +47,8 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
   const active = useRef<AbortController | null>(null)
   const history = useRef<{ context: string; messages: AiMessage[] }>({ context: '', messages: [] })
   const log = useRef<HTMLDivElement>(null)
+  const currentTurn = useRef<HTMLElement>(null)
+  const sentMotion = useRef<SentMotion | null>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   const quickField = useRef<HTMLInputElement>(null)
   const launcher = useRef<HTMLButtonElement>(null)
@@ -77,7 +81,8 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
   })
   const listening = voice.state === 'dictation'
   const wakeStatus = voice.state === 'starting' ? '正在连接语音…' : voice.state === 'paused' ? '唤醒已暂停' : listening ? '正在听你说' : voice.state === 'wake' ? '正在收听唤醒词' : '等待开始收听'
-  const lastReply = messages.findLast((message) => message.role === 'assistant')
+  const lastReply = turns.findLast((turn) => turn.reply)?.reply
+  const latestId = turns.at(-1)?.id
 
   const chooseVoice = (enabled: boolean) => {
     const choice = enabled ? 'enabled' : 'declined'
@@ -109,9 +114,28 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
     active.current = null
     controller?.abort()
   }, [])
-  useEffect(() => {
-    if (open) log.current?.scrollTo({ top: messages.length ? log.current.scrollHeight : 0, behavior: 'instant' })
-  }, [messages, busy, open, partialReply])
+  useLayoutEffect(() => {
+    const scroller = log.current
+    const turn = currentTurn.current
+    if (!open || !scroller) return
+    if (!turn) { scroller.scrollTop = 0; return }
+    scroller.scrollTop += turn.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+
+    const motion = sentMotion.current
+    if (!motion || motion.id !== latestId) return
+    sentMotion.current = null
+    if (motion.opening) scroller.focus({ preventScroll: true })
+    const question = turn.querySelector('.k-ai-message.is-user')
+    if (!question || !question.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const target = question.getBoundingClientRect()
+    const distance = Math.max(0, motion.origin.top - target.top)
+    const slide = Math.max(-72, Math.min(72, motion.origin.left - target.left))
+    const animation = question.animate([
+      { transform: `translate(${slide}px, ${distance}px) scale(.96)`, opacity: .25 },
+      { transform: 'none', opacity: 1 },
+    ], { duration: 460, easing: 'cubic-bezier(.2, .7, .2, 1)' })
+    return () => animation.cancel()
+  }, [latestId, open])
   const sendContext = recipe && (!privateRecipe || sharedRecipe === recipe.id) ? recipeForAi(recipe, stepId) : undefined
   const availableConstraints = constraintsForAi(user.foodSetup.profile, user.profile.avoids)
   const signIn = () => go(accountPagePath('login', returnTo))
@@ -133,15 +157,23 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
     setError('')
     setNeedsLogin(false)
     setPartialReply('')
-    const questionMessage: Message = { id: ++counter.current, role: 'user', text: question }
-    setMessages((current) => [...current, questionMessage].slice(-40))
+    const id = ++counter.current
+    if (!fromWake) {
+      const origin = (open ? field.current : quickField.current)?.getBoundingClientRect()
+      if (origin) sentMotion.current = { id, origin, opening: !open }
+      if (!open) {
+        setOpeningFromInput(true)
+        setQuickOpen(false)
+        setOpen(true)
+      }
+    }
+    setTurns((current) => [...current, { id, question }].slice(-20))
     if (!fromWake) setInput('')
     setBusy(true)
     let reply = ''
     const appendReply = () => {
       if (!reply.trim()) return
-      const message: Message = { id: ++counter.current, role: 'assistant', text: reply }
-      setMessages((current) => [...current, message].slice(-40))
+      setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, reply } : turn))
     }
     const timeout = window.setTimeout(() => controller.abort('timeout'), 46000)
     void askAi(accountId, { question, history: recent, recipe: sendContext, constraints }, controller.signal, (chunk) => {
@@ -185,7 +217,8 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
     active.current = null
     controller?.abort()
     history.current = { context: '', messages: [] }
-    setMessages([])
+    sentMotion.current = null
+    setTurns([])
     setPartialReply('')
     setError('')
     setNeedsLogin(false)
@@ -197,11 +230,13 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
     setOpen(false)
     setQuickOpen(true)
     setExpanded(false)
+    setOpeningFromInput(false)
   }
   const openConversation = () => {
     voice.stopDictation()
     setVoiceBubble(null)
     setQuickOpen(false)
+    setOpeningFromInput(false)
     setOpen(true)
     requestAnimationFrame(() => field.current?.focus({ preventScroll: true }))
   }
@@ -241,7 +276,7 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
           <span className="k-ai-orb__wave" aria-hidden="true"><i /><i /><i /></span><span ref={voiceText} className="k-ai-orb__text" aria-live="polite">{voiceBubble.text}</span>
         </button><button type="button" className="k-ai-orb-cancel" aria-label="取消语音对话" onClick={() => { voice.stopDictation(); if (voiceBubble.phase === 'thinking') stop(); setVoiceBubble(null) }}>×</button></div>
       </div> : quickOpen ? <div className="k-ai-quick-session">
-        {(busy || lastReply) && <button type="button" className="k-ai-quick-reply" aria-label="查看小厨回复" onClick={openConversation}><span>小厨</span><p>{busy ? partialReply || '正在想…' : lastReply?.text}</p></button>}
+        {(busy || lastReply) && <button type="button" className="k-ai-quick-reply" aria-label="查看小厨回复" onClick={openConversation}><span>小厨</span><p>{busy ? partialReply || '正在想…' : lastReply}</p></button>}
         {!open && errorNote}
         <div className="k-ai-orb-row">
           <form id="ai-quick-input" className="k-ai-quick" aria-label="小厨胶囊输入框" onSubmit={(event) => { event.preventDefault(); send(input) }}>
@@ -264,20 +299,26 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
       </button>}
     </div>
     {!open && voice.error && <div className="k-ai-floating-error" role="status">{voice.error}{consent === 'enabled' && !voice.wakeEnabled && <button type="button" onClick={() => chooseVoice(true)}>重新开启语音唤醒</button>}</div>}
-    {open && <section ref={panel} id="ai-assistant-panel" role="dialog" aria-modal="false" aria-labelledby="ai-assistant-title" className={`k-ai-dialog${expanded ? ' is-expanded' : ''}`}>
+    {open && <section ref={panel} id="ai-assistant-panel" role="dialog" aria-modal="false" aria-labelledby="ai-assistant-title" className={`k-ai-dialog${expanded ? ' is-expanded' : ''}${openingFromInput ? ' is-opening-from-input' : ''}`}>
       <header><div className="k-ai-dialog__title"><BrandMark /><h2 id="ai-assistant-title">AI 小厨</h2></div><div className="k-ai-dialog__actions"><button type="button" aria-label={expanded ? '缩小对话面板' : '展开对话面板'} aria-pressed={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? '↙' : '↗'}</button><button type="button" onClick={close} aria-label="关闭" title="收起对话，继续做菜">−</button></div></header>
-      <div className="k-ai-dialog__status"><span><i aria-hidden="true" />{accountId ? '智谱 AI' : '登录后使用'}</span><button type="button" onClick={clear} disabled={!messages.length}>清空对话</button></div>
+      <div className="k-ai-dialog__status"><span><i aria-hidden="true" />{accountId ? '智谱 AI' : '登录后使用'}</span><button type="button" onClick={clear} disabled={!turns.length}>清空对话</button></div>
       <div className="k-ai-dialog__context"><span className="label">COOK A LITTLE SMARTER</span><p>{recipe ? `正在翻阅「${recipe.title}」` : '把下厨的小疑问，留给小厨。'}</p></div>
       <div className="k-ai-voice">
         <button type="button" disabled={!voice.supported} aria-label="语音唤醒" aria-pressed={voice.wakeEnabled} onClick={changeWake}><Microphone /><span>小厨小厨</span><span className="k-ai-switch" aria-hidden="true" /></button>
         <span role="status">{!voice.supported ? '当前浏览器不支持语音，请使用文字输入。' : listening ? '正在听你说，说完自动发送' : voice.state === 'paused' ? '页面回到前台后继续唤醒' : voice.wakeEnabled ? wakeStatus : '开启后，说「小厨小厨」唤出'}</span>
       </div>
-      <div className="k-ai-log" ref={log} data-lenis-prevent role="log" aria-label="AI 对话记录" aria-live="polite" aria-relevant="additions text">
-        {!messages.length && <div className="k-ai-welcome"><span className="k-ai-welcome__mark"><BrandMark /></span><h3>厨房里的事，<br />慢慢说。</h3><p>问做法、找替料，或请小厨给出修改建议。</p><div className="k-ai-suggestions">{(sendContext ? recipeSuggestions : generalSuggestions).map((text) => <button type="button" key={text} onClick={() => send(text)}>{text}<span aria-hidden="true">↗</span></button>)}</div></div>}
-        {messages.map((message) => <article className={`k-ai-message is-${message.role}`} key={message.id}><span className="k-ai-message__name">{message.role === 'user' ? '你' : '小厨'}</span><p>{message.text}</p></article>)}
-        {busy && (partialReply
-          ? <article className="k-ai-message is-assistant" aria-live="off"><span className="k-ai-message__name">小厨</span><p>{partialReply}</p></article>
-          : <div className="k-ai-typing" role="status" aria-label="正在生成回复"><span /><span /><span /></div>)}
+      <div className="k-ai-log" ref={log} tabIndex={0} data-lenis-prevent role="log" aria-label="AI 对话记录" aria-live="polite" aria-relevant="additions text">
+        {!turns.length && <div className="k-ai-welcome"><span className="k-ai-welcome__mark"><BrandMark /></span><h3>厨房里的事，<br />慢慢说。</h3><p>问做法、找替料，或请小厨给出修改建议。</p><div className="k-ai-suggestions">{(sendContext ? recipeSuggestions : generalSuggestions).map((text) => <button type="button" key={text} onClick={() => send(text)}>{text}<span aria-hidden="true">↗</span></button>)}</div></div>}
+        {turns.map((turn) => {
+          const latest = turn.id === latestId
+          const generating = latest && busy
+          const reply = turn.reply ?? (generating ? partialReply : '')
+          return <section className="k-ai-turn" key={turn.id} ref={latest ? currentTurn : undefined}>
+            <article className="k-ai-message is-user"><span className="k-ai-message__name">你</span><p>{turn.question}</p></article>
+            {reply ? <article className="k-ai-message is-assistant" aria-busy={generating || undefined}><span className="k-ai-message__name">小厨</span><p>{reply}</p></article>
+              : generating && <div className="k-ai-typing" role="status" aria-label="正在生成回复"><span /><span /><span /></div>}
+          </section>
+        })}
       </div>
       <form className="k-ai-composer" onSubmit={(event) => { event.preventDefault(); send(input) }}>
         {voice.error && <p className="k-ai-voice-error" role="status">{voice.error}</p>}

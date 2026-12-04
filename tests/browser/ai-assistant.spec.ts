@@ -94,7 +94,7 @@ test('desktop cooking steps and conversation remain usable side by side', async 
   await page.screenshot({ path: test.info().outputPath('ai-reading-desktop.png') })
 })
 
-test('clicking the launcher opens a capsule with text, send and voice controls while recipes stay interactive', async ({ page }) => {
+test('sending from the capsule opens the conversation while recipes stay interactive', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/app/#/recipe/braised-pork')
   const launcher = page.getByRole('button', { name: '打开 AI 小厨', exact: true })
@@ -107,11 +107,12 @@ test('clicking the launcher opens a capsule with text, send and voice controls w
   await expect(capsule.getByRole('button', { name: '发送消息' })).toBeDisabled()
   await input.fill('可以换一种调料吗？')
   await capsule.getByRole('button', { name: '发送消息' }).click()
-  await expect(page.getByRole('button', { name: '查看小厨回复' })).toContainText(reply)
+  const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
+  await expect(dialog.getByRole('log')).toBeFocused()
+  await expect(dialog.getByRole('log').locator('.k-ai-turn')).toHaveText(`你可以换一种调料吗？小厨${reply}`)
   await page.getByRole('button', { name: '← 回到菜谱', exact: true }).click()
   await page.getByRole('searchbox').fill('鸡蛋')
-  await expect(capsule).toBeVisible()
-  await page.getByRole('button', { name: '查看完整对话' }).click()
+  await expect(dialog).toBeVisible()
   await expect(page.locator('.k-ai-message.is-user')).toHaveText('你可以换一种调料吗？')
   await expect(page.locator('.k-ai-message.is-assistant')).toHaveCount(1)
   await page.getByRole('button', { name: '关闭', exact: true }).click()

@@ -196,11 +196,10 @@ test('capsule voice input streams into the compact field and sends after speakin
   await result(page, '可以少放盐吗？')
   await expect(input(page)).toHaveValue('可以少放盐吗？')
   await page.evaluate(() => (window as any).__voice.speechEnd())
-  await expect(page.getByRole('button', { name: '查看小厨回复' })).toContainText(aiReply)
+  const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
+  await expect(dialog.locator('.k-ai-message.is-user')).toHaveText('你可以少放盐吗？')
+  await expect(dialog.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
   await expect(input(page)).toHaveValue('')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await page.getByRole('button', { name: '查看完整对话' }).click()
-  await expect(page.locator('.k-ai-message.is-user')).toHaveText('你可以少放盐吗？')
 })
 
 test('a final-only engine can end after the wake word and take the question in its next session', async ({ page }) => {
