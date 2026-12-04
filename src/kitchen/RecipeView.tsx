@@ -11,7 +11,7 @@ import { isMine, lines, recordVisit, safeUrl, visible } from './domain'
 import type { Recipe } from './types'
 import { Empty, Flip, Modal, Photo, Star } from './ui'
 
-export function RecipeView({ recipe: original }: { recipe?: Recipe }) {
+export function RecipeView({ recipe: original, onRevise }: { recipe?: Recipe; onRevise?: (recipe: Recipe) => void }) {
   const { recipe, selection, select } = useServings(original)
   const { go, user, commit, favorite, ready, notify } = useKitchen()
   const community = useCommunity(original)
@@ -157,6 +157,7 @@ export function RecipeView({ recipe: original }: { recipe?: Recipe }) {
               <Star active={saved} />
               {saved ? '已收藏' : '收藏这道菜'}
             </button>
+            {onRevise && <button type="button" className="k-ai-edit-entry" onClick={() => onRevise(recipe)}>让小厨改菜谱</button>}
           </div>
           <div className="k-recipe-summary">
             <span>

@@ -17,7 +17,7 @@ import { Empty, Flip } from './ui'
 import { useAccount } from './useAccount'
 import { readCloudUser, saveCloudUser, userScope } from './account-api'
 import { AccountPage } from './AccountPage'
-import { AiAssistant } from './AiAssistant'
+import { AiAssistant, type RevisionControl } from './AiAssistant'
 import { accountPagePath } from './account-routes'
 
 function currentRoute() {
@@ -40,6 +40,8 @@ const navItems = [
 ]
 
 export default function KitchenApp() {
+  const revisionControl = useRef<RevisionControl>(null)
+  const startRevision: RevisionControl = (base, stepId) => revisionControl.current?.(base, stepId)
   const account = useAccount()
   const accountId = account.account?.id
   const currentAccount = useRef(accountId)
@@ -343,8 +345,8 @@ export default function KitchenApp() {
         mode={page as 'discover' | 'favorites' | 'recent' | 'mine'}
       />
     )
-  else if (page === 'recipe') content = <RecipeView key={id} recipe={recipe} />
-  else if (page === 'read') content = <Reader recipe={recipe} stepId={step} />
+  else if (page === 'recipe') content = <RecipeView key={id} recipe={recipe} onRevise={startRevision} />
+  else if (page === 'read') content = <Reader recipe={recipe} stepId={step} onRevise={startRevision} />
   else if (page === 'edit')
     content = ready ? (
       <Editor key={id} id={id} />
@@ -447,6 +449,8 @@ export default function KitchenApp() {
               key={!account.expired && accountId ? accountId : 'guest'}
               recipe={page === 'recipe' || reader ? recipe : undefined}
               stepId={reader ? step : undefined}
+              reading={reader}
+              revisionControl={revisionControl}
               returnTo={routePath}
             />
           )}

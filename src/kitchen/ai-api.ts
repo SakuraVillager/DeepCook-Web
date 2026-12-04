@@ -12,6 +12,8 @@ interface AiQuestion {
   question: string
   history: AiMessage[]
   recipe?: string
+  revision?: string
+  revisionStep?: number
   constraints?: string
 }
 

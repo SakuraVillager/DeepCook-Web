@@ -1946,3 +1946,41 @@
 .k-ai-sharing { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; border: 0; color: var(--muted); font-size: 11px; }
 .k-ai-sharing label { display: inline-flex; align-items: center; gap: 5px; }
 .k-ai-sharing input[type="checkbox"], .k-admin input[type="checkbox"] { accent-color: var(--ink); flex: none; width: 16px; height: 16px; margin: 0; }
+
+.k-ai-edit-entry {
+  width: fit-content;
+  padding: 7px 11px;
+  border: 1px solid var(--line-strong);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.k-ai-edit-entry:hover { background: var(--paper-2); }
+.k-reader__copy .k-ai-edit-entry { margin-top: 18px; }
+
+.k-ai-recipe-mode { display: flex; gap: 6px; margin-top: 7px; }
+.k-ai-recipe-mode button, .k-ai-revision__actions button {
+  padding: 5px 9px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 12px;
+}
+.k-ai-recipe-mode button[aria-pressed="true"], .k-ai-revision__actions button:first-child {
+  background: var(--ink);
+  color: var(--paper);
+}
+.k-ai-revision, .k-ai-revision__prompt { border: 1px solid var(--line-strong); background: var(--paper); }
+.k-ai-revision > header { display: grid; gap: 4px; padding: 12px; }
+.k-ai-revision > header span, .k-ai-revision__note { color: var(--muted); font-size: 11px; }
+.k-ai-revision > header h3 { font-size: 16px; overflow-wrap: anywhere; }
+.k-ai-diff { font-size: 12px; line-height: 1.7; }
+.k-ai-diff h4 { margin: 0; padding: 4px 10px; border-top: 1px solid var(--line); background: var(--paper-2); color: var(--muted); font-size: 11px; }
+.k-ai-diff__line { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 4px; padding: 5px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.k-ai-diff__line.is-remove { color: #8d2930; background: #fce4e1; }
+.k-ai-diff__line.is-add { color: #24603a; background: #e0f2e2; }
+[data-kitchen-theme="dark"] .k-ai-diff__line.is-remove { color: #ffc5c7; background: #4d292b; }
+[data-kitchen-theme="dark"] .k-ai-diff__line.is-add { color: #b6ebc7; background: #263d2d; }
+.k-ai-diff ins { text-decoration: none; }
+.k-ai-revision__decision, .k-ai-revision__prompt { padding: 11px; font-size: 12px; }
+.k-ai-revision__decision { border-top: 1px solid var(--line); }
+.k-ai-revision__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.k-ai-revision .k-food-warning { margin: 8px; }

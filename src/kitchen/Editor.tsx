@@ -19,6 +19,16 @@ const step = () => ({
   text: '',
   cue: '',
 })
+const draftKey = (id: string) => {
+  const account = accountHint()
+  return `deepcook-draft-${account ? account.id + '-' : ''}${id}`
+}
+
+export function stageRecipeDraft(recipe: Recipe) {
+  const key = draftKey(recipe.id)
+  if (!sessionStorage.getItem(key)) sessionStorage.setItem(key, JSON.stringify(recipe))
+}
+
 export const blankRecipe = (id = `user-${crypto.randomUUID()}`): Recipe => ({
   id,
   version: 0,
@@ -80,13 +90,13 @@ export function fillBlanks(current: Recipe, filled: Recipe): Recipe {
   }
 }
 export function Editor({ id }: { id: string }) {
-  const { user, catalog, commit, go, notify, guard, ready } = useKitchen()
+  const { user, catalog, commit, go, notify, guard, ready, account } = useKitchen()
   const existing = user.recipes.find((r) => r.id === id),
-    key = `deepcook-draft-${accountHint()?.id ? accountHint()!.id + '-' : ''}${id}`
+    key = draftKey(id)
   const [draft, setDraft] = useState<Recipe>(() => {
     try {
       const value: unknown = JSON.parse(sessionStorage.getItem(key) ?? 'null')
-      if (validRecipe(value) && isMine(value)) return value
+      if (validRecipe(value) && isMine(value) && (id === 'new' || value.id === id)) return value
     } catch {
       /* Preserve unusable draft, start from last saved recipe. */
     }
@@ -154,7 +164,7 @@ export function Editor({ id }: { id: string }) {
     setDirty(true)
     setErrors([])
   }
-  if (id !== 'new' && !existing)
+  if (id !== 'new' && !existing && draft.id !== id)
     return (
       <Empty title="没有找到这道个人菜谱。">
         <Flip onClick={() => go('/mine')}>回到我的菜谱 ↗</Flip>
@@ -643,7 +653,7 @@ export function Editor({ id }: { id: string }) {
         )}
         <div className="k-editor-footer">
           <p className="k-fine">
-            菜谱保存在当前浏览器。
+            {account.account && !account.expired ? '菜谱会保存到「我的菜谱」并同步到账号。' : '菜谱保存在当前浏览器。'}
             {dirty ? '当前修改尚未保存。' : '写完记得保存。'}
           </p>
           <Flip disabled={busy || importing} onClick={() => go('/mine')}>

@@ -9,9 +9,11 @@ import { useReaderSwipe } from './useReaderSwipe'
 export function Reader({
   recipe: original,
   stepId,
+  onRevise,
 }: {
   recipe?: Recipe
   stepId?: string
+  onRevise?: (recipe: Recipe, stepId: string) => void
 }) {
   const { recipe } = useServings(original)
   const { user, go, notify } = useKitchen()
@@ -148,6 +150,7 @@ export function Reader({
                 <p>{step.cue}</p>
               </aside>
             )}
+            {onRevise && <button type="button" className="k-ai-edit-entry" onClick={() => onRevise(recipe, step.id)}>让小厨改这一步</button>}
           </article>
 
           {hasImage && (

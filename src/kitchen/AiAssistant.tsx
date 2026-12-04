@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { BrandMark } from '../components/BrandMark'
 import type { Recipe } from './types'
 import { useBrowserVoice } from './useBrowserVoice'
@@ -8,11 +8,20 @@ import { endpoint, RequestError } from './api'
 import { accountPagePath } from './account-routes'
 import { askAi, constraintsForAi, QUESTION_LIMIT, recipeForAi, type AiMessage } from './ai-api'
 import { isMine } from './domain'
+import { effectiveFoodProfile } from './food-recommendations'
+import { stageRecipeDraft } from './Editor'
+import { AiRevisionPreview } from './AiRevisionPreview'
+import { parseRecipeRevision, parseStepRevision, revisionContext, REVISION_LIMIT, type RecipeRevision } from './ai-revision'
 
-type Turn = { id: number; question: string; reply?: string }
+export type RevisionControl = (recipe: Recipe, stepId?: string) => void
+type RevisionTarget = { base: Recipe; original: Recipe; stepId?: string; replaces?: number }
+type Review =
+  | { type: 'preview'; proposal: RecipeRevision; status?: 'saved' | 'discarded' | 'replaced' }
+  | { type: 'whole'; suggestion: string; decision?: 'yes' | 'no' }
+type Turn = { id: number; question: string; reply?: string; revision?: RevisionTarget; review?: Review }
 type SentMotion = { id: number; origin: DOMRect; opening: boolean }
 type VoiceBubble = { phase: 'listening' | 'thinking' | 'reply'; text: string }
-const recipeSuggestions = ['这道菜缺了材料怎么办？', '帮我解释一下做法', '我想修改这道菜的做法']
+const recipeSuggestions = ['这道菜缺了材料怎么办？', '帮我解释一下做法']
 const generalSuggestions = ['一人份的晚饭怎么搭配？', '没有料酒可以用什么代替？']
 const VOICE_CONSENT_KEY = 'deepcook-voice-consent'
 type VoiceConsent = 'unknown' | 'enabled' | 'declined'
@@ -24,8 +33,10 @@ function Microphone() {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3" /><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8" /></svg>
 }
 
-export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; stepId?: string; returnTo: string }) {
-  const { interactive, account, user, go } = useKitchen()
+export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl }: {
+  recipe?: Recipe; stepId?: string; returnTo: string; reading: boolean; revisionControl: Ref<RevisionControl>
+}) {
+  const { interactive, account, user, go, commit, ready } = useKitchen()
   const accountId = account.expired ? undefined : account.account?.id
   const privateRecipe = recipe && (isMine(recipe) || user.recipes.some(({ id }) => id === recipe.id))
   const [consent, setConsent] = useState<VoiceConsent>(readVoiceConsent)
@@ -42,9 +53,13 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
   const [partialReply, setPartialReply] = useState('')
   const [sharedRecipe, setSharedRecipe] = useState('')
   const [shareConstraints, setShareConstraints] = useState(false)
+  const [revisionTarget, setRevisionTarget] = useState<RevisionTarget>()
+  const [saving, setSaving] = useState<number>()
   const [voiceBubble, setVoiceBubble] = useState<VoiceBubble | null>(null)
   const counter = useRef(0)
   const active = useRef<AbortController | null>(null)
+  const savingRevision = useRef<number | null>(null)
+  const wholeContinuation = useRef<{ question: string; target: RevisionTarget } | null>(null)
   const history = useRef<{ context: string; messages: AiMessage[] }>({ context: '', messages: [] })
   const log = useRef<HTMLDivElement>(null)
   const currentTurn = useRef<HTMLElement>(null)
@@ -139,8 +154,14 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
   const sendContext = recipe && (!privateRecipe || sharedRecipe === recipe.id) ? recipeForAi(recipe, stepId) : undefined
   const availableConstraints = constraintsForAi(user.foodSetup.profile, user.profile.avoids)
   const signIn = () => go(accountPagePath('login', returnTo))
+  const currentStep = reading ? recipe?.steps.find((step) => step.id === stepId)?.id ?? recipe?.steps[0]?.id : undefined
+  const activeRevision = revisionTarget?.original.id === recipe?.id && revisionTarget?.stepId === currentStep ? revisionTarget : undefined
 
-  function send(text: string, fromVoice = false, fromWake = false) {
+  function updateTurn(id: number, update: (turn: Turn) => Turn) {
+    setTurns((current) => current.map((turn) => turn.id === id ? update(turn) : turn))
+  }
+
+  function send(text: string, fromVoice = false, fromWake = false, target = fromWake ? undefined : activeRevision) {
     const question = text.trim().slice(0, QUESTION_LIMIT)
     if (!question || active.current) return false
     if (!endpoint || !accountId) {
@@ -148,9 +169,23 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
       setNeedsLogin(Boolean(endpoint))
       return false
     }
+    const constraints = shareConstraints ? availableConstraints : undefined
+    const revision = target ? revisionContext(target.base) : undefined
+    const stepIndex = target?.stepId == null ? undefined : target.base.steps.findIndex((step) => step.id === target.stepId)
+    if (target && privateRecipe && sharedRecipe !== target.original.id) {
+      setError('勾选「附带我的这道菜谱」后，小厨才能生成修改。')
+      return false
+    }
+    if (stepIndex === -1) {
+      setError('找不到正在修改的步骤，请重新打开菜谱。')
+      return false
+    }
+    if (revision && (revision.length > REVISION_LIMIT || new TextEncoder().encode(JSON.stringify({ question, revision, constraints })).length > 39 * 1024)) {
+      setError('这道菜谱内容太长，小厨无法一次生成完整修改。')
+      return false
+    }
     if (!fromVoice) voice.stopDictation()
     const controller = new AbortController()
-    const constraints = shareConstraints ? availableConstraints : undefined
     const context = JSON.stringify([recipe?.id, Boolean(sendContext), constraints])
     const recent = history.current.context === context ? history.current.messages : []
     active.current = controller
@@ -167,21 +202,37 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
         setOpen(true)
       }
     }
-    setTurns((current) => [...current, { id, question }].slice(-20))
+    setTurns((current) => [...current, { id, question, revision: target }].slice(-20))
     if (!fromWake) setInput('')
     setBusy(true)
     let reply = ''
     const appendReply = () => {
       if (!reply.trim()) return
-      setTurns((current) => current.map((turn) => turn.id === id ? { ...turn, reply } : turn))
+      updateTurn(id, (turn) => ({ ...turn, reply }))
     }
     const timeout = window.setTimeout(() => controller.abort('timeout'), 46000)
-    void askAi(accountId, { question, history: recent, recipe: sendContext, constraints }, controller.signal, (chunk) => {
+    const body = target
+      ? { question, history: [], revision, revisionStep: stepIndex == null ? undefined : stepIndex + 1, constraints }
+      : { question, history: recent, recipe: sendContext, constraints }
+    void askAi(accountId, body, controller.signal, (chunk) => {
       if (active.current !== controller) return
       reply += chunk
-      setPartialReply(reply)
+      if (!target) setPartialReply(reply)
     }).then(({ truncated }) => {
       if (active.current !== controller) return
+      if (target) {
+        if (truncated) throw new Error('这次修改没有生成完整，请缩小范围后重试。')
+        const review: Review = stepIndex == null
+          ? { type: 'preview', proposal: parseRecipeRevision(target.base, reply, target.original) }
+          : parseStepRevision(target.base, stepIndex, reply, target.original)
+        updateTurn(id, (turn) => ({ ...turn, review }))
+        if (review.type === 'preview' && target.replaces !== undefined) {
+          updateTurn(target.replaces, (turn) => turn.review?.type === 'preview' && !turn.review.status
+            ? { ...turn, review: { ...turn.review, status: 'replaced' } } : turn)
+        }
+        if (review.type === 'preview') setRevisionTarget(undefined)
+        return
+      }
       appendReply()
       const turn: AiMessage[] = [{ role: 'user', content: question }, { role: 'assistant', content: reply }]
       history.current = { context, messages: [...recent, ...turn].slice(-4) }
@@ -189,11 +240,11 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
       if (fromWake) setVoiceBubble((current) => current?.phase === 'thinking' ? { phase: 'reply', text: reply } : current)
     }).catch((failure: unknown) => {
       if (active.current !== controller) return
-      appendReply()
+      if (!target) appendReply()
       if (!controller.signal.aborted || controller.signal.reason === 'timeout') {
         const message = controller.signal.aborted
           ? '小厨回复超时，请重试。'
-          : failure instanceof RequestError ? failure.message : '小厨的回复中断了，可以重新发送。'
+          : failure instanceof RequestError || (target && failure instanceof Error) ? failure.message : '小厨的回复中断了，可以重新发送。'
         setError(message)
         setNeedsLogin(failure instanceof RequestError && failure.status === 401)
         setInput((value) => value || question)
@@ -211,13 +262,22 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
     })
     return true
   }
+  useEffect(() => {
+    const next = wholeContinuation.current
+    if (!next || reading || recipe?.id !== next.target.original.id) return
+    wholeContinuation.current = null
+    setRevisionTarget(next.target)
+    if (!send(next.question, false, false, next.target)) setInput(next.question)
+  })
   const clear = () => {
+    if (savingRevision.current !== null) return
     voice.stopDictation()
     const controller = active.current
     active.current = null
     controller?.abort()
     history.current = { context: '', messages: [] }
     sentMotion.current = null
+    wholeContinuation.current = null
     setTurns([])
     setPartialReply('')
     setError('')
@@ -239,6 +299,76 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
     setOpeningFromInput(false)
     setOpen(true)
     requestAnimationFrame(() => field.current?.focus({ preventScroll: true }))
+  }
+  function beginRevision(base: Recipe, step?: string) {
+    setRevisionTarget({ base, original: base, stepId: step })
+    setError('')
+    setNeedsLogin(false)
+    openConversation()
+    setExpanded(true)
+  }
+  useImperativeHandle(revisionControl, () => beginRevision)
+
+  function previewStatus(id: number, status: 'saved' | 'discarded') {
+    updateTurn(id, (turn) => turn.review?.type === 'preview'
+      ? { ...turn, review: { ...turn.review, status } } : turn)
+  }
+
+  async function saveRevision(id: number, revision: RecipeRevision) {
+    if (!accountId || !ready || savingRevision.current !== null) return
+    savingRevision.current = id
+    setSaving(id)
+    setError('')
+    try {
+      await commit((data) => data.recipes.some((item) => item.id === revision.recipe.id)
+        ? data : { ...data, recipes: [...data.recipes, revision.recipe] })
+      previewStatus(id, 'saved')
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : '保存失败，请重试。')
+    } finally {
+      savingRevision.current = null
+      setSaving(undefined)
+    }
+  }
+
+  function editRevision(revision: RecipeRevision) {
+    try {
+      stageRecipeDraft(revision.recipe)
+      setOpen(false)
+      setQuickOpen(false)
+      go(`/edit/${encodeURIComponent(revision.recipe.id)}`)
+    } catch {
+      setError('浏览器无法保存编辑草稿，请先检查存储设置。')
+    }
+  }
+
+  function refineRevision(turn: Turn, proposal: RecipeRevision) {
+    const target = turn.revision
+    if (!target) return
+    setRevisionTarget({ ...target, base: proposal.recipe, replaces: turn.id })
+    setError('')
+    const anchor = encodeURIComponent(target.original.id)
+    if (target.stepId && (recipe?.id !== target.original.id || currentStep !== target.stepId))
+      go(`/read/${anchor}/${encodeURIComponent(target.stepId)}`)
+    if (!target.stepId && (reading || recipe?.id !== target.original.id))
+      go(`/recipe/${anchor}`)
+    field.current?.focus({ preventScroll: true })
+  }
+
+  function chooseWhole(turn: Turn, decision: 'yes' | 'no') {
+    if (turn.review?.type !== 'whole' || turn.review.decision || !turn.revision || active.current) return
+    const review = { ...turn.review, decision }
+    updateTurn(turn.id, (current) => ({ ...current, review, reply: decision === 'no' ? review.suggestion : undefined }))
+    if (decision === 'no') {
+      setRevisionTarget(undefined)
+      const context = JSON.stringify([recipe?.id, Boolean(sendContext), shareConstraints ? availableConstraints : undefined])
+      const recent = history.current.context === context ? history.current.messages : []
+      const advice: AiMessage[] = [{ role: 'user', content: turn.question }, { role: 'assistant', content: review.suggestion }]
+      history.current = { context, messages: [...recent, ...advice].slice(-4) }
+    } else {
+      wholeContinuation.current = { question: turn.question, target: { ...turn.revision, stepId: undefined } }
+      go(`/recipe/${encodeURIComponent(turn.revision.original.id)}`)
+    }
   }
   const closeQuick = () => {
     voice.stopDictation()
@@ -301,22 +431,61 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
     {!open && voice.error && <div className="k-ai-floating-error" role="status">{voice.error}{consent === 'enabled' && !voice.wakeEnabled && <button type="button" onClick={() => chooseVoice(true)}>重新开启语音唤醒</button>}</div>}
     {open && <section ref={panel} id="ai-assistant-panel" role="dialog" aria-modal="false" aria-labelledby="ai-assistant-title" className={`k-ai-dialog${expanded ? ' is-expanded' : ''}${openingFromInput ? ' is-opening-from-input' : ''}`}>
       <header><div className="k-ai-dialog__title"><BrandMark /><h2 id="ai-assistant-title">AI 小厨</h2></div><div className="k-ai-dialog__actions"><button type="button" aria-label={expanded ? '缩小对话面板' : '展开对话面板'} aria-pressed={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? '↙' : '↗'}</button><button type="button" onClick={close} aria-label="关闭" title="收起对话，继续做菜">−</button></div></header>
-      <div className="k-ai-dialog__status"><span><i aria-hidden="true" />{accountId ? '智谱 AI' : '登录后使用'}</span><button type="button" onClick={clear} disabled={!turns.length}>清空对话</button></div>
-      <div className="k-ai-dialog__context"><span className="label">COOK A LITTLE SMARTER</span><p>{recipe ? `正在翻阅「${recipe.title}」` : '把下厨的小疑问，留给小厨。'}</p></div>
+      <div className="k-ai-dialog__status"><span><i aria-hidden="true" />{accountId ? '智谱 AI' : '登录后使用'}</span><button type="button" onClick={clear} disabled={!turns.length || saving !== undefined}>清空对话</button></div>
+      <div className="k-ai-dialog__context">
+        <span className="label">COOK A LITTLE SMARTER</span>
+        <p>{recipe ? `正在翻阅「${recipe.title}」` : '把下厨的小疑问，留给小厨。'}</p>
+        {recipe && <div className="k-ai-recipe-mode">
+          <button type="button" aria-pressed={!activeRevision} disabled={busy} onClick={() => { setRevisionTarget(undefined); setError('') }}>问小厨</button>
+          <button type="button" aria-pressed={Boolean(activeRevision)} disabled={busy} onClick={() => beginRevision(recipe, currentStep)}>
+            {reading ? '改这一步' : '改菜谱'}
+          </button>
+        </div>}
+      </div>
       <div className="k-ai-voice">
         <button type="button" disabled={!voice.supported} aria-label="语音唤醒" aria-pressed={voice.wakeEnabled} onClick={changeWake}><Microphone /><span>小厨小厨</span><span className="k-ai-switch" aria-hidden="true" /></button>
         <span role="status">{!voice.supported ? '当前浏览器不支持语音，请使用文字输入。' : listening ? '正在听你说，说完自动发送' : voice.state === 'paused' ? '页面回到前台后继续唤醒' : voice.wakeEnabled ? wakeStatus : '开启后，说「小厨小厨」唤出'}</span>
       </div>
       <div className="k-ai-log" ref={log} tabIndex={0} data-lenis-prevent role="log" aria-label="AI 对话记录" aria-live="polite" aria-relevant="additions text">
-        {!turns.length && <div className="k-ai-welcome"><span className="k-ai-welcome__mark"><BrandMark /></span><h3>厨房里的事，<br />慢慢说。</h3><p>问做法、找替料，或请小厨给出修改建议。</p><div className="k-ai-suggestions">{(sendContext ? recipeSuggestions : generalSuggestions).map((text) => <button type="button" key={text} onClick={() => send(text)}>{text}<span aria-hidden="true">↗</span></button>)}</div></div>}
+        {!turns.length && <div className="k-ai-welcome"><span className="k-ai-welcome__mark"><BrandMark /></span><h3>{activeRevision ? '想怎么改？' : <>厨房里的事，<br />慢慢说。</>}</h3>
+          {activeRevision ? <p>描述想改的地方，小厨会先给你看改动。</p> : <>
+            <p>问做法、找替料，或请小厨给出修改建议。</p><div className="k-ai-suggestions">{(sendContext ? recipeSuggestions : generalSuggestions).map((text) => <button type="button" key={text} onClick={() => send(text)}>{text}<span aria-hidden="true">↗</span></button>)}
+              {recipe && <button type="button" onClick={() => beginRevision(recipe, currentStep)}>{reading ? '我想修改这一步' : '我想修改这道菜'}<span aria-hidden="true">↗</span></button>}
+            </div>
+          </>}
+        </div>}
         {turns.map((turn) => {
           const latest = turn.id === latestId
           const generating = latest && busy
           const reply = turn.reply ?? (generating ? partialReply : '')
+          const review = turn.review
+          const previewState = review?.type === 'preview'
+            ? review.status ?? (user.recipes.some((recipe) => recipe.id === review.proposal.recipe.id) ? 'saved' : undefined)
+            : undefined
+          const controlsDisabled = busy || saving !== undefined
           return <section className="k-ai-turn" key={turn.id} ref={latest ? currentTurn : undefined}>
             <article className="k-ai-message is-user"><span className="k-ai-message__name">你</span><p>{turn.question}</p></article>
             {reply ? <article className="k-ai-message is-assistant" aria-busy={generating || undefined}><span className="k-ai-message__name">小厨</span><p>{reply}</p></article>
-              : generating && <div className="k-ai-typing" role="status" aria-label="正在生成回复"><span /><span /><span /></div>}
+              : generating && !review && <div className="k-ai-typing" role="status" aria-label={turn.revision ? '正在生成菜谱修改' : '正在生成回复'}><span /><span /><span /></div>}
+            {review?.type === 'whole' && !review.decision && <section className="k-ai-revision__prompt" aria-label="确认修改整道菜谱">
+              <p>这项调整涉及整道菜谱。要退出分步阅读并继续修改吗？</p>
+              <div className="k-ai-revision__actions">
+                <button type="button" disabled={controlsDisabled} onClick={() => chooseWhole(turn, 'yes')}>退出阅读并修改</button>
+                <button type="button" disabled={controlsDisabled} onClick={() => chooseWhole(turn, 'no')}>留在阅读，给我建议</button>
+              </div>
+            </section>}
+            {review?.type === 'preview' && !previewState && <AiRevisionPreview proposal={review.proposal}
+              profile={effectiveFoodProfile(user)} saving={saving === turn.id} disabled={controlsDisabled || !ready}
+              onSave={() => void saveRevision(turn.id, review.proposal)}
+              onEdit={() => editRevision(review.proposal)}
+              onRefine={() => refineRevision(turn, review.proposal)}
+              onDiscard={() => previewStatus(turn.id, 'discarded')} />}
+            {review?.type === 'preview' && previewState === 'saved' && <div className="k-ai-revision__prompt" role="status">
+              <p>已保存到「我的菜谱」。</p>
+              <div className="k-ai-revision__actions"><button type="button" onClick={() => go(`/recipe/${encodeURIComponent(review.proposal.recipe.id)}`)}>查看菜谱</button></div>
+            </div>}
+            {previewState === 'discarded' && <p className="k-ai-revision__note">已放弃这次修改。</p>}
+            {previewState === 'replaced' && <p className="k-ai-revision__note">已有新版修改。</p>}
           </section>
         })}
       </div>
@@ -324,7 +493,7 @@ export function AiAssistant({ recipe, stepId, returnTo }: { recipe?: Recipe; ste
         {voice.error && <p className="k-ai-voice-error" role="status">{voice.error}</p>}
         {errorNote}
         <label className="sr-only" htmlFor="ai-question">向 AI 小厨提问</label>
-        <textarea id="ai-question" ref={field} rows={2} maxLength={QUESTION_LIMIT} value={input} placeholder={listening ? '正在听你说…' : '想问什么，或想怎么修改菜谱？'} onChange={(event) => { if (listening) voice.stopDictation(); setInput(event.target.value) }} onKeyDown={(event) => {
+        <textarea id="ai-question" ref={field} rows={2} maxLength={QUESTION_LIMIT} value={input} placeholder={listening ? '正在听你说…' : activeRevision ? '告诉小厨你想怎么改…' : '想问小厨什么？'} onChange={(event) => { if (listening) voice.stopDictation(); setInput(event.target.value) }} onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(input) }
         }} />
         <div><button type="button" className={`k-ai-mic${listening ? ' is-listening' : ''}`} disabled={!voice.supported || busy} aria-label={listening ? '结束语音并发送' : '语音输入'} aria-pressed={listening} onClick={() => listening ? voice.finishDictation() : voice.dictate()}><Microphone /><span>{listening ? '说完了' : '说话'}</span></button><small>Enter 发送</small>
