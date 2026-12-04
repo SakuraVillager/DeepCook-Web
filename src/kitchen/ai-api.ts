@@ -48,14 +48,14 @@ export function recipeForAi(recipe: Recipe, stepId?: string) {
   return clip(details.filter(Boolean).join('\n'), 3000)
 }
 
-export function constraintsForAi(profile: FoodProfile, avoided: string[]) {
+export function constraintsForAi(profile: FoodProfile) {
   const constraints = [
     profile.allergens?.length ? `过敏或不耐受：${profile.allergens.join('、')}` : '',
     profile.diet ? `饮食方式：${profile.diet}` : '',
     profile.spice ? `辣度：${profile.spice}` : '',
-    [...profile.avoided, ...avoided].length
-      ? `避开的食材：${[...new Set([...profile.avoided, ...avoided])].join('、')}`
-      : '',
+    profile.avoided.length ? `避开的食材：${profile.avoided.join('、')}` : '',
+    profile.tastes.length ? `喜欢的口味：${profile.tastes.join('、')}` : '',
+    profile.cuisines.length ? `偏好的菜系：${profile.cuisines.join('、')}` : '',
   ]
   return clip(constraints.filter(Boolean).join('\n'), 600)
 }

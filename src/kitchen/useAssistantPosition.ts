@@ -23,13 +23,16 @@ function viewport() {
   }
 }
 
-function position(element: HTMLElement, anchor: Anchor, snap: boolean) {
+function position(element: HTMLElement, anchor: Anchor, morph: boolean) {
   const view = viewport()
   const edge = clamp(view.width * 0.03, 18, 48)
   const right = view.width - edge - element.offsetWidth
-  const left = snap
-    ? anchor.center < .5 ? edge : Math.max(edge, right)
-    : clamp(anchor.center * view.width - element.offsetWidth / 2, edge, right)
+  const freeLeft = clamp(anchor.center * view.width - element.offsetWidth / 2, edge, right)
+  const snappedLeft = anchor.center < .5 ? edge : Math.max(edge, right)
+  const openWidth = Math.min(480, window.innerWidth - 2 * clamp(window.innerWidth * .03, 18, 48), view.width - 36)
+  // Follow the same width transition from its snapped edge to the remembered center.
+  const progress = morph ? clamp((element.offsetWidth - 56) / Math.max(1, openWidth - 56), 0, 1) : 1
+  const left = snappedLeft + (freeLeft - snappedLeft) * progress
   const top = clamp(anchor.bottom * view.height - element.offsetHeight, 12, view.height - 12 - element.offsetHeight)
   return { left: view.left + left, top: view.top + top }
 }
@@ -53,7 +56,7 @@ export function useAssistantPosition(floating: boolean) {
   const drag = useRef<Drag | null>(null)
   const ignoreClick = useRef(false)
 
-  function place(value: Anchor | undefined, snap: boolean) {
+  function place(value: Anchor | undefined, morph: boolean) {
     const element = dock.current
     if (!element) return
     const view = viewport()
@@ -66,7 +69,7 @@ export function useAssistantPosition(floating: boolean) {
       element.style.removeProperty('bottom')
       return
     }
-    const { left, top } = position(element, value, snap)
+    const { left, top } = position(element, value, morph)
     element.style.left = `${left}px`
     element.style.top = `${top}px`
     element.style.right = 'auto'
@@ -76,7 +79,7 @@ export function useAssistantPosition(floating: boolean) {
   useLayoutEffect(() => {
     const element = dock.current
     if (!element) return
-    const update = () => place(drag.current?.moved ?? anchor, floating && !drag.current?.moved)
+    const update = () => place(drag.current?.moved ?? anchor, !drag.current?.moved)
     update()
     const observer = new ResizeObserver(update)
     observer.observe(element)
@@ -93,7 +96,7 @@ export function useAssistantPosition(floating: boolean) {
 
   function remember(next: Anchor) {
     setAnchor(next)
-    place(next, floating)
+    place(next, true)
     try { localStorage.setItem(storageKey, JSON.stringify(next)) } catch { /* Position still applies for this visit. */ }
   }
 
@@ -134,7 +137,7 @@ export function useAssistantPosition(floating: boolean) {
   function cancel() {
     if (!drag.current) return
     drag.current = null
-    place(anchor, floating)
+    place(anchor, true)
   }
 
   function moveByKey(event: KeyboardEvent<HTMLButtonElement>) {

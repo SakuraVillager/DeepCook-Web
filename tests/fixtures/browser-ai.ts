@@ -8,6 +8,7 @@ const url = /^http:\/\/127\.0\.0\.1:4199\/deepcook-api\/v1\/(auth\/session|accou
 export async function mockAi(
   page: Page,
   answer: (question: string) => { mode: 'reply' | 'revision'; text: string } = () => ({ mode: 'reply', text: aiReply }),
+  configureUser?: (data: ReturnType<typeof emptyUser>) => void,
 ) {
   await page.addInitScript((hint) => {
     localStorage.setItem('deepcook-account-v1', JSON.stringify(hint))
@@ -26,6 +27,7 @@ export async function mockAi(
     } else if (route.request().url().endsWith('/account/data')) {
       const data = emptyUser()
       data.foodSetup.completed = true
+      configureUser?.(data)
       await route.fulfill({ headers, json: { account, revision: 0, data } })
     } else {
       const { question } = route.request().postDataJSON()

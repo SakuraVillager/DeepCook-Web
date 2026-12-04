@@ -63,7 +63,7 @@ test('wake word becomes a breathing orb, expands with live text, then automatica
   await open(page)
   await page.getByRole('button', { name: '语音唤醒', exact: true }).click()
   await expect.poll(() => starts(page)).toBe(1)
-  await page.getByRole('button', { name: '关闭', exact: true }).click()
+  await page.getByRole('button', { name: '关闭小厨', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await result(page, '今天的天气很好')
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -240,7 +240,7 @@ test('a final-only engine can end after the wake word and take the question in i
   await page.getByRole('button', { name: '打开 AI 小厨', exact: true }).click()
   await page.getByRole('button', { name: '查看完整对话' }).click()
   await page.getByRole('button', { name: '语音唤醒', exact: true }).click()
-  await page.getByRole('button', { name: '关闭', exact: true }).click()
+  await page.getByRole('button', { name: '关闭小厨', exact: true }).click()
   await expect.poll(() => starts(page)).toBe(1)
   await expect(page.getByText('正在收听唤醒词')).toHaveCount(0)
   for (const phrase of ['小厨', '小区小区', '今天要下厨']) {
@@ -359,7 +359,10 @@ test('the capsule microphone can finish before start fires and retries a tempora
   const finish = page.getByRole('button', { name: '结束语音并发送', exact: true })
   await page.evaluate(() => { (window as any).__voice.deferStart = true })
   await microphone.click()
-  await expect(finish).toHaveText('×')
+  const icon = (await finish.locator('svg').boundingBox())!
+  const button = (await finish.boundingBox())!
+  expect(icon.x + icon.width / 2).toBeCloseTo(button.x + button.width / 2, 1)
+  expect(icon.y + icon.height / 2).toBeCloseTo(button.y + button.height / 2, 1)
   await finish.click()
   await page.evaluate(() => {
     const voice = (window as any).__voice

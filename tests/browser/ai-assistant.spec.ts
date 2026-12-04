@@ -119,10 +119,10 @@ test('AI dialog fits mobile and desktop screens and keeps its send controls visi
     expect(rect.x + rect.width).toBeLessThanOrEqual(width + 1)
     expect(rect.y + rect.height).toBeLessThanOrEqual(height + 1)
     if (width < 600) expect(rect.height).toBeLessThan(height * .65)
-    await expect(dialog.getByRole('form').getByRole('button', { name: '关闭', exact: true })).toBeInViewport()
+    await expect(dialog.getByRole('form').getByRole('button', { name: '关闭小厨', exact: true })).toBeInViewport()
     await page.screenshot({ path: test.info().outputPath(`ai-${width}.png`) })
-    await dialog.getByRole('button', { name: '关闭', exact: true }).click()
-    await page.getByRole('button', { name: '收起小厨输入框' }).click()
+    await dialog.getByRole('button', { name: '关闭小厨', exact: true }).click()
+    await expect(page.getByRole('button', { name: '打开 AI 小厨', exact: true })).toBeVisible()
   }
 })
 
@@ -201,7 +201,7 @@ test('sending from the capsule opens the conversation while recipes stay interac
   await expect(dialog).toBeVisible()
   await expect(page.locator('.k-ai-message.is-user')).toHaveText('你可以换一种调料吗？')
   await expect(page.locator('.k-ai-message.is-assistant')).toHaveCount(1)
-  await page.getByRole('button', { name: '关闭', exact: true }).click()
+  await dialog.getByRole('button', { name: '缩回胶囊' }).click()
   await expect(input).toBeFocused()
   await input.fill('收起后保留草稿')
   await input.press('Escape')
@@ -247,7 +247,7 @@ test('the compact capsule and both right-side buttons fit phone, tablet and desk
     await expect(send).toHaveCSS('background-color', background)
     await expect(send).not.toHaveCSS('box-shadow', 'none')
     await page.screenshot({ path: test.info().outputPath(`capsule-${width}.png`) })
-    await page.getByRole('button', { name: '收起小厨输入框' }).click()
+    await page.getByRole('button', { name: '关闭小厨', exact: true }).click()
   }
 })
 
@@ -278,7 +278,25 @@ test('whole recipe edits mark the original ingredient cells and steps in place',
   await expect(page.locator('main').getByRole('button', { name: '保存菜谱' })).toHaveCount(0)
   const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
   await expect(dialog.getByRole('button', { name: '保存菜谱' })).toBeVisible()
-  await dialog.getByRole('button', { name: '放弃' }).click()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await dialog.getByRole('button', { name: '查看修改' }).click()
+  await expect(dialog).toHaveCount(0)
+  const review = page.getByRole('group', { name: '查看菜谱修改' })
+  const previous = review.getByRole('button', { name: '上一处修改' })
+  const next = review.getByRole('button', { name: '下一处修改' })
+  await expect(previous).toBeDisabled()
+  await expect(next).toBeEnabled()
+  await expect(review.getByRole('button', { name: '保存菜谱' })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: '向 AI 小厨提问' })).toBeInViewport()
+  const buttonRows = await review.getByRole('button').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().y))
+  expect(new Set(buttonRows).size).toBe(1)
+  await page.screenshot({ path: test.info().outputPath('capsule-review-mobile.png') })
+  await next.click()
+  await expect(previous).toBeEnabled()
+  await previous.click()
+  await expect(previous).toBeDisabled()
+  await review.getByRole('button', { name: '放弃' }).click()
+  await expect(review).toHaveCount(0)
   await expect(ingredients.locator('ins, del')).toHaveCount(0)
   await expect(page.locator('#steps ins, #steps del')).toHaveCount(0)
 })
@@ -301,7 +319,7 @@ test('the capsule expands, drags and reopens at its saved position while the lau
   expect(moved.x + moved.width).toBeLessThan(1120 - 35)
   expect(moved.y).toBeLessThan(260)
 
-  await page.getByRole('button', { name: '收起小厨输入框' }).click()
+  await page.getByRole('button', { name: '关闭小厨', exact: true }).click()
   const ball = (await launcher.boundingBox())!
   expect(ball.x).toBeLessThan(60)
   expect(ball.y + ball.height).toBeCloseTo(moved.y + moved.height, 0)
@@ -321,7 +339,7 @@ test('the capsule expands, drags and reopens at its saved position while the lau
 
   await dialog.getByRole('button', { name: '缩回胶囊' }).click()
   await expect(dialog).toHaveCount(0)
-  await page.getByRole('button', { name: '收起小厨输入框' }).click()
+  await page.getByRole('button', { name: '关闭小厨', exact: true }).click()
   const left = (await launcher.boundingBox())!
   await page.mouse.move(left.x + left.width / 2, left.y + left.height / 2)
   await page.mouse.down()
@@ -330,4 +348,62 @@ test('the capsule expands, drags and reopens at its saved position while the lau
   await expect(launcher).toBeVisible()
   const snapped = (await launcher.boundingBox())!
   expect(1120 - (snapped.x + snapped.width)).toBeLessThan(60)
+})
+
+test('the same capsule opens and returns with a fixed corner radius, sharing recipe and food profile by default', async ({ page }) => {
+  await mockAi(page, undefined, (data) => {
+    data.foodSetup.profile.allergens = ['花生']
+    data.foodSetup.profile.cuisines = ['粤菜']
+    data.profile.likes = ['清淡']
+  })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/app/#/recipe/braised-pork')
+  const shell = page.locator('#ai-assistant-panel')
+  const firstShell = (await shell.elementHandle())!
+  const launcher = page.getByRole('button', { name: '打开 AI 小厨', exact: true })
+  await expect(launcher).toBeVisible()
+  const initialRadius = await shell.evaluate((element) => getComputedStyle(element).borderRadius)
+  const initial = (await shell.boundingBox())!
+  await launcher.click()
+  await expect.poll(async () => (await shell.boundingBox())!.width).toBeGreaterThan(initial.width)
+  expect(await firstShell.evaluate((element) => element === document.getElementById('ai-assistant-panel'))).toBe(true)
+  await expect(shell).toHaveCSS('border-radius', initialRadius)
+
+  await page.getByRole('button', { name: '查看完整对话' }).click()
+  const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
+  const recipe = dialog.getByRole('checkbox', { name: '附带当前菜谱' })
+  const constraints = dialog.getByRole('checkbox', { name: '附带我的饮食偏好或限制' })
+  await expect(recipe).toBeChecked()
+  await expect(constraints).toBeChecked()
+  const input = dialog.getByRole('textbox', { name: '向 AI 小厨提问' })
+  const chat = /\/ai\/chat$/
+  await input.fill('有什么建议？')
+  const request = page.waitForRequest((value) => value.method() === 'POST' && chat.test(value.url()))
+  await input.press('Enter')
+  const sent = (await request).postDataJSON()
+  expect(sent.revision).toContain('红烧肉')
+  expect(sent.constraints).toContain('过敏或不耐受：花生')
+  expect(sent.constraints).toContain('喜欢的口味：清淡')
+  expect(sent.constraints).toContain('偏好的菜系：粤菜')
+  await expect(dialog.getByRole('button', { name: '发送消息' })).toBeVisible()
+  await recipe.uncheck()
+  await constraints.uncheck()
+  await input.fill('再给我一个建议')
+  const nextRequest = page.waitForRequest((value) => value.method() === 'POST' && chat.test(value.url()))
+  await input.press('Enter')
+  const unshared = (await nextRequest).postDataJSON()
+  expect(unshared).not.toHaveProperty('recipe')
+  expect(unshared).not.toHaveProperty('revision')
+  expect(unshared).not.toHaveProperty('constraints')
+
+  const close = dialog.getByRole('button', { name: '关闭小厨', exact: true })
+  const closeBox = (await close.boundingBox())!
+  const crossBox = (await close.locator('svg').boundingBox())!
+  expect(crossBox.x + crossBox.width / 2).toBeCloseTo(closeBox.x + closeBox.width / 2, 1)
+  expect(crossBox.y + crossBox.height / 2).toBeCloseTo(closeBox.y + closeBox.height / 2, 1)
+  await close.click()
+  await expect(launcher).toBeFocused()
+  await expect.poll(async () => (await shell.boundingBox())!.width).toBe(initial.width)
+  expect(await firstShell.evaluate((element) => element === document.getElementById('ai-assistant-panel'))).toBe(true)
+  await expect(shell).toHaveCSS('border-radius', initialRadius)
 })
