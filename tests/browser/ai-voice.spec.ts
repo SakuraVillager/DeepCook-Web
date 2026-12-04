@@ -95,6 +95,31 @@ test('wake word becomes a breathing orb, expands with live text, then automatica
   await expect(page.locator('.k-ai-message.is-assistant')).toHaveCount(1)
 })
 
+test('wake dictation keeps recognized text when the service reports a network error at the end', async ({ page }) => {
+  const questions: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().endsWith('/ai/chat'))
+      questions.push(request.postDataJSON().question)
+  })
+  await open(page)
+  await page.getByRole('button', { name: '语音唤醒', exact: true }).click()
+  await expect.poll(() => starts(page)).toBe(1)
+  await result(page, '小厨小厨，可以少放盐吗？')
+  await expect(page.locator('.k-ai-orb')).toContainText('可以少放盐吗？')
+  await page.evaluate(() => {
+    const recognition = (window as any).__voice.instances.at(-1)
+    recognition.onerror?.({ error: 'network' })
+    recognition.onend?.()
+  })
+  await expect(page.locator('.k-ai-orb')).toHaveClass(/is-reply/)
+  await expect(page.getByText('语音识别服务连接失败，请检查网络后重试。')).toHaveCount(0)
+  await expect.poll(() => starts(page)).toBe(2)
+  await page.evaluate(() => (window as any).__voice.error('network'))
+  await expect.poll(() => starts(page)).toBe(3)
+  await expect(page.getByRole('button', { name: '关闭语音唤醒' })).toBeVisible()
+  expect(questions).toEqual(['可以少放盐吗？'])
+})
+
 test('wake and manual dictation hand over one microphone, and late results do not overwrite edits', async ({ page }) => {
   await open(page)
   await page.getByRole('button', { name: '语音唤醒', exact: true }).click()

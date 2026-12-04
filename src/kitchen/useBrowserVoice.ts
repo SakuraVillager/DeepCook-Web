@@ -59,11 +59,13 @@ export function useBrowserVoice(callbacks: {
     let wakeTail = ''
     let wakeTailAt = 0
     let continuousWake = true
+    let wakeRetryUntil = 0
 
     const disable = (message: string) => {
       desired = 'idle'
       awaitingWakeQuestion = false
       wakeTail = ''
+      wakeRetryUntil = 0
       wake.current = false
       setWakeEnabled(false)
       setError(message)
@@ -135,7 +137,18 @@ export function useBrowserVoice(callbacks: {
         if (!disposed && active === recognition && desired === 'dictation' && activeMode === 'dictation' && dictatedText) recognition.stop()
       }
       recognition.onerror = ({ error: code }) => {
-        if (disposed || active !== recognition || suspended || desired === 'idle' || code === 'aborted') return
+        if (disposed || active !== recognition || suspended || desired === 'idle' || activeMode !== desired || code === 'aborted') return
+        if (code === 'network') {
+          const hasQuestion = activeMode === 'dictation' && Boolean(dictatedText)
+          const retryingWake = activeMode === 'wake' && Date.now() < wakeRetryUntil
+          if (hasQuestion || retryingWake) {
+            // Keep the recognized question if the service disconnects before its end event.
+            if (retryingWake) wakeRetryUntil = 0
+            finishRecognition()
+            try { recognition.abort() } catch { /* The browser may have ended it already. */ }
+            return
+          }
+        }
         failed = true
         if (code === 'no-speech') {
           if (activeMode === 'dictation' && !fromWake) setError('没有听清，请再说一次。')
@@ -155,7 +168,7 @@ export function useBrowserVoice(callbacks: {
         }
         disable(messages[code] ?? '语音识别暂不可用，请重试或使用文字输入。')
       }
-      recognition.onend = () => {
+      function finishRecognition() {
         if (disposed || active !== recognition) return
         clearTimeout(limit)
         active = null
@@ -169,6 +182,7 @@ export function useBrowserVoice(callbacks: {
         if (desired === 'dictation' && activeMode === 'dictation' && !keepWaiting) {
           desired = wake.current ? 'wake' : 'idle'
           awaitingWakeQuestion = false
+          if (completed && fromWake && dictatedText && wake.current) wakeRetryUntil = Date.now() + 3000
         }
         if (activeMode === 'dictation' && !keepWaiting) handlers.current.onFinish(completed ? dictatedText : '', fromWake)
         if (suspended) { setState(wake.current ? 'paused' : 'idle'); return }
@@ -186,6 +200,7 @@ export function useBrowserVoice(callbacks: {
         setState('starting')
         restart = setTimeout(begin, Math.max(keepWaiting ? 800 : 400, Math.min(400 * 2 ** fastEnds, 3000)))
       }
+      recognition.onend = finishRecognition
       try { recognition.start() } catch (error) {
         active = null
         clearTimeout(limit)
@@ -202,6 +217,7 @@ export function useBrowserVoice(callbacks: {
       desired = mode
       awaitingWakeQuestion = false
       wakeTail = ''
+      wakeRetryUntil = 0
       fastEnds = 0
       clearTimeout(restart)
       clearTimeout(limit)
@@ -218,6 +234,7 @@ export function useBrowserVoice(callbacks: {
         desired = wake.current ? 'wake' : 'idle'
         awaitingWakeQuestion = false
         wakeTail = ''
+        wakeRetryUntil = 0
         active?.abort()
         setState(wake.current ? 'paused' : 'idle')
       } else begin()
