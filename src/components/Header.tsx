@@ -152,7 +152,7 @@ export function Header({
               onClick={(event) => go(event, accountPath)}
             >
               <span className="header-account__avatar" aria-hidden="true">
-                <span>{Array.from(edition.account.name)[0] || <BrandMark />}</span>
+                <BrandMark variant="outline" />
                 {edition.account.avatar && (
                   <img
                     key={edition.account.avatar}

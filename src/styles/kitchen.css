@@ -1813,7 +1813,7 @@
 }
 .kitchen--reader .k-ai-dock { --ai-bottom: max(106px, calc(env(safe-area-inset-bottom) + 96px)); }
 .k-ai-dock.is-floating[data-side="left"] { align-items: flex-start; }
-.k-ai-launcher { display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--ink); border-radius: 50%; background: var(--ink); color: var(--paper); box-shadow: 0 8px 32px rgba(22,19,13,.16); touch-action: none; cursor: grab; }
+.k-ai-launcher { display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid #000; border-radius: 50%; background: #000; color: #fff; box-shadow: 0 8px 32px rgba(22,19,13,.16); touch-action: none; cursor: grab; }
 .k-ai-launcher:active, .k-ai-drag-grip:active { cursor: grabbing; }
 .k-ai-launcher__mark { display: grid; place-items: center; width: 29px; height: 29px; }
 .k-ai-launcher__mark svg { width: 100%; height: 100%; }
@@ -1843,8 +1843,6 @@
 .k-ai-drag-grip:hover::before, .k-ai-drag-grip:focus-visible::before { background: var(--ai-text); }
 .k-ai-dock[data-side="left"] .k-ai-capsule { animation-name: ai-capsule-unfold-left; }
 .k-ai-capsule.is-open { border-radius: 26px; }
-.k-ai-capsule.is-expanded { height: var(--ai-limit-height); }
-.k-ai-capsule.is-expanded .k-ai-log { flex: 1 1 auto; }
 @keyframes ai-capsule-unfold-left {
   from { clip-path: inset(0 calc(100% - 64px) 0 0 round 34px); }
   to { clip-path: inset(0 round 34px); }
@@ -1899,12 +1897,13 @@
 .k-ai-quick { display: flex; flex: none; align-items: center; min-height: 62px; gap: 6px; padding: 9px 10px; }
 .k-ai-capsule.is-open .k-ai-quick { border-top: 1px solid var(--ai-line); padding-left: 18px; }
 .k-ai-quick button { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; }
-.k-ai-quick__actions { display: flex; flex: none; align-items: center; gap: 3px; }
-.k-ai-quick button:hover:not(:disabled) { background: var(--ai-line); }
+.k-ai-quick__actions { display: flex; flex: none; align-items: center; gap: 8px; }
+.k-ai-quick button:hover:not(:disabled) { box-shadow: 0 1px 6px #0004, inset 0 0 0 1px #fff3; }
 .k-ai-quick__history, .k-ai-quick__mic, .k-ai-quick__close { color: var(--ai-text); }
 .k-ai-quick__mic.is-listening, .k-ai-quick__close { font-size: 23px; line-height: 1; font-weight: 350; }
 .k-ai-quick .k-ai-quick__send, .k-ai-quick .k-ai-quick__mic.is-listening { background: var(--ai-text); color: var(--ai-surface); }
-.k-ai-quick .k-ai-quick__send:hover:not(:disabled) { background: #ded8cb; }
+.k-ai-quick .k-ai-quick__send:hover:not(:disabled),
+.k-ai-quick .k-ai-quick__mic.is-listening:hover:not(:disabled) { box-shadow: 0 2px 8px #0005; }
 .kitchen .k-ai-quick textarea {
   flex: 1;
   width: 0;
@@ -1932,10 +1931,6 @@
 .k-ai-sharing label { display: inline-flex; align-items: center; gap: 5px; }
 .k-ai-sharing input[type="checkbox"], .k-admin input[type="checkbox"] { accent-color: var(--ink); flex: none; width: 16px; height: 16px; margin: 0; }
 
-.k-ai-wake-indicator { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--paper); font-size: 10px; box-shadow: 0 3px 12px rgba(22,19,13,.08); }
-.k-ai-wake-indicator i { width: 6px; height: 6px; border-radius: 50%; background: var(--olive); }
-.k-ai-orb-session { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
-.k-ai-orb-caption { padding-right: 12px; color: var(--muted); font-size: 10px; }
 .k-ai-orb-row { position: relative; }
 .k-ai-orb { display: flex; align-items: center; width: 64px; height: 64px; padding: 0 32px 0 14px; border-radius: 99px; background: #16130d; color: #fffbf4; box-shadow: 0 8px 32px rgba(22,19,13,.2); text-align: left; transition: width .45s var(--ease); }
 .k-ai-orb.has-text { width: min(var(--voice-width), var(--ai-width)); }
@@ -1962,7 +1957,7 @@
   .k-ai-capsule { --ai-max-height: min(68dvh, calc(100dvh - var(--ai-bottom) - 24px)); }
   .k-ai-context, .k-ai-turn, .k-ai-welcome { padding-inline: 14px; }
   .k-ai-quick button { width: 34px; height: 36px; }
-  .k-ai-quick__actions { gap: 1px; }
+  .k-ai-quick__actions { gap: 7px; }
   .kitchen .k-ai-quick textarea { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {

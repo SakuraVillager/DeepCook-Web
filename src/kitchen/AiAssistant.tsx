@@ -53,7 +53,6 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   const [consent, setConsent] = useState<VoiceConsent>(readVoiceConsent)
   const wakeAttempted = useRef(false)
   const [open, setOpen] = useState(false)
-  const [expanded, setExpanded] = useState(false)
   const [quickOpen, setQuickOpen] = useState(false)
   const [input, setInput] = useState('')
   const [turns, setTurns] = useState<Turn[]>([])
@@ -90,7 +89,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
       wakeSession.current = fromWake
       dictationBase.current = fromWake ? '' : inputRef.current
     },
-    onWake: () => { setOpen(false); setExpanded(false); setQuickOpen(false); setVoiceBubble('') },
+    onWake: () => { setOpen(false); setQuickOpen(false); setVoiceBubble('') },
     onTranscript: (text) => {
       if (wakeSession.current) setVoiceBubble(text.slice(0, QUESTION_LIMIT))
       else setInput((dictationBase.current + (dictationBase.current && text ? ' ' : '') + text).slice(0, 1000))
@@ -107,7 +106,6 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
     },
   })
   const listening = voice.dictating
-  const wakeStatus = voice.state === 'starting' ? '正在连接语音…' : voice.state === 'paused' ? '唤醒已暂停' : listening ? '正在听你说' : voice.state === 'wake' ? '正在收听唤醒词' : '等待开始收听'
   const latestTurn = turns.at(-1)
   const latestId = latestTurn?.id
   const revisingRecipe = latestTurn?.revision?.original
@@ -375,7 +373,6 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   const close = () => {
     voice.stopDictation()
     setOpen(false)
-    setExpanded(false)
     setQuickOpen(true)
   }
   const openConversation = () => {
@@ -488,9 +485,8 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
       <div className="k-modal-actions"><button type="button" className="btn btn--ghost" onClick={() => chooseVoice(false)}>暂不开启</button><button type="button" className="btn" onClick={() => chooseVoice(true)}>授权麦克风并开启</button></div>
     </Modal>}
     <div className={`k-ai-dock${floating ? ' is-floating' : ''}`} ref={position.dock} data-side={position.side}>
-      {voice.wakeEnabled && <button type="button" className="k-ai-wake-indicator" aria-label="关闭语音唤醒" onClick={changeWake}><i aria-hidden="true" /><span>{wakeStatus}</span><span aria-hidden="true">×</span></button>}
       {voiceBubble !== null ? <div className="k-ai-orb-session">
-        <div className="k-ai-orb-caption" role="status">{voiceBubble ? '正在听 · 说完自动发送' : '小厨在听，说吧'}</div>
+        <span className="sr-only" role="status">{voiceBubble ? '正在听 · 说完自动发送' : '小厨在听，说吧'}</span>
         <div className="k-ai-orb-row">
           <button type="button" className={`k-ai-orb is-listening${voiceBubble ? ' has-text' : ''}`} style={{ '--voice-width': `${Math.min(480, 92 + voiceBubble.length * 13)}px` } as CSSProperties} aria-label="打开 AI 小厨对话" onClick={openConversation}>
             <span className="k-ai-orb__wave" aria-hidden="true"><i /><i /><i /></span><span ref={voiceText} className="k-ai-orb__text" aria-live="polite">{voiceBubble}</span>
@@ -500,7 +496,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
       </div> : quickOpen || open ? <section
         id="ai-assistant-panel"
         ref={capsule}
-        className={`k-ai-capsule${open ? ' is-open' : ''}${expanded ? ' is-expanded' : ''}`}
+        className={`k-ai-capsule${open ? ' is-open' : ''}`}
         role={open ? 'dialog' : undefined}
         aria-label={open ? 'AI 小厨' : undefined}
         aria-modal={open ? false : undefined}
@@ -580,9 +576,9 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
         {open && revisingRecipe && <p className="k-ai-recipe-context">正在翻阅「{revisingRecipe.title}」</p>}
         {(errorNote || voiceError) && <div className="k-ai-capsule__notices">{errorNote}{voiceError}</div>}
         <form id="ai-quick-input" className="k-ai-quick" aria-label="小厨胶囊输入框" onSubmit={(event) => { event.preventDefault(); send(input) }}>
-          <button type="button" className="k-ai-quick__history" aria-label={!open ? '查看完整对话' : expanded ? '缩回对话' : '展开对话'}
-            title={!open || !expanded ? '展开对话' : '缩回对话'} aria-expanded={open}
-            onClick={() => open ? setExpanded((value) => !value) : openConversation()}><Expand expanded={expanded} /></button>
+          <button type="button" className="k-ai-quick__history" aria-label={open ? '缩回胶囊' : '查看完整对话'}
+            title={open ? '缩回胶囊' : '展开对话'} aria-expanded={open}
+            onClick={open ? close : openConversation}><Expand expanded={open} /></button>
           <textarea ref={field} rows={1} aria-label="向 AI 小厨提问" maxLength={QUESTION_LIMIT} value={input}
             placeholder={listening ? voice.state === 'starting' ? '正在连接麦克风…' : '正在听你说…' : activeRevision ? '想怎么改？' : '问问小厨…'}
             onChange={(event) => { if (listening) voice.stopDictation(); setInput(event.target.value) }}
@@ -605,7 +601,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
           launchOrigin.current = event.currentTarget.getBoundingClientRect()
           setQuickOpen(true)
         }}>
-        <span className="k-ai-launcher__mark"><BrandMark /></span>
+        <span className="k-ai-launcher__mark"><BrandMark variant="monochrome" /></span>
       </button>}
     </div>
     {voiceBubble === null && !quickOpen && !open && voiceError && <div className="k-ai-floating-error">{voiceError}</div>}

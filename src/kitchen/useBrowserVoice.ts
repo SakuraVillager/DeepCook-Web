@@ -31,6 +31,8 @@ const wakePhrase = new RegExp(`${wakeName}[\\s\\p{P}]*${wakeName}`, 'u')
 const wakeTailPattern = new RegExp(`(${wakeName})[\\s\\p{P}]*$`, 'u')
 const cleanLeading = (text: string) => text.replace(/^[\s，,、。.!！?？：:]+/, '')
 
+const wakeNetworkDelays = [400, 1000, 2400]
+
 /** One microphone owner for both wake-word listening and dictation. */
 export function useBrowserVoice(callbacks: {
   onBegin: (fromWake: boolean) => void
@@ -64,7 +66,7 @@ export function useBrowserVoice(callbacks: {
     let wakeTail = ''
     let wakeTailAt = 0
     let continuousWake = true
-    let wakeRetryUntil = 0
+    let wakeNetworkRetries = 0
     let stopRequested = false
     let retriedDictation = false
     let localReady = false
@@ -80,7 +82,7 @@ export function useBrowserVoice(callbacks: {
       desired = 'idle'
       awaitingWakeQuestion = false
       wakeTail = ''
-      wakeRetryUntil = 0
+      wakeNetworkRetries = 0
       wake.current = false
       setDictating(false)
       setWakeEnabled(false)
@@ -92,6 +94,7 @@ export function useBrowserVoice(callbacks: {
       if (awaitingWakeQuestion && Date.now() >= wakeDeadline) {
         awaitingWakeQuestion = false
         desired = wake.current ? 'wake' : 'idle'
+        setDictating(false)
         handlers.current.onFinish('', true)
         if (desired === 'idle') { setState('idle'); return }
       }
@@ -144,6 +147,7 @@ export function useBrowserVoice(callbacks: {
         received = true
         failed = false
         fastEnds = 0
+        wakeNetworkRetries = 0
         const transcript = Array.from(event.results, (result) => result[0].transcript).join('')
         lastTranscript = transcript
         if (activeMode === 'wake') wakePrefix = Date.now() - wakeTailAt < 4000 ? wakeTail : ''
@@ -181,15 +185,10 @@ export function useBrowserVoice(callbacks: {
           return
         }
         if (suspended || desired === 'idle' || activeMode !== desired) return
-        if (code === 'network') {
-          const hasQuestion = activeMode === 'dictation' && Boolean(dictatedText)
-          const retryingWake = activeMode === 'wake' && Date.now() < wakeRetryUntil
-          if (hasQuestion || retryingWake) {
-            // Keep the recognized question if the service disconnects before its end event.
-            if (retryingWake) wakeRetryUntil = 0
-            endUnresponsiveRecognition()
-            return
-          }
+        if (code === 'network' && activeMode === 'dictation' && dictatedText) {
+          // Keep the recognized question if the service disconnects before its end event.
+          endUnresponsiveRecognition()
+          return
         }
         failed = true
         if (code === 'no-speech') {
@@ -201,14 +200,18 @@ export function useBrowserVoice(callbacks: {
         }
         const retryLocal = local && (code === 'service-not-allowed' || code === 'language-not-supported' || code === 'network')
         const retryManual = code === 'network' && activeMode === 'dictation' && !fromWake && !retriedDictation
-        if (!stopRequested && (retryLocal || retryManual)) {
+        const wakeDisconnected = code === 'network' && wake.current && (activeMode === 'wake' || fromWake)
+        if (wakeDisconnected && Date.now() - started >= 8000) wakeNetworkRetries = 0
+        const wakeDelay = wakeDisconnected ? wakeNetworkDelays[wakeNetworkRetries] : undefined
+        if (!stopRequested && (retryLocal || retryManual || wakeDelay !== undefined)) {
           if (retryLocal) localFailed = true
-          retriedDictation = true
+          else if (retryManual) retriedDictation = true
+          else wakeNetworkRetries++
           clearTimeout(limit)
           active = null
           setState('starting')
           try { recognition.abort() } catch { /* The failed service may already be closed. */ }
-          restart = setTimeout(begin, 350)
+          restart = setTimeout(begin, retryLocal || retryManual ? 350 : wakeDelay)
           return
         }
         // A browser may support one-shot dictation while rejecting continuous recognition.
@@ -242,7 +245,6 @@ export function useBrowserVoice(callbacks: {
           awaitingWakeQuestion = false
           setDictating(false)
           stopRequested = false
-          if (completed && fromWake && dictatedText && wake.current) wakeRetryUntil = Date.now() + 3000
         }
         if (activeMode === 'dictation' && !keepWaiting) handlers.current.onFinish(completed ? dictatedText : '', fromWake)
         if (suspended) { setState(wake.current ? 'paused' : 'idle'); return }
@@ -280,13 +282,14 @@ export function useBrowserVoice(callbacks: {
       if (active === outgoing) limit = setTimeout(() => outgoing.onend?.(), 750)
     }
     const request = (mode: Mode) => {
+      if (mode === 'wake' && desired === 'wake') return
       desired = mode
       setDictating(mode === 'dictation')
       stopRequested = false
       retriedDictation = false
       awaitingWakeQuestion = false
       wakeTail = ''
-      wakeRetryUntil = 0
+      wakeNetworkRetries = 0
       fastEnds = 0
       clearTimeout(restart)
       clearTimeout(limit)
@@ -308,7 +311,7 @@ export function useBrowserVoice(callbacks: {
         setDictating(false)
         stopRequested = false
         wakeTail = ''
-        wakeRetryUntil = 0
+        wakeNetworkRetries = 0
         abortActive()
         setState(wake.current ? 'paused' : 'idle')
       } else begin()

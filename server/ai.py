@@ -1,6 +1,7 @@
 """DeepCook's authenticated, read-only cooking assistant gateway."""
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
+from html import unescape
 from http import HTTPStatus
 from http.client import HTTPException
 from ipaddress import ip_address
@@ -115,6 +116,15 @@ INLINE_REVISION_INTENT = (
     '“帮我把糖减半，顺便解释原因”“把它改成两人份”明确要求动菜谱，应回复文字并附修改块。'
     '如果用户只在问效果、可行性、做法或者建议，禁止附修改块。'
 )
+PLAIN_REPLY_FORMAT = (
+    '\n普通回复只用中文短段落或编号列表。需要用户选择时，用一句话提问，再逐项列出选项，并请用户回复编号。'
+    '不要输出 XML、HTML、<decision>、<option> 或其他界面控件标记。'
+    '只有此请求明确约定的菜谱修改块可以使用结构化格式。'
+)
+DECISION_OPEN = re.compile(r'^[ \t]*<decision(?=[\s>])', re.IGNORECASE | re.MULTILINE)
+DECISION_CLOSE = re.compile(r'</decision\s*>', re.IGNORECASE)
+DECISION_OPTION = re.compile(r'<option\b([^>]*)>(.*?)</option\s*>', re.IGNORECASE | re.DOTALL)
+DECISION_ATTRIBUTE = re.compile(r'''([a-z]+)\s*=\s*(["'])(.*?)\2''', re.IGNORECASE | re.DOTALL)
 
 
 def json_bytes(data):
@@ -214,6 +224,8 @@ def read_messages(environ):
 
     if not isinstance(history, list) or len(history) not in (0, 2, 4):
         raise ApiError(400, '对话记录格式不正确。')
+    if mode != 'revision':
+        system += PLAIN_REPLY_FORMAT
     messages = [{'role': 'system', 'content': system}]
     for index, item in enumerate(history):
         role = 'assistant' if index % 2 else 'user'
@@ -469,13 +481,76 @@ class ChatProvider:
         yield event('error', message=INTERRUPTED)
 
 
+def plain_decision(markup):
+    def attributes(tag):
+        return {key.lower(): unescape(value).strip() for key, _, value in DECISION_ATTRIBUTE.findall(tag)}
+
+    title = attributes(markup.partition('>')[0]).get('question') or '希望我怎么调整？'
+    options = []
+    for tag, text in DECISION_OPTION.findall(markup):
+        label = unescape(re.sub(r'<[^>]*>', '', text)).strip()
+        description = attributes(tag).get('description')
+        if label or description:
+            option = f'{label}（{description}）' if label and description and label != description else label or description
+            options.append(f'{len(options) + 1}. {option}')
+    return '\n' + '\n'.join([title, *options, *(['请回复想选择的编号。'] if options else [])]) + '\n'
+
+
+class DecisionStream:
+    """Turn model-generated choices into text without streaming their raw tags."""
+
+    def __init__(self):
+        self.pending = ''
+        self.line_start = True
+        self.in_decision = False
+
+    def feed(self, text='', *, final=False):
+        self.pending += text
+        output = []
+        while self.pending:
+            if self.in_decision:
+                end = DECISION_CLOSE.search(self.pending)
+                if not end and not final:
+                    break
+                offset = end.end() if end else len(self.pending)
+                output.append(plain_decision(self.pending[:offset]))
+                self.pending = self.pending[offset:]
+                self.in_decision = False
+                self.line_start = False
+                continue
+            start = DECISION_OPEN.search(self.pending, 0 if self.line_start else 1)
+            if start:
+                output.append(self.pending[:start.start()])
+                self.pending = self.pending[start.start():]
+                self.in_decision = True
+                continue
+            # Retain a partial opening tag at the beginning of a line until its next chunk.
+            line = self.pending.rfind('\n') + 1
+            tail = self.pending[line:].lstrip(' \t').lower()
+            if (self.line_start or line) and '<decision'.startswith(tail) and (not final or tail.startswith('<d')):
+                output.append(self.pending[:line])
+                self.pending = '' if final else self.pending[line:]
+                self.line_start = True
+                break
+            output.append(self.pending)
+            self.line_start = self.pending.endswith('\n')
+            self.pending = ''
+        return ''.join(output)
+
+
 def chat_events(upstream, record, usage):
     header = ''
     invalid_route = False
     has_reply = False
+    decisions = DecisionStream()
     with closing(upstream) as packets:
         for packet in packets:
             data = json.loads(packet)
+            if data['type'] in ('error', 'done') and record['route'] != 'revision':
+                tail = decisions.feed(final=True)
+                if tail:
+                    has_reply |= bool(tail.strip())
+                    yield event('delta', text=tail)
             if data['type'] == 'error':
                 yield packet
                 return
@@ -503,8 +578,11 @@ def chat_events(upstream, record, usage):
                 record['route'] = route
                 yield event('route', mode=route)
             if text:
+                if record['route'] != 'revision':
+                    text = decisions.feed(text)
                 has_reply |= bool(text.strip())
-                yield event('delta', text=text)
+                if text:
+                    yield event('delta', text=text)
     usage['status'] = 'failed'
     usage['problem'] = '模型未返回有效的回复类型。' if record['route'] == 'auto' else '模型没有返回有效内容。'
     yield event('error', message='小厨这次没有生成可用的回复，请重试。')

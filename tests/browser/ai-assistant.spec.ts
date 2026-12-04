@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 import { aiReply as reply, mockAi } from '../fixtures/browser-ai'
 
 test.beforeEach(async ({ page }) => { await mockAi(page) })
@@ -178,6 +179,10 @@ test('sending from the capsule opens the conversation while recipes stay interac
   await expect(log.getByText('小厨思考中')).toBeVisible()
   const thinkingHeight = (await dialog.boundingBox())!.height
   expect(thinkingHeight).toBeGreaterThan(capsuleHeight)
+  await dialog.getByRole('button', { name: '缩回胶囊' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect((await page.locator('.k-ai-capsule').boundingBox())!.height).toBe(capsuleHeight)
+  await capsule.getByRole('button', { name: '查看完整对话' }).click()
   await page.evaluate((chunk) => (window as any).pushChatChunk(chunk), reply.repeat(18))
   await expect(log.locator('.is-assistant')).toContainText(reply)
   await expect.poll(async () => (await dialog.boundingBox())!.height).toBeGreaterThan(thinkingHeight)
@@ -207,11 +212,24 @@ test('sending from the capsule opens the conversation while recipes stay interac
 })
 
 test('the compact capsule and both right-side buttons fit phone, tablet and desktop screens', async ({ page }) => {
+  const glyphPaths = [...readFileSync(new URL('../../public/favicon.svg', import.meta.url), 'utf8').matchAll(/<path [^>]*d="([^"]+)"/g)]
+    .map((match) => match[1]!)
+  const [, hat, bands] = glyphPaths
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const [width, height] of [[320, 740], [390, 844], [768, 1024], [1440, 1000]]) {
     await page.setViewportSize({ width, height })
     await page.goto('/app/#/discover')
-    await page.getByRole('button', { name: '打开 AI 小厨', exact: true }).click()
+    const launcher = page.getByRole('button', { name: '打开 AI 小厨', exact: true })
+    await expect(launcher.locator('svg path')).toHaveAttribute('d', `${hat} ${bands}`)
+    await expect(launcher.locator('svg path')).toHaveAttribute('fill', '#fff')
+    await expect(launcher).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+    const avatar = page.locator('.header-account__avatar svg')
+    await expect(avatar.locator('path').first()).toHaveAttribute('d', hat!)
+    await expect(avatar.locator('path').first()).toHaveAttribute('stroke', '#805600')
+    await expect(avatar.locator('path').first()).toHaveAttribute('fill', 'none')
+    await expect(avatar.locator('path').last()).toHaveAttribute('d', bands!)
+    if (width === 390) await page.screenshot({ path: test.info().outputPath('monochrome-marks.png') })
+    await launcher.click()
     const capsule = page.getByRole('form', { name: '小厨胶囊输入框' })
     const box = (await capsule.boundingBox())!
     expect(box.x).toBeGreaterThanOrEqual(0)
@@ -219,6 +237,15 @@ test('the compact capsule and both right-side buttons fit phone, tablet and desk
     await expect(capsule.getByRole('textbox')).toBeFocused()
     await expect(capsule.getByRole('button', { name: '发送消息' })).toBeInViewport()
     await expect(capsule.getByRole('button', { name: '语音输入', exact: true })).toBeInViewport()
+    const send = capsule.getByRole('button', { name: '发送消息' })
+    const voice = capsule.getByRole('button', { name: '语音输入', exact: true })
+    const sendBox = (await send.boundingBox())!
+    expect((await voice.boundingBox())!.x - sendBox.x - sendBox.width).toBeGreaterThanOrEqual(7)
+    await capsule.getByRole('textbox').fill('少油可以吗？')
+    const background = await send.evaluate((button) => getComputedStyle(button).backgroundColor)
+    await send.hover()
+    await expect(send).toHaveCSS('background-color', background)
+    await expect(send).not.toHaveCSS('box-shadow', 'none')
     await page.screenshot({ path: test.info().outputPath(`capsule-${width}.png`) })
     await page.getByRole('button', { name: '收起小厨输入框' }).click()
   }
@@ -287,14 +314,13 @@ test('the capsule expands, drags and reopens at its saved position while the lau
 
   await page.getByRole('button', { name: '查看完整对话' }).click()
   const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
-  const naturalHeight = (await dialog.boundingBox())!.height
-  await dialog.getByRole('button', { name: '展开对话' }).click()
-  expect((await dialog.boundingBox())!.height).toBeGreaterThan(naturalHeight)
   const expanded = (await dialog.boundingBox())!
+  expect(expanded.height).toBeGreaterThan(restored.height)
   expect(expanded.y).toBeGreaterThanOrEqual(0)
   expect(expanded.y + expanded.height).toBeLessThanOrEqual(800)
 
-  await dialog.getByRole('button', { name: '关闭', exact: true }).click()
+  await dialog.getByRole('button', { name: '缩回胶囊' }).click()
+  await expect(dialog).toHaveCount(0)
   await page.getByRole('button', { name: '收起小厨输入框' }).click()
   const left = (await launcher.boundingBox())!
   await page.mouse.move(left.x + left.width / 2, left.y + left.height / 2)
