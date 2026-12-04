@@ -9,9 +9,11 @@ from threading import BoundedSemaphore, Lock, Timer
 import hashlib
 import hmac
 import json
+import logging
 import os
 import socket
 import sqlite3
+import time
 
 from admin import AdminConsole, ENDPOINTS
 from errors import ApiError
@@ -27,6 +29,15 @@ DEADLINE_SECONDS = 38
 CHINA_TIME = timezone(timedelta(hours=8))
 UNAVAILABLE = '小厨暂时无法回复，请稍后再试。'
 INTERRUPTED = '小厨的回复中断了，可以重新发送。'
+UPSTREAM_ERRORS = {
+    400: '模型服务不接受请求，请检查端点和模型 ID。',
+    401: '模型服务拒绝了 API Key，请检查密钥是否有效。',
+    402: '模型服务额度不足，请检查服务商余额。',
+    403: 'API Key 无权访问该端点或模型。',
+    404: '模型或 API 端点不存在，请检查配置。',
+    429: '模型服务请求过多或额度已用完，请检查服务商限制。',
+}
+logger = logging.getLogger(__name__)
 SYSTEM_PROMPT = (
     '你是 DeepCook 的下厨助手「小厨」。用简洁、自然的中文回答食材、做法、用量和替代建议。'
     '最后一条用户消息是 JSON，其中 question 是用户的问题，recipe 和 constraints 是可选参考资料。'
@@ -260,7 +271,7 @@ class ChatProvider:
     def __init__(self, provider):
         self.provider = provider
 
-    def stream(self, messages, usage):
+    def stream(self, messages, usage, *, output_limit=MAX_OUTPUT_TOKENS, deadline=DEADLINE_SECONDS):
         connection = self.provider.open(timeout=8)
         timer = None
         try:
@@ -273,14 +284,14 @@ class ChatProvider:
                 except OSError:
                     pass
 
-            timer = Timer(DEADLINE_SECONDS - 8, interrupt)
+            timer = Timer(deadline - 8, interrupt)
             timer.daemon = True
             timer.start()
             request = {
                 'model': self.provider.model,
                 'messages': messages,
                 'stream': True,
-                'max_tokens': MAX_OUTPUT_TOKENS,
+                'max_tokens': output_limit,
             }
             if self.provider.endpoint == ZHIPU_ENDPOINT:
                 request['thinking'] = {'type': 'disabled'}
@@ -291,8 +302,13 @@ class ChatProvider:
             })
             with connection.getresponse() as response:
                 if response.status != 200 or response.headers.get_content_type() != 'text/event-stream':
+                    logger.warning('AI upstream returned an unexpected response: HTTP %d', response.status)
+                    message = UPSTREAM_ERRORS.get(response.status, '模型服务暂时不可用。')
+                    if response.status == 200:
+                        message = '端点没有返回流式对话，请检查是否填写了 Chat Completions 地址。'
                     usage['status'] = 'failed'
-                    yield event('error', message=UNAVAILABLE)
+                    usage['problem'] = message
+                    yield event('error', message=message)
                     return
                 total = 0
                 finish = None
@@ -327,6 +343,8 @@ class ChatProvider:
                             break
                     content = (choice.get('delta') or {}).get('content')
                     if isinstance(content, str) and content:
+                        if content.strip():
+                            usage['has_reply'] = True
                         yield event('delta', text=content)
         except (OSError, HTTPException, ValueError, TypeError, AttributeError, KeyError, RecursionError):
             # Never send or log upstream errors, headers, or message content.
@@ -336,6 +354,7 @@ class ChatProvider:
                 timer.cancel()
             connection.close()
         usage['status'] = 'failed'
+        usage['problem'] = INTERRUPTED
         yield event('error', message=INTERRUPTED)
 
 
@@ -350,8 +369,34 @@ class AIApp:
         self.console = AdminConsole(quota, admins, secure_cookies, provision_token)
         self.admin_origin = admin_origin
         self.slots = BoundedSemaphore(2)
+        self.probe_lock = Lock()
+        self.verified_provider = None
         self.active = set()
         self.lock = Lock()
+
+    def verify_provider(self, provider, *, force=False):
+        if not provider.api_key:
+            raise ApiError(400, '请先填写 API Key。')
+        fingerprint = hashlib.sha256(json_bytes([provider.endpoint, provider.model, provider.api_key])).digest()
+        if not self.probe_lock.acquire(blocking=False):
+            raise ApiError(429, '正在测试模型连接，请稍后再试。')
+        try:
+            now = time.monotonic()
+            if not force and self.verified_provider and self.verified_provider[0] == fingerprint and now < self.verified_provider[1]:
+                return
+            self.verified_provider = None
+            result = {}
+            messages = [{'role': 'user', 'content': '请只回复 OK。'}]
+            with closing(ChatProvider(provider).stream(messages, result, output_limit=256, deadline=24)) as probe:
+                for _ in probe:
+                    if result.get('problem'):
+                        raise ApiError(400, result['problem'])
+                    if result.get('has_reply'):
+                        self.verified_provider = (fingerprint, time.monotonic() + 90)
+                        return
+            raise ApiError(400, '端点没有返回可显示的回复，请检查所选模型。')
+        finally:
+            self.probe_lock.release()
 
     def __call__(self, environ, start_response):
         origin = environ.get('HTTP_ORIGIN')
@@ -390,7 +435,7 @@ class AIApp:
 
             with closing(sqlite3.connect(self.session_uri, uri=True, timeout=1)) as db:
                 if admin_path:
-                    payload = json_bytes(self.console.dispatch(db, environ, path, headers, self.providers))
+                    payload = json_bytes(self.console.dispatch(db, environ, path, headers, self.providers, self.verify_provider))
                     start_response('200 OK', headers + [
                         ('Content-Type', 'application/json; charset=utf-8'), ('Content-Length', str(len(payload))),
                     ])

@@ -133,7 +133,8 @@ class ProviderSettings:
             ],
         }
 
-    def update(self, data):
+    def prepare(self, data, current=None):
+        current = self.current() if current is None else current
         endpoint, model, key = data['endpoint'], data['model'], data['apiKey']
         try:
             url = checked_url(endpoint.strip() if isinstance(endpoint, str) else endpoint)
@@ -145,15 +146,22 @@ class ProviderSettings:
         if not isinstance(key, str) or (key.strip() and not valid_key(key.strip())):
             raise ApiError(400, 'API Key 格式不正确。')
         key = key.strip()
-        if endpoint != self.current().endpoint and endpoint not in self.endpoints:
+        if endpoint != current.endpoint and not key:
+            raise ApiError(400, '切换端点时需要填写该平台的新 API Key。')
+        if endpoint != current.endpoint and endpoint not in self.endpoints:
             try:
                 public_addresses(url.hostname, 443)
             except OSError:
                 raise ApiError(400, '无法解析端点域名，或域名指向了内网地址。') from None
+        return Provider(endpoint, model.strip(), key or current.api_key)
+
+    def update(self, data, verify):
+        current = self.current()
+        updated = self.prepare(data, current)
+        verify(updated)
         with self.lock:
-            if endpoint != self.saved.endpoint and not key:
-                raise ApiError(400, '切换端点时需要填写该平台的新 API Key。')
-            updated = Provider(endpoint, model.strip(), key or self.saved.api_key)
+            if self.saved is not current:
+                raise ApiError(409, '模型连接已在其他页面更新，请刷新后重试。')
             with tempfile.NamedTemporaryFile(mode='w', dir=self.path.parent, delete=False) as staged:
                 temporary = Path(staged.name)
                 try:

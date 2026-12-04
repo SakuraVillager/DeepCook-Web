@@ -18,7 +18,7 @@ from sessions import cookie_token, session_token_hash
 
 ADMIN_PATH = '/deepcook-api/v1/ai/admin'
 ENDPOINTS = frozenset(ADMIN_PATH + suffix for suffix in (
-    '', '/access', '/login', '/logout', '/users', '/users/create', '/settings', '/provider', '/database', '/database/rows',
+    '', '/access', '/login', '/logout', '/users', '/users/create', '/settings', '/provider', '/provider/check', '/database', '/database/rows',
 ))
 SESSION_SECONDS = 8 * 60 * 60
 USERNAME = re.compile(r'[a-zA-Z0-9_]{3,24}')
@@ -285,7 +285,7 @@ class AdminConsole:
         access = self.quota.account_access([(result['id'], result['username'])])[0]
         return {**result, **access, 'administrator': False, 'activeSessions': 0}
 
-    def dispatch(self, db, environ, path, headers, providers):
+    def dispatch(self, db, environ, path, headers, providers, verify_provider):
         method = environ['REQUEST_METHOD']
         if path == ADMIN_PATH + '/login' and method == 'POST':
             return self.login(db, environ, headers)
@@ -322,8 +322,12 @@ class AdminConsole:
         if path == ADMIN_PATH + '/settings' and method == 'POST':
             data = read_body(environ, {'paused', 'dailyLimit'})
             self.quota.update_settings(data['paused'], data['dailyLimit'])
-        elif path == ADMIN_PATH + '/provider' and method == 'POST':
-            providers.update(read_body(environ, {'endpoint', 'model', 'apiKey'}))
+        elif path in (ADMIN_PATH + '/provider', ADMIN_PATH + '/provider/check') and method == 'POST':
+            data = read_body(environ, {'endpoint', 'model', 'apiKey'})
+            if path.endswith('/check'):
+                verify_provider(providers.prepare(data), force=True)
+                return {'ok': True}
+            providers.update(data, verify_provider)
         elif path != ADMIN_PATH or method != 'GET':
             raise ApiError(405, '不支持的操作。')
         connection = providers.summary()

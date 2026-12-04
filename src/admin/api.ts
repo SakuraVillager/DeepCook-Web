@@ -9,12 +9,13 @@ export class AdminError extends Error {
 interface RequestOptions {
   body?: object
   signal?: AbortSignal
+  timeoutMs?: number
 }
 
 export type AdminRequest = <T>(path: string, options?: RequestOptions) => Promise<T>
 
-export const adminRequest: AdminRequest = async (path, { body, signal } = {}) => {
-  const timeout = AbortSignal.timeout(12_000)
+export const adminRequest: AdminRequest = async (path, { body, signal, timeoutMs = 12_000 } = {}) => {
+  const timeout = AbortSignal.timeout(timeoutMs)
   const response = await fetch(`/deepcook-api/v1/ai/admin${path}`, {
     method: body ? 'POST' : 'GET',
     credentials: 'same-origin',
