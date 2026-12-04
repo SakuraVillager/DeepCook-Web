@@ -8,7 +8,6 @@ import { Flip, Heading, Modal } from './ui'
 import { isCloudCommunity } from './community-api'
 import { AccountCard } from './AccountCard'
 import { FoodProfileSetup } from './FoodProfileSetup'
-import { canManageAi } from './ai-api'
 
 function AvatarCrop({
   source,
@@ -122,23 +121,11 @@ function AvatarCrop({
   )
 }
 export function Profile({ focusFood = false }: { focusFood?: boolean }) {
-  const { user, commit, go, ready, notify, account } = useKitchen(),
+  const { user, commit, go, ready, notify } = useKitchen(),
     [name, setName] = useState(user.profile.name),
     [photo, setPhoto] = useState(''),
     [importing, setImporting] = useState(false),
-    [saving, setSaving] = useState(false),
-    [adminId, setAdminId] = useState<string>()
-  const accountId = account.expired ? undefined : account.account?.id
-  useEffect(() => {
-    if (!accountId) return
-    const controller = new AbortController()
-    void canManageAi(accountId, controller.signal).then((allowed) => {
-      if (!controller.signal.aborted) setAdminId(allowed ? accountId : undefined)
-    }).catch(() => {
-      if (!controller.signal.aborted) setAdminId(undefined)
-    })
-    return () => controller.abort()
-  }, [accountId])
+    [saving, setSaving] = useState(false)
   useEffect(() => {
     setName(user.profile.name)
   }, [user.profile.name])
@@ -210,7 +197,6 @@ export function Profile({ focusFood = false }: { focusFood?: boolean }) {
               写一道拿手菜 ↗
             </Flip>
             <Flip onClick={() => go('/settings')}>偏好与设置 ↗</Flip>
-            {accountId && adminId === accountId && <Flip onClick={() => go('/admin')}>运营后台 ↗</Flip>}
           </div>
         </section>
         <section className="k-profile-info">

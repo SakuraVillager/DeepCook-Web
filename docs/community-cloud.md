@@ -63,17 +63,18 @@ SSH 使用临时 0600 密钥副本，退出后清理。应用位于 `/opt/deepco
 
 - 网页调用 `POST /deepcook-api/v1/ai/chat`，独立服务监听 `127.0.0.1:8392`。HTTPS 反代保留完整路径，并为 AI 路由关闭响应缓冲。原有互动 API 继续使用 8391。
 - 网关以只读连接查验同一 DeepCook 账号会话。首次启动时已有的账号可每天对话 20 次，之后注册的账号须管理员手动开通。次数按北京时间零点重置。每条获准转发的请求计一次，包含用户中止和供应商异常。
-- 运营后台位于 `/app/#/admin`，使用现有 DeepCook 账号登录，且请求账号须在 `DEEPCOOK_AI_ADMINS` 的账号 ID 白名单内。后台支持按用户名查找账号、开关 AI 权限、设置每日对话次数、暂停新请求、调整全站限额，并查看数据库统计和最近 30 天的 AI 用量。
+- 独立管理后台位于 `https://deepcook-backend.jijiz.cn/admin/`。管理员使用现有 DeepCook 账号登录，后台发放独立会话，账号须在 `DEEPCOOK_AI_ADMINS` 的 ID 白名单内。后台提供只读表浏览器、近 7／14／30 天的 AI 请求及 Token 趋势，以及账号查找、AI 授权和每日对话次数管理。
 - AI 配额和用量保存在 `/var/lib/deepcook-ai/quota.sqlite3`。有些中断的请求没有完整 Token 数据，汇总以网关收到的数据为准。AI 数据库独立于社区的图文联合备份，需要时单独纳入运维备份。
 
-安装脚本可通过 `--admin` 绑定已注册用户名。1Panel 环境可同时指定 OpenResty 容器以安装反代，其他环境可用 [Nginx 模板](../server/nginx-ai.conf)。
+安装脚本可通过 `--admin` 绑定已注册用户名。1Panel 环境可同时指定 OpenResty 容器和独立后台构建产物，其他环境可用 [Nginx 模板](../server/nginx-ai.conf)。
 
 ```bash
+npm run build:admin
 python3 server/deploy_ai.py --host root@YOUR_SERVER --identity /path/to/key.pem \
-  --admin EXISTING_USERNAME --openresty-container OPENRESTY_CONTAINER
+  --admin EXISTING_USERNAME --openresty-container OPENRESTY_CONTAINER --admin-build dist-admin
 ```
 
-使用服务器管理员权限把新的智谱标准 API Key 写入 `/etc/deepcook-ai.env` 的 `DEEPCOOK_AI_KEY`，并重启 `deepcook-ai`。配置文件权限为 0600，密钥无需进入 Vite 或 Git。默认模型与 Android 一样使用 `glm-4.7-flash`，可通过 `DEEPCOOK_AI_MODEL` 调整。服务器配置 `DEEPCOOK_AI_DAILY_REQUESTS` 限制后台可设定的全站每日次数，默认硬上限为 200。
+在后台的「AI 用量 → 模型服务连接」可以配置端点、模型 ID 和新 API Key，保存后立即用于后续请求。密钥保存在服务器 0600 文件 `/var/lib/deepcook-ai/provider.json`，页面只显示配置状态。网关默认允许智谱和 DeepSeek 的官方 HTTPS 端点。自建的兼容端点需先加入 `/etc/deepcook-ai.env` 的 `DEEPCOOK_AI_ALLOWED_ENDPOINTS`（逗号分隔），重启后即可在后台选择。没有后台配置时，网关读取环境变量 `DEEPCOOK_AI_KEY`，默认模型为 `glm-4.7-flash`。服务器配置 `DEEPCOOK_AI_DAILY_REQUESTS` 限制后台可设定的全站每日次数，默认硬上限为 200。
 
 ## 初始互动迁移
 

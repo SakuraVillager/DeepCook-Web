@@ -13,7 +13,7 @@
 | 离线阅读与云端持久化结合 | 494 道内置菜谱、806 张引用图片；Service Worker 缓存应用与菜谱，IndexedDB 保存本机状态和按账号隔离的缓存 | [内容同步工具](tools/sync-catalog.py)、[离线缓存](public/app/sw.js)、[本机存储](src/kitchen/storage.ts) |
 | 面向真实网络故障的同步设计 | 保存带版本校验和操作标识，处理多设备冲突、重复请求与响应丢失；失败时保留输入和草稿 | [账号同步](src/kitchen/account-api.ts)、[互动提交](src/kitchen/useCommunity.ts)、[服务端事务](server/accounts.py) |
 | 围绕做菜场景组织交互 | 详情居中阅读、桌面步骤与图片分栏、手机与 iPad 触控翻步、进度恢复和可选阅读常亮 | [阅读页](src/kitchen/Reader.tsx)、[手势处理](src/kitchen/useReaderSwipe.ts)、[详情页](src/kitchen/RecipeView.tsx) |
-| 网页端 AI 小厨 | 边看菜谱边问做法或找替料，支持打字、浏览器语音和流式回复；管理后台可启停账号的 AI 权限并设置每日对话次数 | [小厨](src/kitchen/AiAssistant.tsx)、[网关](server/ai.py)、[运营后台](src/kitchen/AiAdmin.tsx) |
+| 网页端 AI 小厨 | 边看菜谱边问做法或找替料，支持打字、浏览器语音和流式回复；独立后台可查看数据库、用量趋势，并管理 AI 权限、每日对话次数和模型服务 | [小厨](src/kitchen/AiAssistant.tsx)、[网关](server/ai.py)、[管理后台](src/admin/main.tsx) |
 | 从开发延伸到部署与交付 | 多页面静态构建、轻量 API、定时备份、正式签名 APK、双下载源、SHA-256 校验和断点续传 | [构建配置](vite.config.ts)、[服务部署](server/deploy.py)、[下载服务](server/downloads.py) |
 
 ## 功能与体验路径

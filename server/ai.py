@@ -2,11 +2,10 @@
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
-from http.client import HTTPSConnection, HTTPException
+from http.client import HTTPException
 from ipaddress import ip_address
 from pathlib import Path
 from threading import BoundedSemaphore, Lock, Timer
-from urllib.parse import parse_qs
 import hashlib
 import hmac
 import json
@@ -14,11 +13,12 @@ import os
 import socket
 import sqlite3
 
+from admin import AdminConsole, ENDPOINTS
 from errors import ApiError
+from provider import Provider, ProviderSettings, ZHIPU_ENDPOINT, checked_url
 from sessions import cookie_name, current_account_id
 
 CHAT_PATH = '/deepcook-api/v1/ai/chat'
-ADMIN_PATH = '/deepcook-api/v1/ai/admin'
 BODY_LIMIT = 40 * 1024
 MAX_OUTPUT_TOKENS = 1024
 DEFAULT_ACCOUNT_LIMIT = 20
@@ -227,13 +227,12 @@ class DailyQuota:
             ''', (account_id, enabled, limit))
 
 
-class ZhipuChat:
-    def __init__(self, api_key, model):
-        self.api_key = api_key
-        self.model = model
+class ChatProvider:
+    def __init__(self, provider):
+        self.provider = provider
 
     def stream(self, messages, usage):
-        connection = HTTPSConnection('open.bigmodel.cn', timeout=8)
+        connection = self.provider.open(timeout=8)
         timer = None
         try:
             connection.connect()
@@ -248,14 +247,16 @@ class ZhipuChat:
             timer = Timer(DEADLINE_SECONDS - 8, interrupt)
             timer.daemon = True
             timer.start()
-            connection.request('POST', '/api/paas/v4/chat/completions', json_bytes({
-                'model': self.model,
+            request = {
+                'model': self.provider.model,
                 'messages': messages,
                 'stream': True,
-                'thinking': {'type': 'disabled'},
                 'max_tokens': MAX_OUTPUT_TOKENS,
-            }), {
-                'Authorization': 'Bearer ' + self.api_key,
+            }
+            if self.provider.endpoint == ZHIPU_ENDPOINT:
+                request['thinking'] = {'type': 'disabled'}
+            connection.request('POST', checked_url(self.provider.endpoint).path, json_bytes(request), {
+                'Authorization': 'Bearer ' + self.provider.api_key,
                 'Content-Type': 'application/json',
                 'Accept': 'text/event-stream',
             })
@@ -310,78 +311,18 @@ class ZhipuChat:
 
 
 class AIApp:
-    def __init__(self, session_db, quota, provider, origins, admins=(), secure_cookies=True):
+    def __init__(self, session_db, quota, providers, origins, admins=(), secure_cookies=True, admin_origin='https://deepcook-backend.jijiz.cn'):
         self.session_db = Path(session_db).resolve()
         self.session_uri = self.session_db.as_uri() + '?mode=ro'
         self.quota = quota
-        self.provider = provider
+        self.providers = providers
         self.origins = frozenset(origin for origin in origins if origin and origin != '*')
         self.cookie_name = cookie_name(secure_cookies)
-        self.admins = frozenset(admin_id for admin_id in admins if admin_id)
+        self.console = AdminConsole(quota, admins, secure_cookies)
+        self.admin_origin = admin_origin
         self.slots = BoundedSemaphore(2)
         self.active = set()
         self.lock = Lock()
-
-    @staticmethod
-    def admin_body(environ, fields):
-        if environ.get('CONTENT_TYPE', '').partition(';')[0].strip().lower() != 'application/json':
-            raise ApiError(415, '请求格式不正确。')
-        try:
-            length = int(environ.get('CONTENT_LENGTH') or '0')
-            data = json.loads(environ['wsgi.input'].read(length)) if 0 < length <= 256 else None
-        except (ValueError, RecursionError):
-            data = None
-        if not isinstance(data, dict) or data.keys() != fields:
-            raise ApiError(400, '网关设置格式不正确。')
-        return data
-
-    def admin(self, db, environ, path):
-        method = environ['REQUEST_METHOD']
-        if path == ADMIN_PATH + '/access' and method == 'GET':
-            return {'allowed': True}
-        if path == ADMIN_PATH + '/users' and method == 'GET':
-            try:
-                params = parse_qs(environ.get('QUERY_STRING', ''), max_num_fields=4)
-            except ValueError:
-                raise ApiError(400, '搜索参数格式不正确。') from None
-            search = params.get('search', [''])[0].strip().lower()
-            after = params.get('after', [''])[0].lower()
-            if any(len(value) > 24 or any(not (c.isascii() and (c.isalnum() or c == '_')) for c in value) for value in (search, after)):
-                raise ApiError(400, '请按用户名搜索。')
-            rows = db.execute("""
-                SELECT id, username FROM accounts
-                WHERE username > ? AND substr(username, 1, length(?))=?
-                ORDER BY username LIMIT 31
-            """, (after, search, search)).fetchall()
-            return {'users': self.quota.account_access(rows[:30]), 'next': rows[29][1] if len(rows) > 30 else None}
-        if path == ADMIN_PATH + '/users' and method == 'POST':
-            data = self.admin_body(environ, {'id', 'enabled', 'dailyLimit'})
-            account_id = data['id']
-            if not isinstance(account_id, str) or not db.execute('SELECT 1 FROM accounts WHERE id=?', (account_id,)).fetchone():
-                raise ApiError(404, '该账号不存在。')
-            self.quota.update_account(account_id, data['enabled'], data['dailyLimit'])
-            return self.quota.account_access(db.execute('SELECT id, username FROM accounts WHERE id=?', (account_id,)))[0]
-        if path == ADMIN_PATH + '/settings' and method == 'POST':
-            data = self.admin_body(environ, {'paused', 'dailyLimit'})
-            self.quota.update_settings(data['paused'], data['dailyLimit'])
-        elif path != ADMIN_PATH or method != 'GET':
-            raise ApiError(405, '不支持的操作。')
-
-        tables = (
-            ('accounts', 'accounts', ''),
-            ('ratings', 'ratings', ''),
-            ('comments', 'posts', "WHERE submission=0"),
-            ('assignments', 'posts', "WHERE submission=1"),
-            ('publicPhotos', 'photos', 'WHERE published=1'),
-            ('privatePhotos', 'account_media', 'WHERE linked=1'),
-        )
-        counts = {name: db.execute(f'SELECT COUNT(*) FROM {table} {condition}').fetchone()[0] for name, table, condition in tables}
-        return {
-            **self.quota.summary(),
-            'configured': self.provider is not None,
-            'model': self.provider.model if self.provider else None,
-            'database': {**counts, 'bytes': self.session_db.stat().st_size},
-        }
 
     def __call__(self, environ, start_response):
         origin = environ.get('HTTP_ORIGIN')
@@ -394,16 +335,24 @@ class AIApp:
         account_id = None
         try:
             path = environ['PATH_INFO']
-            if path not in (CHAT_PATH, ADMIN_PATH, ADMIN_PATH + '/settings', ADMIN_PATH + '/users', ADMIN_PATH + '/access'):
+            admin_path = path in ENDPOINTS
+            if path != CHAT_PATH and not admin_path:
                 raise ApiError(404, '请求地址不存在。')
-            if origin not in self.origins:
+            method = environ['REQUEST_METHOD']
+            if admin_path:
+                # Same-origin GET fetches do not necessarily include Origin.
+                fetch_site = environ.get('HTTP_SEC_FETCH_SITE')
+                if origin != self.admin_origin and (origin or method != 'GET' or fetch_site not in (None, 'same-origin', 'none')):
+                    raise ApiError(403, '请求来源未获允许。')
+            elif origin not in self.origins:
                 raise ApiError(403, '请求来源未获允许。')
-            headers += [
-                ('Access-Control-Allow-Origin', origin),
-                ('Access-Control-Allow-Credentials', 'true'),
-                ('Access-Control-Allow-Headers', 'Content-Type, X-DeepCook-Account'),
-                ('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'),
-            ]
+            if origin:
+                headers += [
+                    ('Access-Control-Allow-Origin', origin),
+                    ('Access-Control-Allow-Credentials', 'true'),
+                    ('Access-Control-Allow-Headers', 'Content-Type, X-DeepCook-Account'),
+                    ('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'),
+                ]
             if environ['REQUEST_METHOD'] == 'OPTIONS':
                 start_response('204 No Content', headers)
                 return
@@ -411,24 +360,23 @@ class AIApp:
                 raise ApiError(405, '该接口仅接受 POST。')
 
             with closing(sqlite3.connect(self.session_uri, uri=True, timeout=1)) as db:
-                account_id = current_account_id(db, environ, self.cookie_name, required=True)
-                if path != CHAT_PATH:
-                    if account_id not in self.admins:
-                        raise ApiError(403, '后台仅限管理员访问。')
-                    payload = json_bytes(self.admin(db, environ, path))
+                if admin_path:
+                    payload = json_bytes(self.console.dispatch(db, environ, path, headers, self.providers))
                     start_response('200 OK', headers + [
                         ('Content-Type', 'application/json; charset=utf-8'), ('Content-Length', str(len(payload))),
                     ])
                     yield payload
                     return
-            if not self.provider:
+                account_id = current_account_id(db, environ, self.cookie_name, required=True)
+            provider = self.providers.current()
+            if not provider.api_key:
                 raise ApiError(503, '小厨暂未开放，请稍后再来。')
             messages = read_messages(environ)
             try:
                 ip = str(ip_address(environ.get('HTTP_X_REAL_IP') or environ.get('REMOTE_ADDR', '')))
             except ValueError:
                 ip = 'unknown'
-            ip_digest = hmac.new(self.provider.api_key.encode(), ip.encode(), hashlib.sha256).hexdigest()
+            ip_digest = hmac.new(provider.api_key.encode(), ip.encode(), hashlib.sha256).hexdigest()
             with self.lock:
                 if account_id in self.active:
                     raise ApiError(429, '小厨正在回复你的上一条问题。')
@@ -455,7 +403,7 @@ class AIApp:
                 ('X-Accel-Buffering', 'no'),
             ])
             yield event('start')
-            yield from self.provider.stream(messages, usage)
+            yield from ChatProvider(provider).stream(messages, usage)
         finally:
             self.release(account_id)
             try:
@@ -477,8 +425,14 @@ def create_app():
     key = os.environ.get('DEEPCOOK_AI_KEY', '').strip()
     model = os.environ.get('DEEPCOOK_AI_MODEL', 'glm-4.7-flash').strip()
     daily_limit = int(os.environ.get('DEEPCOOK_AI_DAILY_REQUESTS', '200'))
-    provider = ZhipuChat(key, model) if key and daily_limit > 0 else None
+    endpoint = os.environ.get('DEEPCOOK_AI_ENDPOINT', ZHIPU_ENDPOINT).strip()
+    allowed = os.environ.get('DEEPCOOK_AI_ALLOWED_ENDPOINTS', '').split(',')
+    path = os.environ.get('DEEPCOOK_AI_PROVIDER_FILE', str(Path(quota_db).with_name('provider.json')))
+    providers = ProviderSettings(path, Provider(endpoint, model, key), (value.strip() for value in allowed if value.strip()))
     admins = [item.strip() for item in os.environ.get('DEEPCOOK_AI_ADMINS', '').split(',')]
-    app = AIApp(database, DailyQuota(quota_db, daily_limit), provider, origins, admins)
+    app = AIApp(
+        database, DailyQuota(quota_db, daily_limit), providers, origins, admins,
+        admin_origin=os.environ.get('DEEPCOOK_ADMIN_ORIGIN', 'https://deepcook-backend.jijiz.cn'),
+    )
     app.quota.enroll_existing(app.session_uri)
     return app

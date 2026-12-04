@@ -1936,32 +1936,3 @@
 .k-ai-sharing { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; border: 0; color: var(--muted); font-size: 11px; }
 .k-ai-sharing label { display: inline-flex; align-items: center; gap: 5px; }
 .k-ai-sharing input[type="checkbox"], .k-admin input[type="checkbox"] { accent-color: var(--ink); flex: none; width: 16px; height: 16px; margin: 0; }
-
-.k-admin { width: min(100%, 1120px); margin: 0 auto; display: grid; gap: 20px; }
-.k-admin-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.k-admin-top .k-heading { margin-bottom: 8px; }
-.k-admin-top > button { flex: none; }
-.k-admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.k-admin-card { min-width: 0; border: 1px solid var(--line); background: var(--paper); padding: clamp(18px, 3vw, 28px); }
-.k-admin-card h2 { margin: 0 0 10px; font-size: clamp(20px, 2.4vw, 26px); }
-.k-admin-card p { color: var(--muted); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
-.k-admin-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); gap: 14px; margin: 18px 0; }
-.k-admin-metrics > div { padding: 10px 0 4px; border-top: 1px solid var(--line); }
-.k-admin-metrics dt { color: var(--muted); font-size: 12px; }
-.k-admin-metrics dd { margin: 5px 0 0; font-size: 19px; font-variant-numeric: tabular-nums; }
-.k-admin-settings, .k-admin-search, .k-admin-pages { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
-.k-admin-settings label, .k-admin-account label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.k-admin-settings input[type="number"], .k-admin-account input[type="number"] { width: 76px; }
-.k-admin-search input { width: min(220px, 100%); }
-.k-admin-account { display: grid; grid-template-columns: minmax(105px, 1fr) auto auto auto; align-items: center; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--line); }
-.k-admin-account small { display: block; color: var(--muted); font-size: 12px; }
-.k-admin-account > div { overflow-wrap: anywhere; }
-.k-admin-account p { grid-column: 1 / -1; }
-.k-admin-table { overflow-x: auto; margin-top: 14px; }
-.k-admin-table table { border-collapse: collapse; width: 100%; font-size: 13px; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.k-admin-table th, .k-admin-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
-@media (max-width: 700px) {
-  .k-admin-grid { grid-template-columns: 1fr; }
-  .k-admin-account { grid-template-columns: minmax(120px, 1fr) auto; }
-  .k-admin-account > button { justify-self: end; }
-}

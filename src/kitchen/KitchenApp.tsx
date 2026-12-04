@@ -18,7 +18,6 @@ import { useAccount } from './useAccount'
 import { readCloudUser, saveCloudUser, userScope } from './account-api'
 import { AccountPage } from './AccountPage'
 import { AiAssistant } from './AiAssistant'
-import { AiAdmin } from './AiAdmin'
 import { accountPagePath } from './account-routes'
 
 function currentRoute() {
@@ -289,6 +288,9 @@ export default function KitchenApp() {
     step = decode(rawStep),
     recipe = [...catalog, ...user.recipes].find((r) => r.id === id)
   const authPage = page === 'login' || page === 'register'
+  useEffect(() => {
+    if (page === 'admin') window.location.replace('https://deepcook-backend.jijiz.cn/admin/')
+  }, [page])
   const reader = page === 'read',
     selectedNav =
       page === 'edit'
@@ -319,7 +321,11 @@ export default function KitchenApp() {
         next={new URLSearchParams(routeQuery).get('next')}
       />
     )
-  else if (page === 'admin') content = <AiAdmin />
+  else if (page === 'admin') content = (
+    <Empty title="管理后台已迁移" text="">
+      <a className="btn" href="https://deepcook-backend.jijiz.cn/admin/">打开管理后台</a>
+    </Empty>
+  )
   else if (loading)
     content = <div className="k-loading-placeholder" aria-hidden="true" />
   else if (catalogError)
