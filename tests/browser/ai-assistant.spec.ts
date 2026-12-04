@@ -12,12 +12,15 @@ test('AI sends the current recipe and conversation to the DeepCook gateway', asy
   })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/app/#/recipe/braised-pork')
+  await expect(page.getByRole('heading', { name: '红烧肉', exact: true })).toBeVisible()
+  const mainBox = await page.locator('main').boundingBox()
   const launcher = page.getByRole('button', { name: '打开 AI 小厨' })
   await launcher.click()
   await page.getByRole('button', { name: '查看完整对话' }).click()
   const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
-  await expect(dialog).toContainText('正在翻阅「红烧肉」')
-  await expect(dialog).toContainText('智谱 AI')
+  await expect(dialog).not.toContainText('正在翻阅')
+  await expect(dialog).not.toContainText('智谱 AI')
+  await expect(dialog.getByRole('button', { name: '改菜谱', exact: true })).toHaveCount(0)
   await expect(dialog).toHaveAttribute('aria-modal', 'false')
   await dialog.getByRole('button', { name: /这道菜缺了材料怎么办/ }).click()
   await expect(dialog.locator('.is-assistant')).toHaveText(`小厨${reply}`)
@@ -27,9 +30,7 @@ test('AI sends the current recipe and conversation to the DeepCook gateway', asy
   await expect(dialog.locator('.is-assistant')).toHaveCount(2)
   await expect(dialog.locator('.is-assistant').last()).toContainText(reply)
   // Reading and navigation keep working while the conversation stays open.
-  const mainBox = (await page.locator('main').boundingBox())!
-  const panelBox = (await dialog.boundingBox())!
-  expect(mainBox.x + mainBox.width).toBeLessThan(panelBox.x)
+  expect(await page.locator('main').boundingBox()).toMatchObject({ x: mainBox!.x, width: mainBox!.width })
   await page.getByRole('button', { name: '← 回到菜谱', exact: true }).click()
   await page.getByRole('searchbox').fill('红烧肉')
   await expect(dialog).toBeVisible()
@@ -76,15 +77,17 @@ test('automatic revisions preview before saving and ask permission before leavin
   await input.fill('把这一步的肉块改成两厘米')
   await input.press('Enter')
   const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
-  const pagePreview = page.locator('main').getByRole('region', { name: '菜谱修改预览' })
-  await expect(pagePreview.getByRole('button', { name: '手动编辑' })).toBeVisible()
-  await expect(pagePreview).toContainText('把五花肉切成两厘米的小块。')
-  await expect(dialog.getByRole('region', { name: '菜谱修改预览' })).toHaveCount(0)
+  const step = page.getByRole('article', { name: '当前步骤正文' })
+  await expect(step.locator('.k-reader__instruction ins')).toContainText('把五花肉切成两厘米的小块。')
+  await expect(step.locator('.k-reader__instruction del')).toBeVisible()
+  await expect(step.getByRole('button', { name: '保存菜谱' })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: '手动编辑' })).toBeVisible()
+  await expect(dialog.locator('.k-ai-recipe-context')).toHaveText('正在翻阅「红烧肉」')
   await expect(dialog).toContainText('切成小块会更容易入味。')
   await expect(dialog).toContainText('切好的肉大小尽量一致。')
   await expect(dialog).not.toContainText('deepcook-revision')
   await dialog.getByRole('button', { name: '查看修改' }).click()
-  await expect(pagePreview).toBeFocused()
+  await expect(step.locator('h1 [data-ai-change]')).toBeFocused()
   await page.getByRole('button', { name: '查看完整对话' }).click()
   const question = dialog.getByRole('textbox', { name: '向 AI 小厨提问' })
   await question.fill('帮我把整道菜改成两人份')
@@ -122,20 +125,20 @@ test('AI dialog fits mobile and desktop screens and keeps its send controls visi
   }
 })
 
-test('desktop cooking steps and conversation remain usable side by side', async ({ page }) => {
+test('opening the assistant leaves the cooking page layout in place', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/app/#/read/braised-pork/braised-pork-s1')
+  const next = page.locator('.k-reader__footer').getByRole('button', { name: /下一步/ })
+  await expect(next).toBeVisible()
+  const before = await next.boundingBox()
   await page.getByRole('button', { name: '打开 AI 小厨' }).click()
   await page.getByRole('button', { name: '查看完整对话' }).click()
   const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
-  const next = page.locator('.k-reader__footer').getByRole('button', { name: /下一步/ })
-  const panelBox = (await dialog.boundingBox())!
-  const nextBox = (await next.boundingBox())!
-  expect(nextBox.x + nextBox.width).toBeLessThan(panelBox.x)
+  expect(await next.boundingBox()).toEqual(before)
   await next.click()
   await expect(page).toHaveURL(/braised-pork-s2$/)
   await expect(dialog).toBeVisible()
-  await expect(dialog).toContainText('正在翻阅「红烧肉」')
+  await expect(dialog).not.toContainText('正在翻阅')
   await page.screenshot({ path: test.info().outputPath('ai-reading-desktop.png') })
 })
 
@@ -219,4 +222,86 @@ test('the compact capsule and both right-side buttons fit phone, tablet and desk
     await page.screenshot({ path: test.info().outputPath(`capsule-${width}.png`) })
     await page.getByRole('button', { name: '收起小厨输入框' }).click()
   }
+})
+
+test('whole recipe edits mark the original ingredient cells and steps in place', async ({ page }) => {
+  const patch = {
+    ingredients: [
+      { from: 1, name: '猪五花肉', amount: '500 克' },
+      { from: 3, name: '冰糖', amount: '15 克（约 7 块）' },
+      { from: null, name: '桂皮', amount: '1 小块' },
+    ],
+    steps: [{ from: 1, title: '处理五花肉', text: '把五花肉切成四厘米的方块。', cue: '' }],
+  }
+  await mockAi(page, () => ({ mode: 'reply', text: ['已生成修改。', '```deepcook-revision', JSON.stringify(patch), '```'].join('\n') }))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/app/#/recipe/braised-pork')
+  await page.getByRole('button', { name: '打开 AI 小厨', exact: true }).click()
+  const input = page.getByRole('textbox', { name: '向 AI 小厨提问' })
+  await input.fill('调整材料和做法')
+  await input.press('Enter')
+  const ingredients = page.locator('#ingredients .k-ingredients')
+  const pork = ingredients.getByRole('listitem').filter({ hasText: '猪五花肉' })
+  await expect(pork.locator('del')).toContainText('约 3~4 斤')
+  await expect(pork.locator('ins')).toContainText('500 克')
+  await expect(ingredients.locator('del').filter({ hasText: '姜' })).toBeVisible()
+  await expect(ingredients.locator('ins').filter({ hasText: '桂皮' })).toBeVisible()
+  await expect(ingredients.getByRole('listitem').filter({ hasText: '冰糖' }).locator('ins, del')).toHaveCount(0)
+  await expect(page.locator('#steps .k-method li').first().locator('p ins')).toContainText('把五花肉切成四厘米的方块。')
+  await expect(page.locator('main').getByRole('button', { name: '保存菜谱' })).toHaveCount(0)
+  const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
+  await expect(dialog.getByRole('button', { name: '保存菜谱' })).toBeVisible()
+  await dialog.getByRole('button', { name: '放弃' }).click()
+  await expect(ingredients.locator('ins, del')).toHaveCount(0)
+  await expect(page.locator('#steps ins, #steps del')).toHaveCount(0)
+})
+
+test('the capsule expands, drags and reopens at its saved position while the launcher snaps to an edge', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1120, height: 800 })
+  await page.goto('/app/#/discover')
+  const launcher = page.getByRole('button', { name: '打开 AI 小厨', exact: true })
+  await launcher.click()
+  const capsule = page.locator('.k-ai-capsule')
+  const grip = page.getByRole('button', { name: '移动小厨对话框' })
+  const gripBox = (await grip.boundingBox())!
+  await page.mouse.move(gripBox.x + gripBox.width / 2, gripBox.y + gripBox.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(480, 235, { steps: 8 })
+  await page.mouse.up()
+  const moved = (await capsule.boundingBox())!
+  expect(moved.x).toBeGreaterThan(35)
+  expect(moved.x + moved.width).toBeLessThan(1120 - 35)
+  expect(moved.y).toBeLessThan(260)
+
+  await page.getByRole('button', { name: '收起小厨输入框' }).click()
+  const ball = (await launcher.boundingBox())!
+  expect(ball.x).toBeLessThan(60)
+  expect(ball.y + ball.height).toBeCloseTo(moved.y + moved.height, 0)
+  await page.reload()
+  await expect(launcher).toBeVisible()
+  await launcher.click()
+  const restored = (await capsule.boundingBox())!
+  expect(restored.x).toBeCloseTo(moved.x, 0)
+  expect(restored.y).toBeCloseTo(moved.y, 0)
+
+  await page.getByRole('button', { name: '查看完整对话' }).click()
+  const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
+  const naturalHeight = (await dialog.boundingBox())!.height
+  await dialog.getByRole('button', { name: '展开对话' }).click()
+  expect((await dialog.boundingBox())!.height).toBeGreaterThan(naturalHeight)
+  const expanded = (await dialog.boundingBox())!
+  expect(expanded.y).toBeGreaterThanOrEqual(0)
+  expect(expanded.y + expanded.height).toBeLessThanOrEqual(800)
+
+  await dialog.getByRole('button', { name: '关闭', exact: true }).click()
+  await page.getByRole('button', { name: '收起小厨输入框' }).click()
+  const left = (await launcher.boundingBox())!
+  await page.mouse.move(left.x + left.width / 2, left.y + left.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(1100, 500, { steps: 10 })
+  await page.mouse.up()
+  await expect(launcher).toBeVisible()
+  const snapped = (await launcher.boundingBox())!
+  expect(1120 - (snapped.x + snapped.width)).toBeLessThan(60)
 })

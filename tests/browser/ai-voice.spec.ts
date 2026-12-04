@@ -339,3 +339,34 @@ test.describe('first-visit microphone consent', () => {
     expect(await page.evaluate(() => localStorage.getItem('deepcook-voice-consent'))).toBe('declined')
   })
 })
+
+test('the capsule microphone can finish before start fires and retries a temporary service failure', async ({ page }) => {
+  await page.addInitScript({
+    content: mockSpeech.replace('this.onstart?.(); }', 'if (!voice.deferStart) this.onstart?.(); }'),
+  })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/app/#/discover')
+  await page.getByRole('button', { name: '打开 AI 小厨', exact: true }).click()
+  const microphone = page.getByRole('button', { name: '语音输入', exact: true })
+  const finish = page.getByRole('button', { name: '结束语音并发送', exact: true })
+  await page.evaluate(() => { (window as any).__voice.deferStart = true })
+  await microphone.click()
+  await expect(finish).toHaveText('×')
+  await finish.click()
+  await page.evaluate(() => {
+    const voice = (window as any).__voice
+    voice.instances.at(-1).onstart?.()
+    voice.deferStart = false
+  })
+  await expect(microphone).toBeVisible()
+  await expect(page.locator('.k-ai-message')).toHaveCount(0)
+
+  await microphone.click()
+  await page.evaluate(() => (window as any).__voice.instances.at(-1).onerror?.({ error: 'network' }))
+  await expect.poll(() => starts(page)).toBe(3)
+  await result(page, '这道菜可以不放辣吗？')
+  await finish.click()
+  await expect(page.locator('.k-ai-message.is-user')).toContainText('这道菜可以不放辣吗？')
+  await expect(page.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
+  await expect(microphone).toBeVisible()
+})

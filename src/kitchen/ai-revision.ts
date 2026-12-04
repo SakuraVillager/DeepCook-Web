@@ -1,8 +1,8 @@
 import type { Ingredient, Recipe, Step } from './types'
 
-type DiffLine = { kind: 'remove' | 'add'; text: string }
-type DiffSection = { title: string; lines: DiffLine[] }
-export type RecipeRevision = { recipe: Recipe; originalTitle: string; diff: DiffSection[] }
+export type RecipeRevision = { original: Recipe; recipe: Recipe }
+export type PageRevision = { proposal: RecipeRevision; stepId?: string }
+type RevisionRow<T> = { before?: T; after?: T }
 export const REVISION_LIMIT = 16_000
 const SHAPE_ERROR = '小厨返回的修改格式不完整，请重试或缩小修改范围。'
 const fields = ['title', 'region', 'description', 'categories', 'minutes', 'difficulty', 'servings', 'ingredients', 'preparation', 'steps', 'notes']
@@ -102,51 +102,32 @@ function stepsForCopy(value: unknown, original: Step[]) {
   })
 }
 
-function diffLines(before: string[], after: string[]): DiffLine[] {
+export function revisionRows<T>(before: T[], after: T[], key: (row: T) => string): RevisionRow<T>[] {
+  if (before === after) return before.map((row) => ({ before: row, after: row }))
+  const oldKeys = before.map(key)
+  const newKeys = after.map(key)
+  // Align persistent row identities so edits stay with their row and moves remain visible.
   const shared = Array.from({ length: before.length + 1 }, () => new Uint16Array(after.length + 1))
   for (let i = before.length - 1; i >= 0; i--) {
     for (let j = after.length - 1; j >= 0; j--) {
-      shared[i]![j] = before[i] === after[j]
+      shared[i]![j] = oldKeys[i] === newKeys[j]
         ? 1 + shared[i + 1]![j + 1]!
         : Math.max(shared[i + 1]![j]!, shared[i]![j + 1]!)
     }
   }
-  const changes: DiffLine[] = []
+  const rows: RevisionRow<T>[] = []
   let i = 0
   let j = 0
   while (i < before.length || j < after.length) {
-    if (i < before.length && j < after.length && before[i] === after[j]) {
-      i++
-      j++
+    if (i < before.length && j < after.length && oldKeys[i] === newKeys[j]) {
+      rows.push({ before: before[i++], after: after[j++] })
     } else if (i < before.length && (j === after.length || shared[i + 1]![j]! >= shared[i]![j + 1]!)) {
-      changes.push({ kind: 'remove', text: before[i++]! })
+      rows.push({ before: before[i++] })
     } else {
-      changes.push({ kind: 'add', text: after[j++]! })
+      rows.push({ after: after[j++] })
     }
   }
-  return changes
-}
-
-function compare(before: Recipe, after: Recipe): DiffSection[] {
-  const metadata = [
-    ['菜名', before.title, after.title],
-    ['菜系', before.region, after.region],
-    ['简介', before.description, after.description],
-    ['参考用时', before.minutes == null ? '' : `${before.minutes} 分钟`, after.minutes == null ? '' : `${after.minutes} 分钟`],
-    ['烹饪难度', before.difficulty == null ? '' : `${before.difficulty} / 5`, after.difficulty == null ? '' : `${after.difficulty} / 5`],
-    ['份量', before.servings, after.servings],
-  ] as const
-  const ingredientLine = ({ name, amount }: Ingredient) => [name, amount].filter(Boolean).join(' · ')
-  const stepLine = ({ title, text, cue }: Step) => [title, text, cue ? `提示：${cue}` : ''].filter(Boolean).join('\n')
-  const sections: Array<[string, string[], string[]]> = [
-    ...metadata.map(([label, oldValue, newValue]): [string, string[], string[]] => [label, oldValue ? [oldValue] : [], newValue ? [newValue] : []]),
-    ['分类', before.categories, after.categories],
-    ['材料', before.ingredients.map(ingredientLine), after.ingredients.map(ingredientLine)],
-    ['准备工作', before.preparation, after.preparation],
-    ['步骤', before.steps.map(stepLine), after.steps.map(stepLine)],
-    ['注意事项', before.notes, after.notes],
-  ]
-  return sections.map(([title, oldValue, newValue]) => ({ title, lines: diffLines(oldValue, newValue) })).filter(({ lines }) => lines.length)
+  return rows
 }
 
 function parseReply(response: string) {
@@ -174,9 +155,10 @@ function finishRevision(original: Recipe, draft: Recipe): RecipeRevision {
     source: { ...original.source, license: `${original.source.license.slice(0, 1960)} · 由小厨协助修订` },
     collection: '我的菜谱',
   }
-  const diff = compare(original, recipe)
-  if (!diff.length) throw new Error('这次没有生成可保存的改动，请更具体地描述你想调整的地方。')
-  return { recipe, originalTitle: original.title, diff }
+  if (revisionContext(original) === revisionContext(recipe)) {
+    throw new Error('这次没有生成可保存的改动，请更具体地描述你想调整的地方。')
+  }
+  return { original, recipe }
 }
 
 export function parseRecipeRevision(base: Recipe, response: string, original = base): RecipeRevision {

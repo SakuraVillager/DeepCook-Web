@@ -1,21 +1,25 @@
 import { useServings } from './ServingsPicker'
-import { useCallback, useEffect, useRef, useState, type Ref } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useKitchen } from './context'
 import { visible } from './domain'
 import type { Recipe } from './types'
 import { Empty, Flip, Modal, Photo } from './ui'
 import { useReaderSwipe } from './useReaderSwipe'
+import { RevisionText } from './RevisionText'
+import type { PageRevision } from './ai-revision'
+import { FoodWarning } from './FoodWarning'
+import { effectiveFoodProfile } from './food-recommendations'
 
 export function Reader({
   recipe: original,
   stepId,
   onRevise,
-  revisionMount,
+  preview,
 }: {
   recipe?: Recipe
   stepId?: string
   onRevise?: (recipe: Recipe, stepId: string) => void
-  revisionMount?: Ref<HTMLDivElement>
+  preview?: PageRevision
 }) {
   const { recipe } = useServings(original)
   const { user, go, notify } = useKitchen()
@@ -26,6 +30,9 @@ export function Reader({
     recipe?.steps.findIndex((s) => s.id === stepId) ?? 0,
   )
   const step = recipe?.steps[index]
+  const proposal = preview?.stepId === step?.id ? preview?.proposal : undefined
+  const before = proposal?.original.steps.find((item) => item.id === step?.id) ?? step
+  const after = proposal?.recipe.steps.find((item) => item.id === step?.id) ?? step
   const content = useRef<HTMLDivElement>(null)
   const copy = useRef<HTMLElement>(null)
   const move = useCallback(
@@ -141,18 +148,18 @@ export function Reader({
                 <span className="label">
                   THE METHOD / STEP {stepNumber} OF {total}
                 </span>
-                <h1>{step.title}</h1>
+                <h1><RevisionText before={before?.title} after={after?.title} /></h1>
               </div>
             </div>
-            <p className="k-reader__instruction">{step.text}</p>
-            {visible(step.cue) && (
+            <p className="k-reader__instruction"><RevisionText before={before?.text} after={after?.text} /></p>
+            {(visible(before?.cue) || visible(after?.cue)) && (
               <aside className="k-observation">
                 <span className="label">A LITTLE DETAIL</span>
                 <b>观察提示</b>
-                <p>{step.cue}</p>
+                <p><RevisionText before={visible(before?.cue) ? before?.cue : undefined} after={visible(after?.cue) ? after?.cue : undefined} /></p>
               </aside>
             )}
-            <div className="k-ai-page-review" ref={revisionMount} />
+            {proposal && <FoodWarning recipe={proposal.recipe} profile={effectiveFoodProfile(user)} />}
             {onRevise && <button type="button" className="k-ai-edit-entry" onClick={() => onRevise(recipe, step.id)}>让小厨改这一步</button>}
           </article>
 

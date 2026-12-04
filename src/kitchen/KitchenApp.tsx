@@ -18,6 +18,7 @@ import { useAccount } from './useAccount'
 import { readCloudUser, saveCloudUser, userScope } from './account-api'
 import { AccountPage } from './AccountPage'
 import { AiAssistant, type RevisionControl } from './AiAssistant'
+import type { PageRevision } from './ai-revision'
 import { accountPagePath } from './account-routes'
 
 function currentRoute() {
@@ -42,7 +43,7 @@ const navItems = [
 export default function KitchenApp() {
   const revisionControl = useRef<RevisionControl>(null)
   const startRevision: RevisionControl = (base, stepId) => revisionControl.current?.(base, stepId)
-  const [revisionMount, setRevisionMount] = useState<HTMLDivElement | null>(null)
+  const [pageRevision, setPageRevision] = useState<PageRevision>()
   const account = useAccount()
   const accountId = account.account?.id
   const currentAccount = useRef(accountId)
@@ -316,6 +317,7 @@ export default function KitchenApp() {
     }
     document.title = `${recipe?.title ?? titles[page ?? ''] ?? '在线版'} — DeepCook`
   }, [page, recipe?.title])
+  const preview = pageRevision?.proposal.original.id === recipe?.id ? pageRevision : undefined
   let content
   if (authPage)
     content = (
@@ -346,8 +348,8 @@ export default function KitchenApp() {
         mode={page as 'discover' | 'favorites' | 'recent' | 'mine'}
       />
     )
-  else if (page === 'recipe') content = <RecipeView key={id} recipe={recipe} onRevise={startRevision} revisionMount={setRevisionMount} />
-  else if (page === 'read') content = <Reader recipe={recipe} stepId={step} onRevise={startRevision} revisionMount={setRevisionMount} />
+  else if (page === 'recipe') content = <RecipeView key={id} recipe={recipe} onRevise={startRevision} preview={preview?.stepId == null ? preview?.proposal : undefined} />
+  else if (page === 'read') content = <Reader recipe={recipe} stepId={step} onRevise={startRevision} preview={preview} />
   else if (page === 'edit')
     content = ready ? (
       <Editor key={id} id={id} />
@@ -452,7 +454,7 @@ export default function KitchenApp() {
               stepId={reader ? step : undefined}
               reading={reader}
               revisionControl={revisionControl}
-              revisionMount={revisionMount}
+              onPageRevision={setPageRevision}
               returnTo={routePath}
             />
           )}
