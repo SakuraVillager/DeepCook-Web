@@ -1,7 +1,7 @@
 import { StrictMode, useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AdminError, adminRequest, errorMessage, type AdminRequest } from './api'
-import { Database } from './Database'
+import { Database, DataGrid } from './Database'
 import { Usage } from './Usage'
 import { Users } from './Users'
 import { Icon, Notice } from './ui'
@@ -10,6 +10,7 @@ import './style.css'
 const sections = [
   { id: 'database', title: '数据库', icon: 'database' },
   { id: 'usage', title: 'AI 用量', icon: 'chart' },
+  { id: 'chat', title: '聊天记录', icon: 'chat' },
   { id: 'users', title: '用户管理', icon: 'users' },
 ] as const
 type Section = (typeof sections)[number]['id']
@@ -147,6 +148,7 @@ function Console() {
       {notice && <Notice type="alert">{notice}</Notice>}
       {page === 'database' && <Database request={request} />}
       {page === 'usage' && <Usage request={request} />}
+      {page === 'chat' && <DataGrid table={{ name: 'ai_chat_log', label: '聊天记录', source: 'ai' }} request={request} />}
       {page === 'users' && <Users request={request} />}
     </main>
   </div>

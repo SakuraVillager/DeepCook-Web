@@ -64,6 +64,11 @@ TABLES = {
         SELECT day,requests,completed,failed,cancelled,usage_reported,input_tokens,output_tokens FROM ai_daily_usage
     ''', ('day:date', 'requests:integer', 'completed:integer', 'failed:integer', 'cancelled:integer',
           'usage_reported:integer', 'input_tokens:integer', 'output_tokens:integer'), 'day', 'day'),
+    'ai_chat_log': ('ai', '聊天记录', '''
+        SELECT created_at,username,question,route,status,problem,output,id
+        FROM ai_chat_log WHERE created_at > CAST(strftime('%s','now','-7 days') AS INTEGER)
+    ''', ('created_at:seconds', 'username:text', 'question:text', 'route:text', 'status:text', 'problem:text',
+          'output:text', 'id:text'), 'created_at', 'id'),
 }
 
 

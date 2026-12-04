@@ -22,7 +22,7 @@ test('AI sends the current recipe and conversation to the DeepCook gateway', asy
   await dialog.getByRole('button', { name: /这道菜缺了材料怎么办/ }).click()
   await expect(dialog.locator('.is-assistant')).toHaveText(`小厨${reply}`)
   const input = dialog.getByRole('textbox', { name: '向 AI 小厨提问' })
-  await input.fill('把每一步菜谱改成少油的版本')
+  await input.fill('少油会影响口感吗？')
   await input.press('Enter')
   await expect(dialog.locator('.is-assistant')).toHaveCount(2)
   await expect(dialog.locator('.is-assistant').last()).toContainText(reply)
@@ -36,7 +36,8 @@ test('AI sends the current recipe and conversation to the DeepCook gateway', asy
   await expect(dialog.locator('.is-assistant')).toHaveCount(2)
   expect(aiRequests).toHaveLength(2)
   expect(aiRequests.every(({ url }) => url === 'http://127.0.0.1:4199/deepcook-api/v1/ai/chat')).toBe(true)
-  expect(aiRequests[0]?.payload?.recipe).toContain('红烧肉')
+  expect(aiRequests[0]?.payload?.revision).toContain('红烧肉')
+  expect(aiRequests[0]?.payload?.revisionIntent).toBe('auto')
   expect(aiRequests[0]?.payload).not.toHaveProperty('constraints')
   expect(aiRequests[1]?.payload?.history).toEqual([
     { role: 'user', content: '这道菜缺了材料怎么办？' },
@@ -51,6 +52,40 @@ test('AI sends the current recipe and conversation to the DeepCook gateway', asy
   await dialog.getByRole('button', { name: '清空对话' }).click()
   await expect(dialog.locator('.k-ai-welcome')).toBeVisible()
   await expect(dialog.locator('.k-ai-message')).toHaveCount(0)
+})
+
+test('automatic revisions preview before saving and ask permission before leaving step reading', async ({ page }) => {
+  const requests: Record<string, unknown>[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().endsWith('/ai/chat')) requests.push(request.postDataJSON())
+  })
+  const proposals: Record<string, object> = {
+    '把这一步的肉块改成两厘米': { scope: 'step', step: { title: '处理五花肉', text: '把五花肉切成两厘米的小块。', cue: '' } },
+    '帮我把整道菜改成两人份': { scope: 'recipe', suggestion: '可以使用两人份的配方。' },
+    '把步骤标题缩短': { scope: 'step', step: { title: '切肉' } },
+  }
+  await mockAi(page, (question) => ({ mode: 'revision', text: JSON.stringify(proposals[question]) }))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/app/#/read/braised-pork/braised-pork-s1')
+  await page.getByRole('button', { name: '打开 AI 小厨', exact: true }).click()
+  const input = page.getByRole('textbox', { name: '向 AI 小厨提问' })
+  await input.fill('把这一步的肉块改成两厘米')
+  await input.press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
+  await expect(dialog.getByRole('button', { name: '手动编辑' })).toBeVisible()
+  await expect(dialog).toContainText('把五花肉切成两厘米的小块。')
+  await expect(page.locator('main')).not.toContainText('把五花肉切成两厘米的小块。')
+  const question = dialog.getByRole('textbox', { name: '向 AI 小厨提问' })
+  await question.fill('帮我把整道菜改成两人份')
+  await question.press('Enter')
+  await expect(dialog.getByRole('button', { name: '退出阅读并修改' })).toBeVisible()
+  await expect(page).toHaveURL(/\/read\/braised-pork\/braised-pork-s1$/)
+  await dialog.getByRole('button', { name: '留在阅读，给我建议' }).click()
+  await expect(dialog.getByText('可以使用两人份的配方。')).toBeVisible()
+  await question.fill('把步骤标题缩短')
+  await question.press('Enter')
+  await expect(dialog.getByText(/请求编号 1234567890abcdef1234567890abcdef/)).toBeVisible()
+  expect(requests.map(({ revisionIntent, revisionStep }) => [revisionIntent, revisionStep])).toEqual([['auto', 1], ['auto', 1], ['auto', 1]])
 })
 
 test('AI dialog fits mobile and desktop screens and keeps its send controls visible', async ({ page }) => {

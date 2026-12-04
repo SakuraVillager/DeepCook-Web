@@ -4,7 +4,7 @@ type DiffLine = { kind: 'remove' | 'add'; text: string }
 type DiffSection = { title: string; lines: DiffLine[] }
 export type RecipeRevision = { recipe: Recipe; originalTitle: string; diff: DiffSection[] }
 export const REVISION_LIMIT = 16_000
-const SHAPE_ERROR = '这次没有生成可用的菜谱修改，请换个说法再试。'
+const SHAPE_ERROR = '小厨返回的修改格式不完整，请重试或缩小修改范围。'
 const fields = ['title', 'region', 'description', 'categories', 'minutes', 'difficulty', 'servings', 'ingredients', 'preparation', 'steps', 'notes']
 
 // Positions are only a reference to the snapshot shown to the model.

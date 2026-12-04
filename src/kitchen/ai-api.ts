@@ -14,7 +14,20 @@ interface AiQuestion {
   recipe?: string
   revision?: string
   revisionStep?: number
+  revisionIntent?: 'auto' | 'edit'
   constraints?: string
+}
+type ReplyMode = 'reply' | 'revision'
+
+function prepareQuestion(body: AiQuestion) {
+  return JSON.stringify({
+    ...body,
+    history: body.history.map(({ role, content }) => ({ role, content: clip(content, 750) })),
+  })
+}
+
+export function fitsAiQuestion(body: AiQuestion) {
+  return new TextEncoder().encode(prepareQuestion(body)).length <= 40 * 1024
 }
 
 export function recipeForAi(recipe: Recipe, stepId?: string) {
@@ -49,7 +62,7 @@ export function constraintsForAi(profile: FoodProfile, avoided: string[]) {
 async function request(
   accountId: string,
   path: string,
-  body?: object,
+  body?: string,
   signal?: AbortSignal,
 ) {
   if (!endpoint) throw new RequestError('当前没有配置小厨的云端服务。', 503)
@@ -63,7 +76,7 @@ async function request(
         'X-DeepCook-Account': accountId,
         ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
-      body: body && JSON.stringify(body),
+      body,
       signal,
     })
   } catch {
@@ -83,12 +96,9 @@ export async function askAi(
   accountId: string,
   body: AiQuestion,
   signal: AbortSignal,
-  onDelta: (text: string) => void,
+  onDelta: (text: string, mode: ReplyMode) => void,
 ) {
-  const response = await request(accountId, 'chat', {
-    ...body,
-    history: body.history.map(({ role, content }) => ({ role, content: clip(content, 750) })),
-  }, signal)
+  const response = await request(accountId, 'chat', prepareQuestion(body), signal)
   if (!response.body || !response.headers.get('Content-Type')?.startsWith('application/x-ndjson')) {
     throw new Error('小厨暂时无法回复，请稍后重试。')
   }
@@ -97,6 +107,8 @@ export async function askAi(
   const decoder = new TextDecoder()
   let remaining = ''
   let received = false
+  let mode: ReplyMode = body.revision && !body.revisionIntent ? 'revision' : 'reply'
+  let requestId: string | undefined
   try {
     for (;;) {
       const { value, done } = await reader.read()
@@ -107,13 +119,17 @@ export async function askAi(
       for (const line of lines) {
         if (!line.trim()) continue
         const event = JSON.parse(line)
-        if (event.type === 'delta' && typeof event.text === 'string') {
+        if (event.type === 'start' && typeof event.requestId === 'string' && /^[a-f0-9]{32}$/.test(event.requestId)) {
+          requestId = event.requestId
+        } else if (event.type === 'route' && body.revision && (event.mode === 'reply' || event.mode === 'revision')) {
+          mode = event.mode
+        } else if (event.type === 'delta' && typeof event.text === 'string') {
           received ||= Boolean(event.text.trim())
-          onDelta(event.text)
+          onDelta(event.text, mode)
         } else if (event.type === 'error' && typeof event.message === 'string') {
-          throw new RequestError(event.message, 503)
+          throw new RequestError(withAiRequestId(event.message, requestId), 503)
         } else if (event.type === 'done' && received) {
-          return { truncated: event.truncated === true }
+          return { truncated: event.truncated === true, mode, requestId }
         }
       }
     }
@@ -121,4 +137,8 @@ export async function askAi(
   } finally {
     void reader.cancel().catch(() => {})
   }
+}
+
+export function withAiRequestId(message: string, requestId?: string) {
+  return requestId ? `${message} 请求编号 ${requestId}` : message
 }

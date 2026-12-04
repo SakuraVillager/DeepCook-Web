@@ -142,6 +142,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .console-nav a:focus-visible { outline-offset: -3px; }
 .console-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: auto; }
 .console-main > .notice { margin-inline: 12px; }
+.console-main--chat > .data-workspace { flex: 1; background: var(--panel); }
 .badge { display: inline-flex; align-items: center; width: fit-content; padding: 1px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: var(--raised); font-size: 12px; white-space: nowrap; }
 .badge--green { background: var(--accent-bg); border-color: var(--badge-line); color: var(--accent); }
 

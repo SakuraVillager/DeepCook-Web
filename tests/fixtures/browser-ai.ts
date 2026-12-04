@@ -5,7 +5,10 @@ export const aiReply = '可以先少放一点调料，再尝味调整。'
 const account = { id: 'browser-ai-account', username: 'cook', name: '厨房朋友' }
 const url = /^http:\/\/127\.0\.0\.1:4199\/deepcook-api\/v1\/(auth\/session|account\/data|ai\/chat)$/
 
-export async function mockAi(page: Page) {
+export async function mockAi(
+  page: Page,
+  answer: (question: string) => { mode: 'reply' | 'revision'; text: string } = () => ({ mode: 'reply', text: aiReply }),
+) {
   await page.addInitScript((hint) => {
     localStorage.setItem('deepcook-account-v1', JSON.stringify(hint))
   }, account)
@@ -25,10 +28,13 @@ export async function mockAi(page: Page) {
       data.foodSetup.completed = true
       await route.fulfill({ headers, json: { account, revision: 0, data } })
     } else {
+      const { question } = route.request().postDataJSON()
+      const { mode, text } = answer(question)
       const events = [
-        { type: 'start' },
-        { type: 'delta', text: aiReply.slice(0, 10) },
-        { type: 'delta', text: aiReply.slice(10) },
+        { type: 'start', requestId: '1234567890abcdef1234567890abcdef' },
+        { type: 'route', mode },
+        { type: 'delta', text: text.slice(0, 10) },
+        { type: 'delta', text: text.slice(10) },
         { type: 'done', truncated: false },
       ]
       await route.fulfill({

@@ -33,7 +33,7 @@ function RecordDetail({ table, row, columns, onClose }: {
   </Drawer>
 }
 
-function DataGrid({ table, request }: { table: TableInfo; request: AdminRequest }) {
+export function DataGrid({ table, request }: { table: TableInfo; request: AdminRequest }) {
   const [query, setQuery] = useState('')
   const [column, setColumn] = useState('')
   const [search, setSearch] = useState({ q: '', column: '' })
