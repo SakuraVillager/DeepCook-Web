@@ -3,7 +3,6 @@ import { errorMessage, number, type AdminRequest, type UsageData, type UsageRow 
 import { Icon, Notice, useAdminGet } from './ui'
 
 type Range = 7 | 14 | 30
-type Source = 'actual' | 'demo'
 type Series = { label: string; color: string; value: (row: UsageRow) => number }
 
 const requestSeries: Series[] = [
@@ -181,26 +180,16 @@ function ModelConnection({ data, request, onUpdate }: { data: UsageData; request
 export function Usage({ request }: { request: AdminRequest }) {
   const { data, error, loading, refresh } = useAdminGet<UsageData>(request, '')
   const [override, setOverride] = useState<UsageData>()
-  const [range, setRange] = useState<Range>(7)
-  const [source, setSource] = useState<Source>()
+  const [range, setRange] = useState<Range>(30)
   const summary = override ?? data
-  const demoRows = summary?.demoUsage ?? []
-  const initialSource = summary?.usage.some((row) => row.requests > 0) ? 'actual' : 'demo'
-  const showDemo = demoRows.length > 0 && (source ?? initialSource) === 'demo'
-  const rows = showDemo ? demoRows : summary ? periodRows(summary, range) : []
-  const chartPeriod = showDemo ? 'demo' : range
+  const rows = summary ? periodRows(summary, range) : []
   const sum = (field: Exclude<keyof UsageRow, 'day'>) => rows.reduce((total, row) => total + row[field], 0)
   const requests = sum('requests')
   const completed = sum('completed')
   const tokens = sum('input_tokens') + sum('output_tokens')
   return <div className="usage-workspace">
     <div className="toolbar-actions">
-      {showDemo && <span className="badge usage-source">演示数据 · {demoRows.length} 天</span>}
-      {demoRows.length > 0 && <div className="segments" aria-label="用量数据来源">
-        <button type="button" aria-pressed={!showDemo} onClick={() => setSource('actual')}>真实用量</button>
-        <button type="button" aria-pressed={showDemo} onClick={() => setSource('demo')}>演示数据</button>
-      </div>}
-      {!showDemo && <div className="segments" aria-label="用量时间范围">{([7, 14, 30] as const).map((days) => <button type="button" key={days} aria-pressed={range === days} onClick={() => setRange(days)}>{days} 天</button>)}</div>}
+      <div className="segments" aria-label="用量时间范围">{([7, 14, 30] as const).map((days) => <button type="button" key={days} aria-pressed={range === days} onClick={() => setRange(days)}>{days} 天</button>)}</div>
       <button className="icon-button" type="button" aria-label="刷新用量" title="刷新用量" disabled={loading} onClick={() => { setOverride(undefined); refresh() }}><Icon name="refresh" /></button>
     </div>
     {error && <Notice type="alert">{error}</Notice>}
@@ -213,8 +202,8 @@ export function Usage({ request }: { request: AdminRequest }) {
         <article className="panel"><span>失败与中止</span><strong>{number.format(sum('failed') + sum('cancelled'))}</strong><small>{number.format(sum('failed'))} 次失败 · {number.format(sum('cancelled'))} 次中止</small></article>
       </div>
       <div className="trend-layout">
-        <UsageChart key={`requests-${chartPeriod}`} title="请求趋势" total={requests} rows={rows} series={requestSeries} />
-        <UsageChart key={`tokens-${chartPeriod}`} title="Token 趋势" total={tokens} rows={rows} series={tokenSeries} />
+        <UsageChart key={`requests-${range}`} title="请求趋势" total={requests} rows={rows} series={requestSeries} />
+        <UsageChart key={`tokens-${range}`} title="Token 趋势" total={tokens} rows={rows} series={tokenSeries} />
       </div>
       <Gateway data={summary} request={request} onUpdate={setOverride} />
       <ModelConnection data={summary} request={request} onUpdate={setOverride} />

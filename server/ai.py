@@ -104,24 +104,6 @@ def read_messages(environ):
     return messages + [{'role': 'user', 'content': json_bytes(context).decode()}]
 
 
-def seed_demo_usage(db):
-    if db.execute('SELECT 1 FROM ai_demo_usage LIMIT 1').fetchone():
-        return
-    today = datetime.now(CHINA_TIME).date()
-    traffic = (28, 34, 41, 32, 53, 45, 37, 52, 63, 55, 74, 68, 83, 76)
-    rows = []
-    for index, requests in enumerate(traffic):
-        day = str(today - timedelta(days=len(traffic) - index))
-        failed = (index * 7 + 1) % 5
-        cancelled = (index * 3 + 1) % 4
-        completed = requests - failed - cancelled
-        reported = completed + cancelled // 2
-        input_tokens = reported * (510 + index * 29 % 150)
-        output_tokens = reported * (190 + index * 17 % 110)
-        rows.append((day, requests, completed, failed, cancelled, reported, input_tokens, output_tokens))
-    db.executemany('INSERT INTO ai_demo_usage VALUES(?,?,?,?,?,?,?,?)', rows)
-
-
 class DailyQuota:
     def __init__(self, path, site_limit):
         self.path = path
@@ -142,13 +124,6 @@ class DailyQuota:
                 )
             ''')
             db.execute('''
-                CREATE TABLE IF NOT EXISTS ai_demo_usage (
-                    day TEXT PRIMARY KEY, requests INTEGER NOT NULL,
-                    completed INTEGER NOT NULL, failed INTEGER NOT NULL, cancelled INTEGER NOT NULL,
-                    usage_reported INTEGER NOT NULL, input_tokens INTEGER NOT NULL, output_tokens INTEGER NOT NULL
-                )
-            ''')
-            db.execute('''
                 CREATE TABLE IF NOT EXISTS ai_settings (
                     id INTEGER PRIMARY KEY CHECK(id=1), paused INTEGER NOT NULL, daily_limit INTEGER NOT NULL
                 )
@@ -159,8 +134,6 @@ class DailyQuota:
                 )
             ''')
             db.execute('CREATE TABLE IF NOT EXISTS ai_migrations (name TEXT PRIMARY KEY)')
-            db.execute('BEGIN IMMEDIATE')
-            seed_demo_usage(db)
             db.commit()
 
     def enroll_existing(self, session_uri):
@@ -233,14 +206,12 @@ class DailyQuota:
             db.row_factory = sqlite3.Row
             paused, limit = self.settings(db)
             rows = db.execute('SELECT * FROM ai_daily_usage WHERE day>=? ORDER BY day DESC', (str(current_day - timedelta(days=29)),))
-            demo = db.execute('SELECT * FROM ai_demo_usage ORDER BY day')
             return {
                 'paused': paused,
                 'dailyLimit': limit,
                 'maximumDailyLimit': self.site_limit,
                 'today': str(current_day),
                 'usage': [dict(row) for row in rows],
-                'demoUsage': [dict(row) for row in demo],
             }
 
     def account_access(self, accounts):
