@@ -39,15 +39,6 @@ export function Notice({ children, type = 'status' }: { children: ReactNode; typ
   return <p className={`notice notice--${type}`} role={type}>{children}</p>
 }
 
-export function HeaderBlock({ eyebrow, title, children, action }: {
-  eyebrow: string; title: string; children: ReactNode; action?: ReactNode
-}) {
-  return <header className="page-heading">
-    <div><div className="page-breadcrumb">{eyebrow}</div><h1>{title}</h1><p>{children}</p></div>
-    {action}
-  </header>
-}
-
 export function PageButton({ direction, disabled, onClick }: {
   direction: 'left' | 'right'; disabled: boolean; onClick: () => void
 }) {

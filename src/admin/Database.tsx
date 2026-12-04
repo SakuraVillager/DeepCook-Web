@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { dateTime, number, type AdminRequest, type Cell, type Column, type RecordRow, type TableInfo, type TableRows } from './api'
-import { Drawer, HeaderBlock, Icon, Notice, PageButton, useAdminGet } from './ui'
+import { Drawer, Icon, Notice, PageButton, useAdminGet } from './ui'
 
 const groups = [['community', '社区数据库'], ['ai', 'AI 网关数据库']] as const
 const types: Record<Column['type'], string> = {
@@ -52,13 +52,10 @@ function DataGrid({ table, request }: { table: TableInfo; request: AdminRequest 
   const activePage = data?.page ?? page
   const maxPage = data ? Math.max(1, Math.ceil(data.total / data.size)) : 1
   return <section className="data-workspace" aria-label={table.label}>
-    <header className="dataset-head">
-      <div className="dataset-name"><Icon name="table" size={19} /><div><h2 className="mono">{table.name}</h2><span>{table.label}</span></div></div>
-      <span className="badge">只读</span>
-    </header>
     <div className="dataset-tabs">
       <button type="button" aria-pressed={view === 'data'} onClick={() => setView('data')}>数据</button>
       <button type="button" aria-pressed={view === 'columns'} onClick={() => setView('columns')}>字段</button>
+      <span className="badge dataset-mode">只读</span>
       <button type="button" className="icon-button dataset-refresh" aria-label="刷新数据" title="刷新数据" onClick={refresh} disabled={loading}><Icon name="refresh" /></button>
     </div>
     {view === 'data' && <form className="data-filters" onSubmit={(event) => {
@@ -127,7 +124,6 @@ export function Database({ request }: { request: AdminRequest }) {
   const table = data?.tables.find((item) => item.name === selected)
   const visible = data?.tables.filter((item) => `${item.name} ${item.label}`.toLowerCase().includes(filter.trim().toLowerCase())) ?? []
   return <>
-    <HeaderBlock eyebrow="数据库" title="表浏览器">浏览社区数据和 AI 网关的实际记录。</HeaderBlock>
     {error && <Notice type="alert">{error} <button className="button button--subtle" type="button" onClick={refresh}>重试</button></Notice>}
     {loading && <Notice>正在连接数据库…</Notice>}
     {data && <div className="database-layout">

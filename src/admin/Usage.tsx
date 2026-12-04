@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { errorMessage, number, type AdminRequest, type UsageData, type UsageRow } from './api'
-import { HeaderBlock, Icon, Notice, useAdminGet } from './ui'
+import { Icon, Notice, useAdminGet } from './ui'
 
 type Range = 7 | 14 | 30
 type Series = { label: string; color: string; value: (row: UsageRow) => number }
@@ -156,11 +156,11 @@ export function Usage({ request }: { request: AdminRequest }) {
   const requests = sum('requests')
   const completed = sum('completed')
   const tokens = sum('input_tokens') + sum('output_tokens')
-  return <>
-    <HeaderBlock eyebrow="模型服务" title="AI 用量" action={<div className="toolbar-actions">
+  return <div className="usage-workspace">
+    <div className="toolbar-actions">
       <div className="segments" aria-label="用量时间范围">{([7, 14, 30] as const).map((days) => <button type="button" key={days} aria-pressed={range === days} onClick={() => setRange(days)}>{days} 天</button>)}</div>
       <button className="icon-button" type="button" aria-label="刷新用量" title="刷新用量" disabled={loading} onClick={() => { setOverride(undefined); refresh() }}><Icon name="refresh" /></button>
-    </div>}>按北京时间统计对话次数、请求结果与智谱返回的 Token。</HeaderBlock>
+    </div>
     {error && <Notice type="alert">{error}</Notice>}
     {loading && !summary && <Notice>正在读取用量…</Notice>}
     {summary && <>
@@ -186,5 +186,5 @@ export function Usage({ request }: { request: AdminRequest }) {
         </table></div>
       </section>
     </>}
-  </>
+  </div>
 }

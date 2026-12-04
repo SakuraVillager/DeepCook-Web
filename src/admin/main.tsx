@@ -94,7 +94,12 @@ function Console() {
   if (!account) return <SignIn notice={notice} onLogin={(result) => { setNotice(''); setAccount(result) }} />
   return <div className="console-shell">
     <header className="console-top">
-      <div className="console-project"><Mark /><strong>DeepCook</strong><span className="console-divider">/</span><span>管理后台</span></div>
+      <div className="console-project"><Mark /><strong>DeepCook</strong></div>
+      <nav className="console-nav" aria-label="管理功能">
+        {sections.map((item) => <a key={item.id} href={'#' + item.id} aria-current={page === item.id ? 'page' : undefined}>
+          <Icon name={item.icon} size={18} /><span>{item.title}</span>
+        </a>)}
+      </nav>
       <div className="console-account">
         <span className="account-name"><i aria-hidden="true" />{account.username}</span>
         <button type="button" className="icon-button" aria-label="退出后台" title="退出后台" disabled={busy} onClick={async () => {
@@ -108,12 +113,7 @@ function Console() {
         }}><Icon name="logout" /></button>
       </div>
     </header>
-    <aside className="console-sidebar">
-      <nav aria-label="管理功能">{sections.map((item) => <a key={item.id} href={'#' + item.id} aria-current={page === item.id ? 'page' : undefined}>
-        <Icon name={item.icon} size={18} /><span>{item.title}</span>
-      </a>)}</nav>
-    </aside>
-    <main className={`console-main console-main--${page}`}>
+    <main className={`console-main console-main--${page}`} aria-label={sections.find((section) => section.id === page)?.title}>
       {notice && <Notice type="alert">{notice}</Notice>}
       {page === 'database' && <Database request={request} />}
       {page === 'usage' && <Usage request={request} />}

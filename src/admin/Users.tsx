@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { dateTime, errorMessage, number, type AdminRequest, type ManagedUser } from './api'
-import { Drawer, HeaderBlock, Icon, Notice, PageButton, useAdminGet } from './ui'
+import { Drawer, Icon, Notice, PageButton, useAdminGet } from './ui'
 
 type Access = Pick<ManagedUser, 'id' | 'enabled' | 'dailyLimit' | 'usedToday'>
 
@@ -61,14 +61,12 @@ export function Users({ request }: { request: AdminRequest }) {
   const { data, loading, error, refresh } = useAdminGet<{ users: ManagedUser[]; next: string | null }>(request, '/users?' + query)
   const users = data?.users.map((user) => ({ ...user, ...saved[user.id] })) ?? []
   return <>
-    <HeaderBlock eyebrow="账号与权限" title="用户管理" action={<button type="button" className="icon-button" aria-label="刷新用户" title="刷新用户" disabled={loading} onClick={() => { setSaved({}); refresh() }}><Icon name="refresh" /></button>}>
-      查看注册账号、有效会话，并设置每位用户的 AI 权限与每日对话次数。
-    </HeaderBlock>
-    <section className="panel" aria-label="注册账号">
+    <section className="users-workspace" aria-label="注册账号">
       <form className="data-filters" onSubmit={(event) => { event.preventDefault(); setSearch(input.trim()); setPages(['']) }}>
         <label className="field-icon"><Icon name="search" /><input type="search" aria-label="搜索用户名或昵称" placeholder="搜索用户名或昵称" value={input} maxLength={64} onChange={(event) => setInput(event.target.value)} /></label>
         <button type="submit" className="button">搜索</button>
         {search && <button type="button" className="button button--subtle" onClick={() => { setInput(''); setSearch(''); setPages(['']) }}>清除</button>}
+        <button type="button" className="icon-button users-refresh" aria-label="刷新用户" title="刷新用户" disabled={loading} onClick={() => { setSaved({}); refresh() }}><Icon name="refresh" /></button>
       </form>
       {loading && <Notice>正在读取用户…</Notice>}
       {error && <Notice type="alert">{error}</Notice>}
