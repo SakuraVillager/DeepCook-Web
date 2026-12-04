@@ -1,4 +1,4 @@
-import { StrictMode, useCallback, useEffect, useState } from 'react'
+import { StrictMode, useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AdminError, adminRequest, errorMessage, type AdminRequest } from './api'
 import { Database } from './Database'
@@ -14,6 +14,23 @@ const sections = [
 ] as const
 type Section = (typeof sections)[number]['id']
 type AdminAccount = { username: string }
+type Theme = 'dark' | 'light'
+const themeStorageKey = 'deepcook-admin-theme'
+
+function savedTheme(): Theme {
+  try {
+    return localStorage.getItem(themeStorageKey) === 'light' ? 'light' : 'dark'
+  } catch {
+    return 'dark'
+  }
+}
+
+function ThemeButton({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
+  const label = theme === 'dark' ? '切换到亮色主题' : '切换到深色主题'
+  return <button type="button" className="icon-button theme-button" aria-label={label} title={label} onClick={onToggle}>
+    <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+  </button>
+}
 
 function currentPage(): Section {
   return sections.find(({ id }) => '#' + id === window.location.hash)?.id ?? 'database'
@@ -23,12 +40,13 @@ function Mark() {
   return <span className="project-mark" aria-hidden="true">D</span>
 }
 
-function SignIn({ onLogin, notice }: { onLogin: (account: AdminAccount) => void; notice: string }) {
+function SignIn({ onLogin, notice, themeButton }: { onLogin: (account: AdminAccount) => void; notice: string; themeButton: ReactNode }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   return <main className="login-layout">
+    <div className="login-theme">{themeButton}</div>
     <div className="login-card">
       <div className="login-brand"><Mark /><span>DeepCook</span></div>
       <h1>登录管理后台</h1>
@@ -61,6 +79,17 @@ function Console() {
   const [notice, setNotice] = useState('')
   const [page, setPage] = useState<Section>(currentPage)
   const [busy, setBusy] = useState(false)
+  const [theme, setTheme] = useState<Theme>(savedTheme)
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f7f8fa' : '#17191c')
+    try {
+      localStorage.setItem(themeStorageKey, theme)
+    } catch {
+      // Keep the selection active even when the browser blocks storage.
+    }
+  }, [theme])
+  const themeButton = <ThemeButton theme={theme} onToggle={() => setTheme((value) => value === 'dark' ? 'light' : 'dark')} />
   useEffect(() => {
     const controller = new AbortController()
     void adminRequest<AdminAccount>('/access', { signal: controller.signal }).then((result) => {
@@ -91,7 +120,7 @@ function Console() {
     }
   }, [])
   if (account === undefined) return <main className="login-layout"><Notice>正在读取管理会话…</Notice></main>
-  if (!account) return <SignIn notice={notice} onLogin={(result) => { setNotice(''); setAccount(result) }} />
+  if (!account) return <SignIn notice={notice} themeButton={themeButton} onLogin={(result) => { setNotice(''); setAccount(result) }} />
   return <div className="console-shell">
     <header className="console-top">
       <div className="console-project"><Mark /><strong>DeepCook</strong></div>
@@ -102,6 +131,7 @@ function Console() {
       </nav>
       <div className="console-account">
         <span className="account-name"><i aria-hidden="true" />{account.username}</span>
+        {themeButton}
         <button type="button" className="icon-button" aria-label="退出后台" title="退出后台" disabled={busy} onClick={async () => {
           setBusy(true)
           setNotice('')

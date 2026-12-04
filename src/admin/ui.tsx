@@ -12,6 +12,8 @@ const paths = {
   left: <path d="m15 6-6 6 6 6" />,
   right: <path d="m9 6 6 6-6 6" />,
   logout: <><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m5-4 4-4-4-4m-5 4h12" /></>,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" /></>,
+  moon: <path d="M20.7 15.1a8.8 8.8 0 0 1-11.8-11.8 9 9 0 1 0 11.8 11.8Z" />,
 }
 
 export function Icon({ name, size = 17 }: { name: keyof typeof paths; size?: number }) {

@@ -107,8 +107,10 @@ function ModelConnection({ data, request, onUpdate }: { data: UsageData; request
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
-  const changedEndpoint = endpoint !== config.endpoint
-  const canSave = Boolean(model.trim()) && (!changedEndpoint || Boolean(apiKey.trim())) &&
+  const address = endpoint.trim()
+  const changedEndpoint = address !== config.endpoint
+  const preset = config.providers.find((provider) => provider.endpoint === address)
+  const canSave = /^https:\/\//i.test(address) && Boolean(model.trim()) && (!changedEndpoint || Boolean(apiKey.trim())) &&
     (changedEndpoint || model.trim() !== config.model || Boolean(apiKey.trim()))
 
   return <section className="panel provider-panel">
@@ -120,25 +122,30 @@ function ModelConnection({ data, request, onUpdate }: { data: UsageData; request
       setError('')
       setNotice('')
       try {
-        const updated = await request<UsageData>('/provider', { body: { endpoint, model: model.trim(), apiKey: apiKey.trim() } })
+        const updated = await request<UsageData>('/provider', { body: { endpoint: address, model: model.trim(), apiKey: apiKey.trim() } })
         onUpdate(updated)
+        setEndpoint(updated.connection.endpoint)
         setApiKey('')
         setNotice('连接设置已保存，新请求将使用此配置。')
       } catch (problem) { setError(errorMessage(problem)) }
       finally { setSaving(false) }
     }}>
-      <label>服务端端点<select value={endpoint} disabled={saving} onChange={(event) => {
+      <label>服务商预设<select value={preset?.endpoint ?? ''} disabled={saving} onChange={(event) => {
         const selected = config.providers.find((item) => item.endpoint === event.target.value)
-        if (!selected) return
-        setEndpoint(selected.endpoint)
-        setModel(selected.endpoint === config.endpoint ? config.model : selected.defaultModel)
+        setEndpoint(selected?.endpoint ?? '')
+        setModel(selected?.endpoint === config.endpoint ? config.model : selected?.defaultModel ?? '')
         setApiKey('')
         setNotice('')
+        setError('')
       }}>
-        {config.providers.map((option) => <option key={option.endpoint} value={option.endpoint}>{option.label} · {option.endpoint}</option>)}
+        <option value="">自定义</option>
+        {config.providers.map((option) => <option key={option.endpoint} value={option.endpoint}>{option.label}</option>)}
       </select></label>
+      <label className="provider-endpoint">服务端端点<input type="url" value={endpoint} required maxLength={512}
+        disabled={saving} spellCheck={false} autoCapitalize="none" placeholder="https://api.example.com/v1"
+        onChange={(event) => { setEndpoint(event.target.value); setNotice(''); setError('') }} /></label>
       <label>模型 ID<input type="text" value={model} onChange={(event) => { setModel(event.target.value); setNotice('') }} disabled={saving} required maxLength={96} spellCheck={false} /></label>
-      <label>API Key<input type="password" value={apiKey} onChange={(event) => { setApiKey(event.target.value); setNotice('') }} disabled={saving}
+      <label className="provider-key">API Key<input type="password" value={apiKey} onChange={(event) => { setApiKey(event.target.value); setNotice('') }} disabled={saving}
         required={changedEndpoint} maxLength={512} autoComplete="off" placeholder={changedEndpoint ? '填入新端点的密钥' : config.hasKey ? '留空保留现有密钥' : '填入 API Key'} /></label>
       <button type="submit" className="button button--primary" disabled={!canSave || saving}>{saving ? '保存中…' : '保存连接'}</button>
       {notice && <Notice>{notice}</Notice>}{error && <Notice type="alert">{error}</Notice>}

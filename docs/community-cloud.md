@@ -74,7 +74,7 @@ python3 server/deploy_ai.py --host root@YOUR_SERVER --identity /path/to/key.pem 
   --admin EXISTING_USERNAME --openresty-container OPENRESTY_CONTAINER --admin-build dist-admin
 ```
 
-在后台的「AI 用量 → 模型服务连接」可以配置端点、模型 ID 和新 API Key，保存后立即用于后续请求。密钥保存在服务器 0600 文件 `/var/lib/deepcook-ai/provider.json`，页面只显示配置状态。网关默认允许智谱和 DeepSeek 的官方 HTTPS 端点。自建的兼容端点需先加入 `/etc/deepcook-ai.env` 的 `DEEPCOOK_AI_ALLOWED_ENDPOINTS`（逗号分隔），重启后即可在后台选择。没有后台配置时，网关读取环境变量 `DEEPCOOK_AI_KEY`，默认模型为 `glm-4.7-flash`。服务器配置 `DEEPCOOK_AI_DAILY_REQUESTS` 限制后台可设定的全站每日次数，默认硬上限为 200。
+在后台的「AI 用量 → 模型服务连接」可以选预设自动填入端点和模型，也可以手动填写兼容 Chat Completions 的公网 HTTPS 端点。以版本路径（例如 `/v1`）结尾的地址会补为 `/v1/chat/completions`。切换端点时须填写对应的新 API Key，保存后立即用于后续请求。网关在连接时校验解析结果并直接连接已校验的公网地址，校验 TLS 证书。密钥保存在服务器 0600 文件 `/var/lib/deepcook-ai/provider.json`，页面只显示配置状态。`DEEPCOOK_AI_ALLOWED_ENDPOINTS` 可继续用于添加预设。没有后台配置时，网关读取环境变量 `DEEPCOOK_AI_KEY`，默认模型为 `glm-4.7-flash`。服务器配置 `DEEPCOOK_AI_DAILY_REQUESTS` 限制后台可设定的全站每日次数，默认硬上限为 200。
 
 ## 初始互动迁移
 
