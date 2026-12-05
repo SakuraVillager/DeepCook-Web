@@ -520,10 +520,11 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   return <>
     {interactive && voice.supported && consent === 'unknown' && <Modal title="开启语音唤醒" className="k-ai-consent" onClose={() => chooseVoice(false)}>
       <p>允许使用麦克风后，说「小厨小厨」即可唤出小厨，边看菜谱边提问。</p>
-      <p>仅在网页前台收听，可随时关闭。语音由浏览器识别，可能使用其在线服务。登录且获准使用小厨时，唤醒后说完的问题会自动发送给智谱。</p>
+      <p>仅在网页前台收听，可随时关闭。{voice.localCapture ? '录音在本机识别，首次使用会下载约 42 MB 的中文模型。' : '语音由浏览器识别，可能使用其在线服务。'}登录且获准使用小厨时，唤醒后说完的问题会自动发送给智谱。</p>
       <div className="k-modal-actions"><button type="button" className="btn btn--ghost" onClick={() => chooseVoice(false)}>暂不开启</button><button type="button" className="btn" onClick={() => chooseVoice(true)}>授权麦克风并开启</button></div>
     </Modal>}
     <div className={`k-ai-dock${floating ? ' is-floating' : ''}`} ref={position.dock} data-side={position.side}>
+      {floating && voice.state === 'loading' && <span className="k-ai-loading-voice" role="status">正在准备本机语音…</span>}
       <section
         id="ai-assistant-panel"
         className={`k-ai-capsule${open ? ' is-open' : ''}${floating ? ' is-floating' : ''}${voiceBubble !== null ? ' is-voice' : ''}`}
@@ -643,7 +644,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
             title={open ? '缩回胶囊' : '展开对话'} aria-expanded={open}
             onClick={open ? collapseConversation : openConversation}><Expand expanded={open} /></button>
           <textarea ref={field} rows={1} aria-label="向 AI 小厨提问" maxLength={QUESTION_LIMIT} value={input}
-            placeholder={listening ? voice.state === 'starting' ? '正在连接麦克风…' : '正在听你说…' : activeRevision ? '想怎么改？' : '问问小厨…'}
+            placeholder={listening ? (voice.state === 'loading' ? '正在准备本机语音…' : voice.state === 'starting' ? '正在连接麦克风…' : '正在听你说…') : activeRevision ? '想怎么改？' : '问问小厨…'}
             onChange={(event) => { if (listening) voice.stopDictation(); setInput(event.target.value) }}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(input) }

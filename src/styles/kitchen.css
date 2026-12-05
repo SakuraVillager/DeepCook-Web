@@ -1813,6 +1813,19 @@
 }
 .kitchen--reader .k-ai-dock { --ai-bottom: max(106px, calc(env(safe-area-inset-bottom) + 96px)); }
 .k-ai-dock.is-floating[data-side="left"] { align-items: flex-start; }
+.k-ai-loading-voice {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  padding: 6px 11px;
+  border-radius: 99px;
+  background: #16130d;
+  color: #fffbf4;
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.k-ai-dock[data-side="left"] .k-ai-loading-voice { right: auto; left: 0; }
 .k-ai-launcher {
   position: absolute;
   z-index: 2;

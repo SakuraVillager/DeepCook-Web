@@ -218,6 +218,21 @@ test('unsupported browsers keep the conversation usable with disabled voice cont
   await expect(page.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
 })
 
+test('Windows Edge uses direct microphone permission instead of the browser speech service', async ({ page }) => {
+  await page.addInitScript({ content: mockSpeech + `
+    Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Windows NT 10.0) Edg/146.0' })
+    navigator.mediaDevices.getUserMedia = async () => {
+      throw new DOMException('Permission denied', 'NotAllowedError')
+    };
+  ` })
+  await page.goto('/app/#/discover')
+  await page.getByRole('button', { name: '打开 AI 小厨' }).click()
+  await page.getByRole('button', { name: '语音输入', exact: true }).click()
+  await expect(page.locator('.k-ai-voice-error')).toContainText('麦克风权限未开启')
+  await expect(page.getByRole('button', { name: '语音输入', exact: true })).toBeEnabled()
+  expect(await starts(page)).toBe(0)
+})
+
 test('capsule voice input streams into the compact field and sends after speaking', async ({ page }) => {
   await page.addInitScript({ content: mockSpeech })
   await page.emulateMedia({ reducedMotion: 'reduce' })

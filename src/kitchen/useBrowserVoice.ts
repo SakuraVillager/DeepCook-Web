@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createLocalVoice, usesLocalVoice } from './localVoice'
 
 type Mode = 'idle' | 'wake' | 'dictation'
-type VoiceState = Mode | 'starting' | 'paused'
+type VoiceState = Mode | 'starting' | 'loading' | 'paused'
 type SpeechResult = { isFinal: boolean; 0: { transcript: string } }
 type SpeechEvent = { results: ArrayLike<SpeechResult>; resultIndex: number }
-type Recognition = {
+export type Recognition = {
   lang: string; continuous: boolean; interimResults: boolean; processLocally?: boolean
   onstart: (() => void) | null
   onresult: ((event: SpeechEvent) => void) | null
@@ -30,6 +31,8 @@ const speechConstructor = () => {
 const wakeName = '小\\s*[厨廚初出楚处處橱櫥]'
 const wakePhrase = new RegExp(`${wakeName}[\\s\\p{P}]*${wakeName}`, 'u')
 const wakeTailPattern = new RegExp(`(${wakeName})[\\s\\p{P}]*$`, 'u')
+// The local model sometimes renders both calls as the common phrase 消除.
+const localWakePhrase = /^消除[\s\p{P}]*消除/u
 const cleanLeading = (text: string) => text.replace(/^[\s，,、。.!！?？：:]+/, '')
 
 const wakeNetworkDelays = [400, 1000, 2400]
@@ -41,7 +44,8 @@ export function useBrowserVoice(callbacks: {
   onTranscript: (text: string) => void
   onFinish: (text: string, fromWake: boolean) => void
 }) {
-  const [supported] = useState(() => !!speechConstructor() && window.isSecureContext)
+  const [localCapture] = useState(() => window.isSecureContext && usesLocalVoice())
+  const [supported] = useState(() => window.isSecureContext && (localCapture || !!speechConstructor()))
   const [state, setState] = useState<VoiceState>('idle')
   const [dictating, setDictating] = useState(false)
   const [wakeEnabled, setWakeEnabled] = useState(false)
@@ -53,7 +57,10 @@ export function useBrowserVoice(callbacks: {
 
   useEffect(() => {
     const Constructor = speechConstructor()
-    if (!Constructor || !window.isSecureContext) return
+    if (!supported) return
+    const engine = localCapture ? createLocalVoice() : undefined
+    const createRecognition = engine?.create ?? (Constructor && (() => new Constructor()))
+    if (!createRecognition) return
     let desired: Mode = 'idle'
     let active: Recognition | null = null
     let activeMode: Mode = 'idle'
@@ -74,7 +81,7 @@ export function useBrowserVoice(callbacks: {
     let localReady = false
     let localFailed = false
     let requestStop: (() => void) | undefined
-    if (Constructor.available) {
+    if (!engine && Constructor?.available) {
       void Promise.resolve().then(() => Constructor.available?.({ langs: ['zh-CN'], processLocally: true })).then((status) => {
         if (!disposed) localReady = status === 'available'
       }).catch(() => {})
@@ -100,7 +107,7 @@ export function useBrowserVoice(callbacks: {
         handlers.current.onFinish('', true)
         if (desired === 'idle') { setState('idle'); return }
       }
-      const recognition = new Constructor()
+      const recognition = createRecognition()
       active = recognition
       activeMode = desired
       const local = localReady && !localFailed && 'processLocally' in recognition
@@ -116,9 +123,9 @@ export function useBrowserVoice(callbacks: {
       let stopping = false
       const started = Date.now()
       recognition.lang = 'zh-CN'
-      recognition.continuous = desired === 'wake' && continuousWake
+      recognition.continuous = desired === 'wake' && (!!engine || continuousWake)
       recognition.interimResults = true
-      setState('starting')
+      setState(engine?.loading() ? 'loading' : 'starting')
       function stopRecognition() {
         if (active !== recognition || stopping) return
         stopping = true
@@ -141,19 +148,24 @@ export function useBrowserVoice(callbacks: {
         clearTimeout(limit)
         limit = setTimeout(stopRecognition, fromWake ? Math.max(1, wakeDeadline - Date.now()) : 30_000)
       }
-      if (desired === 'dictation') dictationLimit()
       recognition.onstart = () => {
         if (disposed || active !== recognition) return
         clearTimeout(startup)
         if (suspended || activeMode !== desired) return
         ready = true
         setState(activeMode)
-        if (activeMode === 'dictation' && stopRequested) stopRecognition()
+        if (activeMode === 'dictation') {
+          if (stopRequested) stopRecognition()
+          else dictationLimit()
+        }
       }
       recognition.onresult = (event) => {
         if (disposed || active !== recognition || desired === 'idle' || activeMode !== desired || suspended) return
         clearTimeout(startup)
-        if (!ready) setState(activeMode)
+        if (!ready) {
+          setState(activeMode)
+          if (activeMode === 'dictation') dictationLimit()
+        }
         ready = true
         received = true
         failed = false
@@ -163,7 +175,7 @@ export function useBrowserVoice(callbacks: {
         lastTranscript = transcript
         if (activeMode === 'wake') wakePrefix = Date.now() - wakeTailAt < 4000 ? wakeTail : ''
         const combined = wakePrefix + transcript
-        const match = wakePhrase.exec(combined)
+        const match = wakePhrase.exec(combined) ?? (engine ? localWakePhrase.exec(combined) : null)
         if (activeMode === 'wake') {
           if (!match) return
           fromWake = true
@@ -172,6 +184,7 @@ export function useBrowserVoice(callbacks: {
           wakeDeadline = Date.now() + 30_000
           wakeTail = ''
           activeMode = desired = 'dictation'
+          if (engine) recognition.continuous = false
           setDictating(true)
           handlers.current.onBegin(true)
           handlers.current.onWake()
@@ -200,7 +213,8 @@ export function useBrowserVoice(callbacks: {
           return
         }
         if (suspended || desired === 'idle' || activeMode !== desired) return
-        if ((code === 'network' || code === 'no-speech') && activeMode === 'dictation' && dictatedText) {
+        const interrupted = code === 'network' || code === 'local-interrupted'
+        if ((interrupted || code === 'no-speech') && activeMode === 'dictation' && dictatedText) {
           // Keep the recognized question if the service fails before its end event.
           endUnresponsiveRecognition()
           return
@@ -218,8 +232,8 @@ export function useBrowserVoice(callbacks: {
           return
         }
         const retryLocal = local && (code === 'service-not-allowed' || code === 'language-not-supported' || code === 'network')
-        const retryManual = code === 'network' && activeMode === 'dictation' && !fromWake && !retriedDictation
-        const wakeDisconnected = code === 'network' && wake.current && (activeMode === 'wake' || fromWake)
+        const retryManual = interrupted && activeMode === 'dictation' && !fromWake && !retriedDictation
+        const wakeDisconnected = interrupted && wake.current && (activeMode === 'wake' || fromWake)
         if (wakeDisconnected && Date.now() - started >= 8000) wakeNetworkRetries = 0
         const wakeDelay = wakeDisconnected ? wakeNetworkDelays[wakeNetworkRetries] : undefined
         if (!stopRequested && (retryLocal || retryManual || wakeDelay !== undefined)) {
@@ -231,7 +245,7 @@ export function useBrowserVoice(callbacks: {
           }
           clearTimeout(limit)
           active = null
-          setState('starting')
+          setState(engine?.loading() ? 'loading' : 'starting')
           try { recognition.abort() } catch { /* The failed service may already be closed. */ }
           restart = setTimeout(begin, retryLocal || retryManual ? 350 : wakeDelay)
           return
@@ -242,9 +256,12 @@ export function useBrowserVoice(callbacks: {
           'audio-capture': '未能使用麦克风，请检查设备是否连接或被占用。',
           network: '语音识别服务连接失败，请检查网络后重试。',
           'language-not-supported': '浏览器暂不支持中文语音识别，请使用文字输入。',
+          'local-activation': '点击麦克风可恢复本机语音。',
+          'local-load': '本机语音模型未能加载，请检查网络后重试。',
+          'local-interrupted': '麦克风连接中断，请点击重试。',
         }
         const error = message ?? messages[code] ?? '语音识别暂不可用，请重试或使用文字输入。'
-        if (code === 'network' && activeMode === 'dictation' && !fromWake) setError(error)
+        if (interrupted && activeMode === 'dictation' && !fromWake) setError(error)
         else disable(error)
         endUnresponsiveRecognition()
       }
@@ -288,7 +305,10 @@ export function useBrowserVoice(callbacks: {
       }
       recognition.onerror = ({ error: code }) => failRecognition(code)
       recognition.onend = finishRecognition
-      startup = setTimeout(() => failRecognition('network', '浏览器未能启动语音识别，请重试。'), 12_000)
+      startup = setTimeout(() => {
+        if (engine) failRecognition('local-load')
+        else failRecognition('network', '浏览器未能启动语音识别，请重试。')
+      }, engine?.loading() ? 190_000 : 12_000)
       try { recognition.start() } catch (error) {
         if (error instanceof DOMException && error.name === 'NotSupportedError') {
           failRecognition('service-not-allowed')
@@ -307,6 +327,7 @@ export function useBrowserVoice(callbacks: {
     }
     const request = (mode: Mode) => {
       if (mode === 'wake' && desired === 'wake') return
+      if (mode !== 'idle' && !suspended) engine?.prepare()
       desired = mode
       setDictating(mode === 'dictation')
       if (mode === 'dictation') handlers.current.onBegin(false)
@@ -371,9 +392,10 @@ export function useBrowserVoice(callbacks: {
         active.onstart = active.onresult = active.onerror = active.onend = active.onaudioend = active.onspeechend = null
         try { active.abort() } catch { /* The service may already be closed. */ }
       }
+      engine?.dispose()
       control.current = null
     }
-  }, [])
+  }, [localCapture, supported])
 
   const setWake = (enabled: boolean) => {
     if (!supported) return
@@ -391,5 +413,5 @@ export function useBrowserVoice(callbacks: {
   }
   const stopDictation = () => control.current?.request(wake.current ? 'wake' : 'idle')
   const finishDictation = () => control.current?.finish()
-  return { supported, state, dictating, wakeEnabled, error, toggleWake, enableWake: () => setWake(true), disableWake: () => setWake(false), dictate, stopDictation, finishDictation }
+  return { supported, localCapture, state, dictating, wakeEnabled, error, toggleWake, enableWake: () => setWake(true), disableWake: () => setWake(false), dictate, stopDictation, finishDictation }
 }
