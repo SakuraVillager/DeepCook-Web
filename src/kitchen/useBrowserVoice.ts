@@ -31,8 +31,9 @@ const speechConstructor = () => {
 const wakeName = '小\\s*[厨廚初出楚处處橱櫥]'
 const wakePhrase = new RegExp(`${wakeName}[\\s\\p{P}]*${wakeName}`, 'u')
 const wakeTailPattern = new RegExp(`(${wakeName})[\\s\\p{P}]*$`, 'u')
-// The local model sometimes renders both calls as the common phrase 消除.
-const localWakePhrase = /^消除[\s\p{P}]*消除/u
+// Decoder output may switch from 消除 to 小除 as more audio arrives.
+const localWakeName = '(?:消除|小[除雏雛]|' + wakeName + ')'
+const localWakePhrase = new RegExp(`^${localWakeName}[\\s\\p{P}]*${localWakeName}`, 'u')
 const cleanLeading = (text: string) => text.replace(/^[\s，,、。.!！?？：:]+/, '')
 
 const wakeNetworkDelays = [400, 1000, 2400]
