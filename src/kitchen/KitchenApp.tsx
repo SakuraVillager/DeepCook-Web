@@ -10,7 +10,7 @@ import { emptyUser, publicUrl, validRecipe, assetUrl } from './domain'
 import { Editor } from './Editor'
 import { Profile, Settings } from './Profile'
 import { RecipeView } from './RecipeView'
-import { Reader } from './Reader'
+import { Reader, type ReaderNavigation } from './Reader'
 import { readUser, updateUser } from './storage'
 import type { Recipe, UserData } from './types'
 import { Empty, Flip } from './ui'
@@ -42,6 +42,7 @@ const navItems = [
 
 export default function KitchenApp() {
   const revisionControl = useRef<RevisionControl>(null)
+  const readerNavigation = useRef<ReaderNavigation>(null)
   const startRevision: RevisionControl = (base, stepId) => revisionControl.current?.(base, stepId)
   const [pageRevision, setPageRevision] = useState<PageRevision>()
   const account = useAccount()
@@ -349,7 +350,7 @@ export default function KitchenApp() {
       />
     )
   else if (page === 'recipe') content = <RecipeView key={id} recipe={recipe} onRevise={startRevision} preview={preview?.stepId == null ? preview?.proposal : undefined} />
-  else if (page === 'read') content = <Reader recipe={recipe} stepId={step} onRevise={startRevision} preview={preview} />
+  else if (page === 'read') content = <Reader recipe={recipe} stepId={step} onRevise={startRevision} preview={preview} navigation={readerNavigation} />
   else if (page === 'edit')
     content = ready ? (
       <Editor key={id} id={id} />
@@ -454,6 +455,7 @@ export default function KitchenApp() {
               stepId={reader ? step : undefined}
               reading={reader}
               revisionControl={revisionControl}
+              readerNavigation={readerNavigation}
               onPageRevision={setPageRevision}
               returnTo={routePath}
             />

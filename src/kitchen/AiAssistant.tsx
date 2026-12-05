@@ -10,6 +10,7 @@ import { accountPagePath } from './account-routes'
 import { askAi, constraintsForAi, fitsAiQuestion, QUESTION_LIMIT, recipeForAi, withAiRequestId, type AiMessage } from './ai-api'
 import { effectiveFoodProfile } from './food-recommendations'
 import { stageRecipeDraft } from './Editor'
+import type { ReaderNavigation } from './Reader'
 import { parseRecipeRevision, parseStepRevision, readRevisionReply, revisionContext, REVISION_LIMIT, type PageRevision, type RecipeRevision } from './ai-revision'
 
 export type RevisionControl = (recipe: Recipe, stepId?: string) => void
@@ -66,9 +67,10 @@ function recipeChanges() {
   return [...locations.values()]
 }
 
-export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl, onPageRevision }: {
+export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl, readerNavigation, onPageRevision }: {
   recipe?: Recipe; stepId?: string; returnTo: string; reading: boolean
   revisionControl: Ref<RevisionControl>
+  readerNavigation: { readonly current: ReaderNavigation | null }
   onPageRevision: (revision: PageRevision | undefined) => void
 }) {
   const { interactive, account, user, go, commit, ready } = useKitchen()
@@ -251,7 +253,17 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   }
 
   function send(text: string, fromVoice = false, fromWake = false, confirmedRevision?: RevisionTarget) {
-    const question = text.trim().slice(0, QUESTION_LIMIT)
+    const submitted = text.trim()
+    if (reading && recipe?.steps.length && !confirmedRevision && readerNavigation.current) {
+      const command = /^([上下])一[页步]\s*[。！？.!?]*$/.exec(submitted)
+      if (command) {
+        if (!fromVoice) voice.stopDictation()
+        if (!fromWake) setInput('')
+        readerNavigation.current(command[1] === '上' ? -1 : 1)
+        return true
+      }
+    }
+    const question = submitted.slice(0, QUESTION_LIMIT)
     if (!question || active.current) return false
     if (!endpoint || !accountId) {
       setError(endpoint ? '登录后即可向小厨提问。' : '当前没有配置小厨的云端服务。')

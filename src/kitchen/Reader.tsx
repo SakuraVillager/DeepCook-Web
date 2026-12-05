@@ -1,5 +1,5 @@
 import { useServings } from './ServingsPicker'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { useKitchen } from './context'
 import { visible } from './domain'
 import type { Recipe } from './types'
@@ -10,16 +10,20 @@ import type { PageRevision } from './ai-revision'
 import { FoodWarning } from './FoodWarning'
 import { effectiveFoodProfile } from './food-recommendations'
 
+export type ReaderNavigation = (direction: -1 | 1) => void
+
 export function Reader({
   recipe: original,
   stepId,
   onRevise,
   preview,
+  navigation,
 }: {
   recipe?: Recipe
   stepId?: string
   onRevise?: (recipe: Recipe, stepId: string) => void
   preview?: PageRevision
+  navigation?: Ref<ReaderNavigation>
 }) {
   const { recipe } = useServings(original)
   const { user, go, notify } = useKitchen()
@@ -46,11 +50,12 @@ export function Reader({
     },
     [recipe, index, go],
   )
-  const swipe = useCallback(
+  const moveBy = useCallback<ReaderNavigation>(
     (delta: -1 | 1) => move(index + delta),
     [index, move],
   )
-  useReaderSwipe(content, Boolean(step) && !directory, swipe)
+  useImperativeHandle(navigation, () => moveBy, [moveBy])
+  useReaderSwipe(content, Boolean(step) && !directory, moveBy)
 
   useEffect(() => {
     content.current?.scrollTo(0, 0)

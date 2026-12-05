@@ -233,6 +233,48 @@ test('capsule voice input streams into the compact field and sends after speakin
   await expect(input(page)).toHaveValue('')
 })
 
+test('step reading handles standalone text and voice commands locally and sends questions as chat', async ({ page }) => {
+  const questions: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().endsWith('/ai/chat'))
+      questions.push(request.postDataJSON().question)
+  })
+  await page.addInitScript({ content: mockSpeech })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/app/#/read/braised-pork/braised-pork-s1')
+  await page.getByRole('button', { name: '打开 AI 小厨', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
+  const enter = async (text: string) => {
+    await input(page).fill(text)
+    await input(page).press('Enter')
+  }
+
+  await enter('上一页')
+  await expect(input(page)).toHaveValue('')
+  await expect(page).toHaveURL(/braised-pork-s1$/)
+  await enter('下一页！')
+  await expect(page).toHaveURL(/braised-pork-s2$/)
+  await enter('上一步')
+  await expect(page).toHaveURL(/braised-pork-s1$/)
+  await expect(dialog).toHaveCount(0)
+  expect(questions).toEqual([])
+
+  await page.getByRole('button', { name: '查看完整对话' }).click()
+  await page.getByRole('button', { name: '语音唤醒', exact: true }).click()
+  await page.getByRole('button', { name: '关闭小厨', exact: true }).click()
+  await expect.poll(() => starts(page)).toBe(1)
+  await page.evaluate(() => (window as any).__voice.result(['小厨小厨，下一步。'], true))
+  await expect(page).toHaveURL(/braised-pork-s2$/)
+  await expect(dialog).toHaveCount(0)
+  expect(questions).toEqual([])
+
+  await expect.poll(() => starts(page)).toBe(2)
+  await page.evaluate(() => (window as any).__voice.result(['小厨小厨，下一步要放多少盐？'], true))
+  await expect(dialog.locator('.is-assistant')).toContainText(aiReply)
+  await expect(page).toHaveURL(/braised-pork-s2$/)
+  expect(questions).toEqual(['下一步要放多少盐？'])
+})
+
 test('a final-only engine can end after the wake word and take the question in its next session', async ({ page }) => {
   await page.addInitScript({ content: mockSpeech })
   await page.emulateMedia({ reducedMotion: 'reduce' })
