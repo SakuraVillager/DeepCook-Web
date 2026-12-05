@@ -10,6 +10,7 @@ type Recognition = {
   onresult: ((event: SpeechEvent) => void) | null
   onerror: ((event: { error: string }) => void) | null
   onend: (() => void) | null
+  onaudioend: (() => void) | null
   onspeechend: (() => void) | null
   start: () => void; stop: () => void; abort: () => void
 }
@@ -60,6 +61,7 @@ export function useBrowserVoice(callbacks: {
     let suspended = document.hidden
     let restart: ReturnType<typeof setTimeout> | undefined
     let limit: ReturnType<typeof setTimeout> | undefined
+    let startup: ReturnType<typeof setTimeout> | undefined
     let fastEnds = 0
     let awaitingWakeQuestion = false
     let wakeDeadline = 0
@@ -117,7 +119,6 @@ export function useBrowserVoice(callbacks: {
       recognition.continuous = desired === 'wake' && continuousWake
       recognition.interimResults = true
       setState('starting')
-      if (desired === 'dictation') handlers.current.onBegin(fromWake)
       function stopRecognition() {
         if (active !== recognition || stopping) return
         stopping = true
@@ -129,7 +130,13 @@ export function useBrowserVoice(callbacks: {
         finishRecognition()
         try { recognition.abort() } catch { /* The service may already be closed. */ }
       }
-      requestStop = () => { if (ready) stopRecognition() }
+      requestStop = () => {
+        if (ready) stopRecognition()
+        else {
+          clearTimeout(limit)
+          limit = setTimeout(endUnresponsiveRecognition, 1800)
+        }
+      }
       const dictationLimit = () => {
         clearTimeout(limit)
         limit = setTimeout(stopRecognition, fromWake ? Math.max(1, wakeDeadline - Date.now()) : 30_000)
@@ -137,12 +144,16 @@ export function useBrowserVoice(callbacks: {
       if (desired === 'dictation') dictationLimit()
       recognition.onstart = () => {
         if (disposed || active !== recognition) return
+        clearTimeout(startup)
+        if (suspended || activeMode !== desired) return
         ready = true
         setState(activeMode)
         if (activeMode === 'dictation' && stopRequested) stopRecognition()
       }
       recognition.onresult = (event) => {
         if (disposed || active !== recognition || desired === 'idle' || activeMode !== desired || suspended) return
+        clearTimeout(startup)
+        if (!ready) setState(activeMode)
         ready = true
         received = true
         failed = false
@@ -177,25 +188,33 @@ export function useBrowserVoice(callbacks: {
       recognition.onspeechend = () => {
         if (!disposed && active === recognition && desired === 'dictation' && activeMode === 'dictation' && dictatedText) stopRecognition()
       }
-      recognition.onerror = ({ error: code }) => {
+      recognition.onaudioend = () => {
+        if (!disposed && active === recognition && !stopping && !suspended && activeMode === desired) waitForEnd(1800)
+      }
+      function failRecognition(code: string, message?: string) {
         if (disposed || active !== recognition) return
+        clearTimeout(startup)
         if (code === 'aborted') {
           failed = true
           finishRecognition()
           return
         }
         if (suspended || desired === 'idle' || activeMode !== desired) return
-        if (code === 'network' && activeMode === 'dictation' && dictatedText) {
-          // Keep the recognized question if the service disconnects before its end event.
+        if ((code === 'network' || code === 'no-speech') && activeMode === 'dictation' && dictatedText) {
+          // Keep the recognized question if the service fails before its end event.
           endUnresponsiveRecognition()
           return
         }
         failed = true
         if (code === 'no-speech') {
-          if (activeMode === 'dictation' && !fromWake) {
-            setError('没有听清，请再说一次。')
-            endUnresponsiveRecognition()
-          }
+          if (activeMode === 'dictation' && !fromWake && !stopRequested) setError('没有听清，请再说一次。')
+          waitForEnd()
+          return
+        }
+        // A browser may support one-shot dictation while rejecting continuous recognition.
+        if (code === 'service-not-allowed' && activeMode === 'wake' && continuousWake) {
+          continuousWake = false
+          waitForEnd()
           return
         }
         const retryLocal = local && (code === 'service-not-allowed' || code === 'language-not-supported' || code === 'network')
@@ -206,17 +225,15 @@ export function useBrowserVoice(callbacks: {
         if (!stopRequested && (retryLocal || retryManual || wakeDelay !== undefined)) {
           if (retryLocal) localFailed = true
           else if (retryManual) retriedDictation = true
-          else wakeNetworkRetries++
+          else {
+            wakeNetworkRetries++
+            if (activeMode === 'wake') continuousWake = false
+          }
           clearTimeout(limit)
           active = null
           setState('starting')
           try { recognition.abort() } catch { /* The failed service may already be closed. */ }
           restart = setTimeout(begin, retryLocal || retryManual ? 350 : wakeDelay)
-          return
-        }
-        // A browser may support one-shot dictation while rejecting continuous recognition.
-        if (code === 'service-not-allowed' && activeMode === 'wake' && continuousWake) {
-          continuousWake = false
           return
         }
         const messages: Record<string, string> = {
@@ -226,11 +243,18 @@ export function useBrowserVoice(callbacks: {
           network: '语音识别服务连接失败，请检查网络后重试。',
           'language-not-supported': '浏览器暂不支持中文语音识别，请使用文字输入。',
         }
-        disable(messages[code] ?? '语音识别暂不可用，请重试或使用文字输入。')
+        const error = message ?? messages[code] ?? '语音识别暂不可用，请重试或使用文字输入。'
+        if (code === 'network' && activeMode === 'dictation' && !fromWake) setError(error)
+        else disable(error)
         endUnresponsiveRecognition()
+      }
+      function waitForEnd(delay = 750) {
+        clearTimeout(limit)
+        limit = setTimeout(endUnresponsiveRecognition, delay)
       }
       function finishRecognition() {
         if (disposed || active !== recognition) return
+        clearTimeout(startup)
         clearTimeout(limit)
         active = null
         const completed = !suspended && !failed && desired === 'dictation' && activeMode === 'dictation'
@@ -262,17 +286,17 @@ export function useBrowserVoice(callbacks: {
         setState('starting')
         restart = setTimeout(begin, Math.max(keepWaiting ? 800 : 400, Math.min(400 * 2 ** fastEnds, 3000)))
       }
+      recognition.onerror = ({ error: code }) => failRecognition(code)
       recognition.onend = finishRecognition
+      startup = setTimeout(() => failRecognition('network', '浏览器未能启动语音识别，请重试。'), 12_000)
       try { recognition.start() } catch (error) {
-        active = null
-        clearTimeout(limit)
-        if (activeMode === 'wake' && continuousWake && error instanceof DOMException && error.name === 'NotSupportedError') {
-          continuousWake = false
-          begin()
-          return
+        if (error instanceof DOMException && error.name === 'NotSupportedError') {
+          failRecognition('service-not-allowed')
+        } else if (error instanceof DOMException && error.name === 'InvalidStateError') {
+          failRecognition('network')
+        } else {
+          failRecognition(error instanceof DOMException && error.name === 'NotAllowedError' ? 'not-allowed' : 'startup')
         }
-        disable('语音识别启动失败，请点击重试。')
-        setState('idle')
       }
     }
     const abortActive = () => {
@@ -285,6 +309,7 @@ export function useBrowserVoice(callbacks: {
       if (mode === 'wake' && desired === 'wake') return
       desired = mode
       setDictating(mode === 'dictation')
+      if (mode === 'dictation') handlers.current.onBegin(false)
       stopRequested = false
       retriedDictation = false
       awaitingWakeQuestion = false
@@ -338,12 +363,13 @@ export function useBrowserVoice(callbacks: {
       disposed = true
       clearTimeout(restart)
       clearTimeout(limit)
+      clearTimeout(startup)
       document.removeEventListener('visibilitychange', visibility)
       window.removeEventListener('pagehide', pageHide)
       window.removeEventListener('pageshow', visibility)
       if (active) {
-        active.onstart = active.onresult = active.onerror = active.onend = active.onspeechend = null
-        active.abort()
+        active.onstart = active.onresult = active.onerror = active.onend = active.onaudioend = active.onspeechend = null
+        try { active.abort() } catch { /* The service may already be closed. */ }
       }
       control.current = null
     }

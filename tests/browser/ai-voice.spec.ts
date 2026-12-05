@@ -331,6 +331,38 @@ test('unsupported continuous mode falls back to one-shot listening without disab
   await expect(page.locator('.k-ai-message.is-user')).toHaveText('你怎么少放油？')
 })
 
+test('wake recovers from a missing start event and an error without an end event', async ({ page }) => {
+  await page.clock.install()
+  await page.addInitScript({
+    content: mockSpeech.replace('this.onstart?.(); }', 'if (voice.starts > 1) this.onstart?.(); }'),
+  })
+  await page.goto('/app/#/discover')
+  await page.getByRole('button', { name: '打开 AI 小厨' }).click()
+  await page.getByRole('button', { name: '查看完整对话' }).click()
+  await page.getByRole('button', { name: '语音唤醒', exact: true }).click()
+  await expect.poll(() => starts(page)).toBe(1)
+  await page.clock.fastForward(12_000)
+  await page.clock.runFor(500)
+  await expect.poll(() => starts(page)).toBe(2)
+  expect(await page.evaluate(() => (window as any).__voice.instances.at(-1).continuous)).toBe(false)
+  await page.evaluate(() => (window as any).__voice.instances.at(-1).onerror?.({ error: 'no-speech' }))
+  await page.clock.runFor(2500)
+  await expect.poll(() => starts(page)).toBe(3)
+  await page.evaluate(() => (window as any).__voice.result(['小厨小厨，蒸几分钟？'], true))
+  await expect(page.locator('.k-ai-message.is-user')).toHaveText('你蒸几分钟？')
+  await expect(page.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
+})
+
+test('dictation submits recognized text when audio ends without a speech or session end event', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: '语音输入', exact: true }).click()
+  await result(page, '鸡蛋要煮几分钟？')
+  await page.evaluate(() => (window as any).__voice.instances.at(-1).onaudioend?.())
+  await expect(page.locator('.k-ai-message.is-user')).toHaveText('你鸡蛋要煮几分钟？')
+  await expect(page.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
+  await expect(page.getByRole('button', { name: '语音输入', exact: true })).toBeEnabled()
+})
+
 test.describe('first-visit microphone consent', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
 

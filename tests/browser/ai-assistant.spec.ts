@@ -287,9 +287,19 @@ test('whole recipe edits mark the original ingredient cells and steps in place',
   await expect(previous).toBeDisabled()
   await expect(next).toBeEnabled()
   await expect(review.getByRole('button', { name: '保存菜谱' })).toBeVisible()
-  await expect(page.getByRole('textbox', { name: '向 AI 小厨提问' })).toBeInViewport()
-  const buttonRows = await review.getByRole('button').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().y))
-  expect(new Set(buttonRows).size).toBe(1)
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect(page.getByRole('textbox', { name: '向 AI 小厨提问' })).toBeInViewport()
+    const row = (await review.boundingBox())!
+    const first = (await previous.boundingBox())!
+    for (const button of await review.getByRole('button').all()) {
+      await expect(button).toBeInViewport({ ratio: 1 })
+      const box = (await button.boundingBox())!
+      expect(box.x + box.width).toBeLessThan(row.x + row.width)
+      expect(box.y).toBeCloseTo(first.y, 0)
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.screenshot({ path: test.info().outputPath('capsule-review-mobile.png') })
   await next.click()
   await expect(previous).toBeEnabled()

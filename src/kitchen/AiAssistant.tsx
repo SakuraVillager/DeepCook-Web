@@ -558,7 +558,10 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
                 <button type="button" className="k-ai-wake-switch" disabled={!voice.supported} aria-label="语音唤醒" aria-pressed={voice.wakeEnabled} title="说「小厨小厨」即可唤醒" onClick={changeWake}>
                   <span className="k-ai-switch" aria-hidden="true" />语音唤醒
                 </button>
-                <button type="button" onClick={clear} disabled={!turns.length || saving !== undefined}>清空对话</button>
+                <button type="button" onClick={clear} disabled={!turns.length || saving !== undefined}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.6 9h6.8l.6-9M6.5 7v4m3-4v4" /></svg>
+                  清空对话
+                </button>
               </div>
               {!voice.supported && <small className="k-ai-no-voice">当前浏览器不支持语音，请使用文字输入。</small>}
               {(recipe || availableConstraints) && <fieldset className="k-ai-sharing" disabled={busy}>
@@ -617,10 +620,21 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
         {shownPreview && shownProposal && <div className={`k-ai-capsule-row${mode === 'review' ? ' is-visible' : ''}`} inert={mode !== 'review'} aria-hidden={mode !== 'review' || undefined}>
           <div>
             <div className="k-ai-review-actions" role="group" aria-label="查看菜谱修改">
-              <button type="button" disabled={changePosition.index === 0} onClick={() => visitChange(changePosition.index - 1)}>上一处修改</button>
-              <button type="button" disabled={changePosition.index + 1 >= changePosition.count} onClick={() => visitChange(changePosition.index + 1)}>下一处修改</button>
-              <button type="button" disabled={controlsDisabled || !ready} onClick={() => void saveRevision(shownPreview.id, shownProposal)}>{saving === shownPreview.id ? '保存中…' : '保存菜谱'}</button>
-              <button type="button" disabled={controlsDisabled} onClick={() => { setPreviewStatus(shownPreview.id, 'discarded'); setMode('capsule') }}>放弃</button>
+              <div className="k-ai-review-nav">
+                <button type="button" disabled={changePosition.index === 0} onClick={() => visitChange(changePosition.index - 1)}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10 4-4 4 4 4" /></svg>
+                  上一处修改
+                </button>
+                <button type="button" disabled={changePosition.index + 1 >= changePosition.count} onClick={() => visitChange(changePosition.index + 1)}>
+                  下一处修改
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg>
+                </button>
+              </div>
+              <button type="button" className="k-ai-review-save" disabled={controlsDisabled || !ready} onClick={() => void saveRevision(shownPreview.id, shownProposal)}>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3.5 8 3 3 6-6" /></svg>
+                {saving === shownPreview.id ? '保存中…' : '保存菜谱'}
+              </button>
+              <button type="button" className="k-ai-review-discard" disabled={controlsDisabled} onClick={() => { setPreviewStatus(shownPreview.id, 'discarded'); setMode('capsule') }}>放弃</button>
             </div>
           </div>
         </div>}
