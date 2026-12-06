@@ -44,6 +44,79 @@ async function accountForm(
 async function cloud(page: Page) {
   return (await page.request.get(API + '/account/data')).json()
 }
+
+test('小厨按菜谱详情推荐，按对话编号读写云端收藏', async ({ page }) => {
+  const username = 'tool_' + crypto.randomUUID().slice(0, 8)
+  const registered = await page.request.post(API + '/auth/register', {
+    headers: { Origin: 'http://127.0.0.1:4173' },
+    data: { username, password: PASSWORD, claimGuest: false },
+  })
+  expect(registered.ok()).toBe(true)
+  await open(page, '/recipe/braised-pork')
+  await expect(page.locator('main').getByRole('button', { name: '收藏这道菜', exact: true })).toBeEnabled()
+  await page.getByRole('button', { name: '打开 AI 小厨', exact: true }).click()
+  const input = page.getByRole('textbox', { name: '向 AI 小厨提问' })
+  const ask = async (text: string) => {
+    await input.fill(text)
+    await input.press('Enter')
+  }
+  const dialog = page.getByRole('dialog', { name: 'AI 小厨' })
+  const lastReply = dialog.locator('.k-ai-message.is-assistant').last()
+  const favorites = async () => (await cloud(page)).data.favorites
+
+  await ask('帮我收藏这道菜')
+  await expect(lastReply).toContainText('已收藏《红烧肉》')
+  await expect(page.locator('main').getByRole('button', { name: '已收藏', exact: true })).toBeVisible()
+  const firstSave = await favorites()
+  expect(firstSave).toEqual([{ recipeId: 'braised-pork', timestamp: expect.any(Number) }])
+  await ask('收藏这道菜')
+  await expect(lastReply).toContainText('已在收藏夹里')
+  expect(await favorites()).toEqual(firstSave)
+  await ask('收藏第二道')
+  await expect(lastReply).toContainText('你指的是哪道菜')
+  expect(await favorites()).toEqual(firstSave)
+
+  await ask('我最近有点高血压，想吃点少油少脂的菜')
+  await expect(lastReply).toContainText('核对了配料和步骤')
+  const results = dialog.getByRole('list', { name: '菜谱结果' })
+  await expect(results.getByRole('listitem')).toHaveCount(3)
+  await expect(results).toContainText(/钠.*(?:mg|暂无估算)/)
+  const second = (await results.getByRole('listitem').nth(1).locator('button > span').textContent())!.replace(/^2\. /, '')
+  await ask('第二道怎么做')
+  await expect(lastReply).toContainText(`《${second}》`)
+  await expect(lastReply).toContainText('材料')
+  await ask('把第二道加入我的收藏夹')
+  await expect(lastReply).toContainText(`已收藏《${second}》`)
+  expect(await favorites()).toHaveLength(2)
+  await ask('看看我的收藏')
+  await expect(lastReply).toContainText('收藏夹里找到 2 道菜')
+  const savedList = results.last()
+  await expect(savedList).toContainText(second)
+  await expect(savedList).toContainText('红烧肉')
+  await ask('取消收藏第一道')
+  await expect(lastReply).toContainText(`已取消收藏《${second}》`)
+  expect(await favorites()).toEqual(firstSave)
+
+  await page.route(API + '/account/data', async (route) => {
+    if (route.request().method() !== 'PUT') return route.fallback()
+    await route.fulfill({
+      status: 503,
+      headers: { 'Access-Control-Allow-Origin': 'http://127.0.0.1:4173', 'Access-Control-Allow-Credentials': 'true' },
+      json: { error: '收藏服务暂时不可用。' },
+    })
+  })
+  await ask('收藏第一道')
+  await expect(dialog.getByText('收藏服务暂时不可用。', { exact: true })).toBeVisible()
+  expect(await favorites()).toEqual(firstSave)
+  await page.unroute(API + '/account/data')
+
+  await dialog.getByRole('button', { name: '查看收藏夹', exact: true }).last().click()
+  await expect(page).toHaveURL(/#\/favorites$/)
+  await page.reload()
+  await expect(page.locator('main').getByRole('button', { name: '查看红烧肉' })).toBeVisible()
+  await expect(page.locator('main').getByRole('button', { name: `查看${second}`, exact: true })).toHaveCount(0)
+})
+
 async function photoFixture(page: Page) {
   return {
     name: 'avatar.png',

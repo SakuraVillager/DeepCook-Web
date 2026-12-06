@@ -12,7 +12,7 @@ import { Profile, Settings } from './Profile'
 import { RecipeView } from './RecipeView'
 import { Reader, type ReaderNavigation } from './Reader'
 import { readUser, updateUser } from './storage'
-import type { Recipe, UserData } from './types'
+import type { Recipe, SavedRecipe, UserData } from './types'
 import { Empty, Flip } from './ui'
 import { useAccount } from './useAccount'
 import { readCloudUser, saveCloudUser, userScope } from './account-api'
@@ -131,6 +131,7 @@ export default function KitchenApp() {
       setUser(data)
       setReady(true)
       setStorageError('')
+      return { data, cached: false }
     } catch (e) {
       if (
         generation !== userLoad.current ||
@@ -150,7 +151,7 @@ export default function KitchenApp() {
           setStorageError(
             '云端暂时无法连接，正在显示此账号的本机缓存；保存需要联网。',
           )
-          return
+          return { data: cached, cached: true }
         } catch {
           /* Preserve both remote and damaged local records. */
         }
@@ -196,7 +197,9 @@ export default function KitchenApp() {
           ? await saveCloudUser(accountId, transform)
           : await updateUser(transform)
         if (currentAccount.current !== accountId) return
+        ++userLoad.current
         setUser(next)
+        setReady(true)
         setStorageError('')
       } catch (e) {
         notify(
@@ -253,23 +256,30 @@ export default function KitchenApp() {
       delete document.documentElement.dataset.kitchenTheme
     }
   }, [user.preferences.theme])
-  const favorite = useCallback(
-    (recipe: Recipe) => {
-      const removed = user.favorites.find((f) => f.recipeId === recipe.id)
-      void commit((d) => {
+  const setFavorite = useCallback(
+    async (recipeId: string, saved: boolean) => {
+      const timestamp = Date.now()
+      let previous: SavedRecipe | undefined
+      await commit((d) => {
+        previous = d.favorites.find((entry) => entry.recipeId === recipeId)
+        if (Boolean(previous) === saved) return d
         return {
           ...d,
-          favorites: removed
-            ? d.favorites.filter((f) => f.recipeId !== recipe.id)
-            : [
-                { recipeId: recipe.id, timestamp: Date.now() },
-                ...d.favorites.filter((f) => f.recipeId !== recipe.id),
-              ],
+          favorites: saved
+            ? [{ recipeId, timestamp }, ...d.favorites]
+            : d.favorites.filter((entry) => entry.recipeId !== recipeId),
         }
       })
-        .then(() => {
-          if (removed) {
-            const saved = removed
+      return previous
+    },
+    [commit],
+  )
+  const favorite = useCallback(
+    (recipe: Recipe) => {
+      const saved = !user.favorites.some((entry) => entry.recipeId === recipe.id)
+      void setFavorite(recipe.id, saved)
+        .then((removed) => {
+          if (!saved && removed) {
             notify(
               '已取消收藏。',
               () =>
@@ -277,15 +287,15 @@ export default function KitchenApp() {
                   ...d,
                   favorites: [
                     ...d.favorites.filter((f) => f.recipeId !== recipe.id),
-                    saved,
+                    removed,
                   ].sort((a, b) => b.timestamp - a.timestamp),
                 })).catch(() => {}),
             )
-          } else notify('已收藏，留给下一次下厨。')
+          } else if (saved) notify('已收藏，留给下一次下厨。')
         })
         .catch(() => {})
     },
-    [commit, notify, user.favorites],
+    [commit, notify, setFavorite, user.favorites],
   )
   const [routePath, routeQuery = ''] = route.split('?')
   const [, page, rawId, rawStep] = routePath.split('/'),
@@ -381,9 +391,11 @@ export default function KitchenApp() {
         ready,
         interactive: introDone || authPage,
         commit,
+        refreshUser: loadUser,
         go,
         notify,
         favorite,
+        setFavorite,
         guard,
       }}
     >

@@ -7,7 +7,7 @@ export default defineConfig({
   testMatch: ['community-cloud.spec.ts', 'account-cloud.spec.ts', 'ai-assistant.spec.ts', 'ai-voice.spec.ts'],
   webServer: [
     {
-      command: 'python3 server/dev.py',
+      command: process.platform === 'win32' ? 'python server/dev.py' : 'python3 server/dev.py',
       url: 'http://127.0.0.1:4199/deepcook-api/v1/health',
       reuseExistingServer: false,
     },

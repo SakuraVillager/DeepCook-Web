@@ -1937,6 +1937,17 @@
 .k-ai-message.is-user { max-width: 95%; justify-self: end; }
 .k-ai-message.is-user p { padding: 7px 12px; border-radius: 16px 16px 4px 16px; background: var(--ai-text); color: var(--ai-surface); }
 .k-ai-message__name { display: block; margin-bottom: 3px; color: var(--ai-muted); font-size: 10px; }
+.k-ai-recipes { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.k-ai-recipes button, .k-ai-result-actions button {
+  border: 1px solid var(--ai-line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  text-align: start;
+}
+.k-ai-recipes button { display: grid; gap: 3px; width: 100%; font-size: 13px; overflow-wrap: anywhere; }
+.k-ai-recipes small { color: var(--ai-muted); font-size: 11px; line-height: 1.55; }
+.k-ai-result-actions button { font-size: 12px; }
+.k-ai-recipes button:hover, .k-ai-result-actions button:hover { background: var(--ai-line); }
 .k-ai-typing { display: flex; align-items: center; gap: 8px; min-height: 24px; color: var(--ai-muted); font-size: 12px; }
 .k-ai-typing i { width: 12px; height: 12px; flex: none; border: 1px solid #fffaf3; border-radius: 50%; background: #fffaf3; animation: ai-thinking-breathe 1.5s ease-in-out infinite; }
 @keyframes ai-thinking-breathe {

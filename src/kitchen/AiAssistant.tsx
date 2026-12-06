@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { BrandMark } from '../components/BrandMark'
 import type { Recipe } from './types'
 import { useBrowserVoice } from './useBrowserVoice'
@@ -9,6 +9,7 @@ import { endpoint, RequestError } from './api'
 import { accountPagePath } from './account-routes'
 import { askAi, constraintsForAi, fitsAiQuestion, QUESTION_LIMIT, recipeForAi, withAiRequestId, type AiMessage } from './ai-api'
 import { effectiveFoodProfile } from './food-recommendations'
+import { kitchenIndex, kitchenIntent, kitchenRecipeDetails, resolveKitchenRecipe, searchKitchenRecipes, type KitchenIntent, type RecipeChoice } from './ai-kitchen-tools'
 import { stageRecipeDraft } from './Editor'
 import type { ReaderNavigation } from './Reader'
 import { parseRecipeRevision, parseStepRevision, readRevisionReply, revisionContext, REVISION_LIMIT, type PageRevision, type RecipeRevision } from './ai-revision'
@@ -18,7 +19,10 @@ type RevisionTarget = { base: Recipe; original: Recipe; stepId?: string; replace
 type Review =
   | { type: 'preview'; proposal: RecipeRevision; status?: 'saved' | 'discarded' | 'replaced' }
   | { type: 'whole'; suggestion: string; decision?: 'yes' | 'no' }
-type Turn = { id: number; question: string; reply?: string; afterRevision?: string; revision?: RevisionTarget; review?: Review }
+type Turn = {
+  id: number; question: string; reply?: string; afterRevision?: string; revision?: RevisionTarget; review?: Review
+  choices?: RecipeChoice[]; detail?: RecipeChoice; favoritesLink?: boolean
+}
 type AssistantMode = 'floating' | 'capsule' | 'conversation' | 'review'
 
 function previewStatus(turn: Turn, recipes: Recipe[]) {
@@ -26,8 +30,8 @@ function previewStatus(turn: Turn, recipes: Recipe[]) {
   if (review?.type !== 'preview') return undefined
   return review.status ?? (recipes.some(({ id }) => id === review.proposal.recipe.id) ? 'saved' : undefined)
 }
-const recipeSuggestions = ['这道菜缺了材料怎么办？', '帮我解释一下做法']
-const generalSuggestions = ['一人份的晚饭怎么搭配？', '没有料酒可以用什么代替？']
+const recipeSuggestions = ['这道菜缺了材料怎么办？', '帮我解释一下做法', '收藏这道菜']
+const generalSuggestions = ['推荐几道少油少盐的菜', '看看我的收藏', '一人份的晚饭怎么搭配？', '没有料酒可以用什么代替？']
 const closeCommand = /^(?:(?:小厨){1,2}[\s，,、]*)?(?:请\s*)?(?:帮我\s*)?(?:关闭|关掉|退出)\s*(?:(?:AI\s*)?小厨|(?:聊天|对话)(?:框|窗口|页面)?)[\s。！？.!?]*$/iu
 const VOICE_CONSENT_KEY = 'deepcook-voice-consent'
 type VoiceConsent = 'unknown' | 'enabled' | 'declined'
@@ -74,7 +78,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   readerNavigation: { readonly current: ReaderNavigation | null }
   onPageRevision: (revision: PageRevision | undefined) => void
 }) {
-  const { interactive, account, user, go, commit, ready } = useKitchen()
+  const { interactive, account, user, catalog, go, commit, ready, refreshUser, setFavorite } = useKitchen()
   const accountId = account.expired ? undefined : account.account?.id
   const [consent, setConsent] = useState<VoiceConsent>(readVoiceConsent)
   const wakeAttempted = useRef(false)
@@ -82,6 +86,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   const [input, setInput] = useState('')
   const [turns, setTurns] = useState<Turn[]>([])
   const [busy, setBusy] = useState(false)
+  const [writingFavorite, setWritingFavorite] = useState(false)
   const [error, setError] = useState('')
   const [needsLogin, setNeedsLogin] = useState(false)
   const [partialReply, setPartialReply] = useState('')
@@ -94,6 +99,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   const [changePosition, setChangePosition] = useState({ index: 0, count: 0 })
   const counter = useRef(0)
   const active = useRef<AbortController | null>(null)
+  const index = useMemo(() => kitchenIndex([...catalog, ...user.recipes]), [catalog, user.recipes])
   const savingRevision = useRef<number | null>(null)
   const wholeContinuation = useRef<{ question: string; target: RevisionTarget } | null>(null)
   const history = useRef<{ context: string; messages: AiMessage[] }>({ context: '', messages: [] })
@@ -147,6 +153,8 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   const listening = voice.dictating
   const latestTurn = turns.at(-1)
   const latestId = latestTurn?.id
+  const lastChoices = turns.findLast((turn) => turn.choices !== undefined)?.choices?.map(({ id }) => id) ?? []
+  const toolRecipeId = recipe?.id ?? turns.findLast((turn) => turn.detail || turn.choices !== undefined)?.detail?.id
   const revisingRecipe = latestTurn?.revision?.original
   const floating = voiceBubble === null && mode === 'floating'
   const composerVisible = voiceBubble === null && !floating
@@ -269,6 +277,93 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
     setTurns((current) => current.map((turn) => turn.id === id ? update(turn) : turn))
   }
 
+  function beginTurn(question: string, fromVoice: boolean, fromWake: boolean, revision?: RevisionTarget) {
+    if (!fromVoice) voice.stopDictation()
+    const controller = new AbortController()
+    active.current = controller
+    setError('')
+    setNeedsLogin(false)
+    setPartialReply('')
+    const id = ++counter.current
+    if (!open || fromWake) {
+      setMode('conversation')
+      if (!fromWake) requestAnimationFrame(() => log.current?.focus({ preventScroll: true }))
+    }
+    setTurns((current) => [...current, { id, question, revision }].slice(-20))
+    if (!fromWake) setInput('')
+    setBusy(true)
+    return { id, controller }
+  }
+
+  function sendKitchen(question: string, intent: KitchenIntent, fromVoice: boolean, fromWake: boolean) {
+    const personal = intent.type === 'favorite' || intent.type === 'favorites'
+    if (personal && !accountId) {
+      setError(endpoint ? '登录后即可在小厨里查看或修改收藏。' : '当前没有配置账号同步服务。')
+      setNeedsLogin(Boolean(endpoint))
+      return false
+    }
+    const { id, controller } = beginTurn(question, fromVoice, fromWake)
+    const finish = (result: Partial<Turn>) => {
+      if (active.current === controller && !controller.signal.aborted) {
+        updateTurn(id, (turn) => ({ ...turn, ...result }))
+      }
+    }
+    const run = async () => {
+      if (intent.type === 'favorite' || intent.type === 'details') {
+        const dish = resolveKitchenRecipe(index, intent.target, toolRecipeId, lastChoices)
+        if (!dish) {
+          finish({ reply: '你指的是哪道菜？可以告诉我完整菜名，或说「第二道」这样的编号。' })
+          return
+        }
+        if (intent.type === 'details') {
+          finish({ reply: kitchenRecipeDetails(dish), detail: { id: dish.id, title: dish.title } })
+          return
+        }
+        if (!ready) throw new Error('收藏夹还在同步，请稍等后重试。')
+        setWritingFavorite(true)
+        const previous = await setFavorite(dish.id, intent.saved)
+        const reply = intent.saved
+          ? (previous ? `《${dish.title}》已在收藏夹里。` : `已收藏《${dish.title}》。`)
+          : (previous ? `已取消收藏《${dish.title}》。` : `《${dish.title}》当前未收藏。`)
+        finish({ reply, favoritesLink: true })
+        return
+      }
+      if (!catalog.length) throw new Error('菜谱目录暂不可用，请先回到找菜页重试。')
+      const refreshed = intent.type === 'favorites' ? await refreshUser() : undefined
+      if (controller.signal.aborted) return
+      if (intent.type === 'favorites' && !refreshed) throw new Error('暂时无法读取收藏夹，请重试。')
+      const currentUser = refreshed?.data ?? user
+      const currentIndex = refreshed ? kitchenIndex([...catalog, ...currentUser.recipes]) : index
+      const favoriteIds = intent.type === 'favorites' ? currentUser.favorites.map(({ recipeId }) => recipeId) : undefined
+      const profile = shareConstraints && (!accountId || ready || refreshed) ? effectiveFoodProfile(currentUser) : undefined
+      const { choices, total, isDietSearch } = searchKitchenRecipes(currentIndex, intent.search, profile, favoriteIds)
+      let reply: string
+      if (!choices.length) {
+        reply = intent.type === 'favorites' ? (favoriteIds?.length ? '收藏夹里没有找到符合条件的菜谱。' : '收藏夹还是空的。')
+          : '菜谱库里没有找到符合这些条件的菜。可以换个食材或放宽用时再试。'
+      } else if (intent.type === 'favorites') {
+        reply = `收藏夹里找到 ${total} 道菜${total > choices.length ? `，先列出 ${choices.length} 道` : ''}。`
+      } else {
+        reply = `我从菜谱库里挑了 ${choices.length} 道。`
+      }
+      if (choices.length && isDietSearch) reply += ' 我核对了配料和步骤，挑的是做法较清淡的候选。营养数值为估算，缺项保留为未知。'
+      if (refreshed?.cached) reply = `云端暂时不可用，以下是此账号上次同步的收藏。${reply}`
+      finish({ reply, choices, favoritesLink: intent.type === 'favorites' })
+    }
+    void run().catch((failure: unknown) => {
+      if (active.current !== controller || controller.signal.aborted) return
+      setError(failure instanceof Error ? failure.message : '小厨暂时无法完成这次操作，请重试。')
+      setNeedsLogin(failure instanceof RequestError && failure.status === 401)
+      setInput((value) => value || question)
+    }).finally(() => {
+      if (active.current !== controller) return
+      active.current = null
+      setWritingFavorite(false)
+      setBusy(false)
+    })
+    return true
+  }
+
   function send(text: string, fromVoice = false, fromWake = false, confirmedRevision?: RevisionTarget) {
     const submitted = text.trim()
     if (!fromVoice && closeByCommand(submitted, '')) return true
@@ -283,6 +378,12 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
     }
     const question = submitted.slice(0, QUESTION_LIMIT)
     if (!question || active.current) return false
+    const intent = confirmedRevision ? undefined : kitchenIntent(question)
+    if (intent?.type === 'details') {
+      if (/(?:查看|看一下|看看|第[一二三四五1-5])/.test(question) || resolveKitchenRecipe(index, intent.target, toolRecipeId, lastChoices)) {
+        return sendKitchen(question, intent, fromVoice, fromWake)
+      }
+    } else if (intent) return sendKitchen(question, intent, fromVoice, fromWake)
     if (!endpoint || !accountId) {
       setError(endpoint ? '登录后即可向小厨提问。' : '当前没有配置小厨的云端服务。')
       setNeedsLogin(Boolean(endpoint))
@@ -315,20 +416,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
       setError('这道菜谱内容太长，小厨无法一次生成完整修改。')
       return false
     }
-    if (!fromVoice) voice.stopDictation()
-    const controller = new AbortController()
-    active.current = controller
-    setError('')
-    setNeedsLogin(false)
-    setPartialReply('')
-    const id = ++counter.current
-    if (!open || fromWake) {
-      setMode('conversation')
-      if (!fromWake) requestAnimationFrame(() => log.current?.focus({ preventScroll: true }))
-    }
-    setTurns((current) => [...current, { id, question, revision: confirmedRevision }].slice(-20))
-    if (!fromWake) setInput('')
-    setBusy(true)
+    const { id, controller } = beginTurn(question, fromVoice, fromWake, confirmedRevision)
     let output = ''
     let legacyPatch = false
     let detectedRevision = Boolean(confirmedRevision)
@@ -411,7 +499,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
     if (!send(next.question, false, false, next.target)) setInput(next.question)
   })
   const clear = () => {
-    if (savingRevision.current !== null) return
+    if (savingRevision.current !== null || writingFavorite) return
     voice.stopDictation()
     const controller = active.current
     active.current = null
@@ -593,7 +681,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
                 <button type="button" className="k-ai-wake-switch" disabled={!voice.supported} aria-label="语音唤醒" aria-pressed={voice.wakeEnabled} title="说「小厨小厨」即可唤醒" onClick={changeWake}>
                   <span className="k-ai-switch" aria-hidden="true" />语音唤醒
                 </button>
-                <button type="button" onClick={clear} disabled={!turns.length || saving !== undefined}>
+                <button type="button" onClick={clear} disabled={!turns.length || saving !== undefined || writingFavorite}>
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.6 9h6.8l.6-9M6.5 7v4m3-4v4" /></svg>
                   清空对话
                 </button>
@@ -619,6 +707,18 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
                 <article className="k-ai-message is-user"><span className="sr-only">你</span><p>{turn.question}</p></article>
                 {reply ? <article className="k-ai-message is-assistant" aria-busy={generating || undefined}><span className="k-ai-message__name">小厨</span><p>{reply}</p></article>
                   : generating && !review && <div className="k-ai-typing" role="status"><i aria-hidden="true" />小厨思考中</div>}
+                {Boolean(turn.choices?.length) && <ol className="k-ai-recipes" aria-label="菜谱结果">
+                  {turn.choices?.map(({ id, title, summary }, index) => <li key={id}>
+                    <button type="button" onClick={() => go(`/recipe/${encodeURIComponent(id)}`)}>
+                      <span>{index + 1}. {title}</span>
+                      {summary && <small>{summary}</small>}
+                    </button>
+                  </li>)}
+                </ol>}
+                {(turn.detail || turn.favoritesLink) && <div className="k-ai-result-actions">
+                  {turn.detail && <button type="button" onClick={() => go(`/recipe/${encodeURIComponent(turn.detail!.id)}`)}>打开菜谱详情</button>}
+                  {turn.favoritesLink && <button type="button" onClick={() => go('/favorites')}>查看收藏夹</button>}
+                </div>}
                 {review?.type === 'whole' && !review.decision && <section className="k-ai-revision__prompt" aria-label="确认修改整道菜谱">
                   <p>退出分步阅读，修改整道菜谱吗？</p>
                   <div className="k-ai-revision__actions">
@@ -686,7 +786,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
             }}
           />
           <div className="k-ai-quick__actions">
-            {busy ? <button type="button" className="k-ai-quick__send" aria-label="停止回复" title="停止回复" onClick={stop}><span aria-hidden="true">■</span></button> :
+            {busy ? <button type="button" className="k-ai-quick__send" disabled={writingFavorite} aria-label={writingFavorite ? '正在同步收藏' : '停止回复'} title={writingFavorite ? '正在同步收藏' : '停止回复'} onClick={stop}><span aria-hidden="true">■</span></button> :
               <button type="submit" className="k-ai-quick__send" disabled={!input.trim()} aria-label="发送消息" title="发送消息"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button>}
             <button type="button" className={`k-ai-quick__mic${listening ? ' is-listening' : ''}`} disabled={!voice.supported || (busy && !listening)} aria-label={microphoneLabel} aria-pressed={listening} title={voice.supported ? microphoneLabel : '当前浏览器不支持语音输入'} onClick={() => listening ? voice.finishDictation() : voice.dictate()}>
               {listening ? <CloseIcon /> : <Microphone />}

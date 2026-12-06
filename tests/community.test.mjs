@@ -23,7 +23,7 @@ test('community uses persisted records without injecting ratings or posts and pr
     catalog,
   )
   assert.deepEqual(rated.ratings, [9])
-  assert.equal(content.nutrition, null)
+  assert.ok(content.nutrition.calories > 0)
   const eggs = catalog.find((recipe) => recipe.id === 'silky-eggs')
   const estimated = recipeCommunity(
     emptyCommunity(eggs.id),
@@ -32,17 +32,14 @@ test('community uses persisted records without injecting ratings or posts and pr
   ).nutrition
   assert.equal(estimated.calories, 339)
   assert.equal(estimated.basis, 'recipe')
-  assert.match(estimated.note, /大致估算/)
+  assert.equal(estimated.fat, 26.9)
 
   const other = catalog.find((r, i) => i >= 12 && !r.featured)
   assert.deepEqual(
     recipeCommunity(emptyCommunity(other.id), other, catalog).ratings,
     [],
   )
-  assert.equal(
-    recipeCommunity(emptyCommunity(other.id), other, catalog).nutrition,
-    null,
-  )
+  assert.ok(recipeCommunity(emptyCommunity(other.id), other, catalog).nutrition.calories > 0)
   const personal = { ...first, id: 'user-test', featured: true }
   assert.equal(
     recipeCommunity(emptyCommunity(personal.id), personal, catalog).nutrition,

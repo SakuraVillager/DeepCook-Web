@@ -1,9 +1,10 @@
 import type { Page } from '@playwright/test'
+import { emptyCommunity } from '../../src/kitchen/community'
 import { emptyUser } from '../../src/kitchen/domain'
 
 export const aiReply = '可以先少放一点调料，再尝味调整。'
 const account = { id: 'browser-ai-account', username: 'cook', name: '厨房朋友' }
-const url = /^http:\/\/127\.0\.0\.1:4199\/deepcook-api\/v1\/(auth\/session|account\/data|ai\/chat)$/
+const url = /^http:\/\/127\.0\.0\.1:4199\/deepcook-api\/v1\/(auth\/session|account\/data|ai\/chat|recipes\/[^/?]+)$/
 
 export async function mockAi(
   page: Page,
@@ -29,6 +30,14 @@ export async function mockAi(
       data.foodSetup.completed = true
       configureUser?.(data)
       await route.fulfill({ headers, json: { account, revision: 0, data } })
+    } else if (route.request().url().includes('/recipes/')) {
+      const recipeId = decodeURIComponent(new URL(route.request().url()).pathname.split('/').at(-1)!)
+      await route.fulfill({ headers, json: {
+        ...emptyCommunity(recipeId),
+        ratingCounts: Array<number>(10).fill(0),
+        postCounts: { comment: 0, submission: 0 },
+        cursors: { comment: null, submission: null },
+      } })
     } else {
       const { question } = route.request().postDataJSON()
       const { mode, text } = answer(question)
