@@ -28,6 +28,7 @@ function previewStatus(turn: Turn, recipes: Recipe[]) {
 }
 const recipeSuggestions = ['这道菜缺了材料怎么办？', '帮我解释一下做法']
 const generalSuggestions = ['一人份的晚饭怎么搭配？', '没有料酒可以用什么代替？']
+const closeCommand = /^(?:(?:小厨){1,2}[\s，,、]*)?(?:请\s*)?(?:帮我\s*)?(?:关闭|关掉|退出)\s*(?:(?:AI\s*)?小厨|(?:聊天|对话)(?:框|窗口|页面)?)[\s。！？.!?]*$/iu
 const VOICE_CONSENT_KEY = 'deepcook-voice-consent'
 type VoiceConsent = 'unknown' | 'enabled' | 'declined'
 function readVoiceConsent(): VoiceConsent {
@@ -127,6 +128,8 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
       else setInput(withDictation(text))
     },
     onFinish: (text, fromWake) => {
+      const draft = fromWake && !keepVoiceDraft.current ? undefined : dictationBase.current
+      if (closeByCommand(text, draft)) return
       if (fromWake) setVoiceBubble(null)
       if (!text) return
       const question = withDictation(text)
@@ -263,6 +266,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
 
   function send(text: string, fromVoice = false, fromWake = false, confirmedRevision?: RevisionTarget) {
     const submitted = text.trim()
+    if (!fromVoice && closeByCommand(submitted, '')) return true
     if (reading && recipe?.steps.length && !confirmedRevision && readerNavigation.current) {
       const command = /^([上下])一[页步]\s*[。！？.!?]*$/.exec(submitted)
       if (command) {
@@ -520,6 +524,12 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
     returnFocusToLauncher.current = true
     setVoiceBubble(null)
     setMode('floating')
+  }
+  function closeByCommand(text: string, draft?: string) {
+    if (!closeCommand.test(text.trim())) return false
+    if (draft !== undefined) setInput(draft)
+    closeAssistant()
+    return true
   }
   const errorNote = error && <div className="k-ai-voice-error" role="status">
     {error}{needsLogin && <button type="button" className="k-ai-login" onClick={signIn}>去登录</button>}

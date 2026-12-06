@@ -1833,8 +1833,8 @@
   bottom: 0;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: var(--ai-pill-size);
+  height: var(--ai-pill-size);
   border-radius: 50%;
   background: #000;
   color: #fff;
@@ -1851,6 +1851,7 @@
 .k-ai-launcher__mark svg { width: 100%; height: 100%; }
 .k-ai-capsule {
   --ai-surface: #16130d;
+  --ai-pill-size: 56px;
   --ai-max-height: min(680px, calc(100dvh - var(--ai-bottom) - 24px));
   --ai-limit-height: min(var(--ai-max-height), calc(var(--ai-view-height, 100dvh) - 68px));
   --ai-panel-width: min(var(--ai-width), calc(var(--ai-view-width, 100vw) - 36px));
@@ -1864,14 +1865,17 @@
   width: var(--ai-panel-width);
   max-height: var(--ai-limit-height);
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: calc(var(--ai-pill-size) / 2);
   background: var(--ai-surface);
   color: var(--ai-text);
   box-shadow: 0 12px 38px rgba(22,19,13,.24), inset 0 0 0 1px #fffaf321;
   transition: width var(--ai-motion), background-color var(--ai-motion);
 }
-.k-ai-capsule.is-floating { width: 56px; background: #000; }
-.k-ai-capsule.is-voice { width: min(var(--voice-width, 64px), var(--ai-panel-width)); }
+.k-ai-capsule.is-floating { width: var(--ai-pill-size); background: #000; }
+.k-ai-capsule.is-voice {
+  width: min(var(--voice-width, var(--ai-pill-size)), var(--ai-panel-width));
+  height: var(--ai-pill-size);
+}
 .k-ai-capsule:is(.is-floating, .is-voice) .k-ai-drag-grip { visibility: hidden; }
 .k-ai-drag-grip { position: absolute; z-index: 1; top: 0; left: 50%; transform: translateX(-50%); display: grid; place-items: center; width: 64px; height: 14px; touch-action: none; cursor: grab; }
 .k-ai-drag-grip::before { content: ''; width: 27px; height: 3px; border-radius: 8px; background: #fffbf460; }
@@ -1943,14 +1947,13 @@
   flex: none;
   align-items: center;
   min-width: var(--ai-panel-width);
-  min-height: 56px;
+  min-height: var(--ai-pill-size);
   gap: 6px;
   padding: 8px 10px;
   transition: min-height var(--ai-motion), opacity .16s ease .06s;
 }
 .k-ai-capsule.is-open .k-ai-quick { box-shadow: inset 0 1px var(--ai-line); padding-left: 18px; }
-.k-ai-quick[inert] { height: 56px; overflow: hidden; opacity: 0; transition-delay: 0s; }
-.k-ai-capsule.is-voice .k-ai-quick { min-height: 64px; }
+.k-ai-quick[inert] { height: var(--ai-pill-size); overflow: hidden; opacity: 0; transition-delay: 0s; }
 .k-ai-capsule-row { display: grid; flex: none; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--ai-motion), opacity .18s ease; }
 .k-ai-capsule-row.is-visible { grid-template-rows: 1fr; opacity: 1; }
 .k-ai-capsule-row > div { min-height: 0; overflow: hidden; }
@@ -2006,8 +2009,9 @@
 .k-ai-share-option input:disabled + .k-ai-share-option__check { opacity: .5; }
 .k-admin input[type="checkbox"] { accent-color: var(--ink); flex: none; width: 16px; height: 16px; margin: 0; }
 
-.k-ai-orb-row { position: absolute; inset: auto 0 0; height: 64px; }
-.k-ai-orb { display: flex; align-items: center; width: 100%; height: 64px; padding: 0 32px 0 14px; color: var(--ai-text); text-align: left; }
+.k-ai-orb-row { position: absolute; inset: auto 0 0; height: var(--ai-pill-size); }
+.k-ai-orb { display: flex; align-items: center; width: 100%; height: 100%; padding: 0 32px 0 14px; color: var(--ai-text); text-align: left; }
+.k-ai-orb:not(.has-text) { padding-inline: 8px 27px; }
 .k-ai-orb.is-listening:not(.has-text) .k-ai-orb__wave { animation: ai-orb-breathe 2.4s ease-in-out infinite; }
 .k-ai-orb__wave { display: flex; flex: none; align-items: center; justify-content: center; gap: 3px; width: 20px; height: 24px; }
 .k-ai-orb__wave i { display: block; width: 3px; height: 6px; border-radius: 3px; background: currentColor; }
@@ -2017,6 +2021,7 @@
 .k-ai-orb__text { min-width: 0; overflow: hidden; white-space: nowrap; font-size: 13px; line-height: 1.7; opacity: 0; transition: opacity .2s .15s, margin-left .3s; }
 .k-ai-orb.has-text .k-ai-orb__text { margin-left: 10px; opacity: 1; }
 .k-ai-orb-cancel { position: absolute; inset: 50% 3px auto auto; transform: translateY(-50%); display: grid; place-items: center; width: 30px; height: 34px; border-radius: 50%; color: #fffbf4; }
+.k-ai-orb:not(.has-text) + .k-ai-orb-cancel { right: 2px; width: 26px; }
 .k-ai-orb-cancel:hover { background: #fffaf324; }
 @keyframes ai-orb-breathe { 0%, 100% { transform: scale(.86); opacity: .65; } 50% { transform: scale(1.05); opacity: 1; } }
 @keyframes ai-orb-wave { from { height: 5px; opacity: .6; } to { height: 21px; opacity: 1; } }
