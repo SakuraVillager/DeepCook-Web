@@ -1919,6 +1919,7 @@
 [aria-pressed='true'] > .k-ai-switch::after { transform: translateX(9px); }
 .k-ai-recipe-context { margin: 0; padding: 7px 18px 0; color: var(--ai-muted); font-size: 11px; overflow-wrap: anywhere; }
 .k-ai-no-voice { display: block; margin-top: 4px; }
+.k-ai-no-voice .k-ai-login { color: inherit; text-decoration: underline; }
 
 .k-ai-turn, .k-ai-welcome { display: grid; gap: 12px; padding: 14px 18px; }
 .k-ai-turn + .k-ai-turn { border-top: 1px solid var(--ai-line); }

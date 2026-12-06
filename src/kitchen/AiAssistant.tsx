@@ -105,23 +105,32 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   const returnFocusToLauncher = useRef(false)
   const inputRef = useRef(input)
   const dictationBase = useRef('')
+  const keepVoiceDraft = useRef(false)
   const wakeSession = useRef(false)
   const voiceText = useRef<HTMLSpanElement>(null)
+  const open = mode === 'conversation'
+  const withDictation = (text: string) =>
+    [dictationBase.current, text].filter(Boolean).join(' ').slice(0, QUESTION_LIMIT)
   useLayoutEffect(() => { inputRef.current = input }, [input])
   const voice = useBrowserVoice({
     onBegin: (fromWake) => {
       wakeSession.current = fromWake
-      dictationBase.current = fromWake ? '' : inputRef.current
+      keepVoiceDraft.current = open
+      dictationBase.current = fromWake && !open ? '' : inputRef.current
     },
-    onWake: () => { setMode('floating'); setVoiceBubble('') },
+    onWake: () => {
+      if (!open) { setMode('floating'); setVoiceBubble('') }
+    },
     onTranscript: (text) => {
-      if (wakeSession.current) setVoiceBubble(text.slice(0, QUESTION_LIMIT))
-      else setInput((dictationBase.current + (dictationBase.current && text ? ' ' : '') + text).slice(0, 1000))
+      if (open) keepVoiceDraft.current = true
+      if (wakeSession.current && !keepVoiceDraft.current) setVoiceBubble(text.slice(0, QUESTION_LIMIT))
+      else setInput(withDictation(text))
     },
     onFinish: (text, fromWake) => {
       if (fromWake) setVoiceBubble(null)
       if (!text) return
-      const question = (dictationBase.current + (dictationBase.current ? ' ' : '') + text).slice(0, 1000)
+      const question = withDictation(text)
+      if (open || keepVoiceDraft.current) { setInput(question); return }
       if (!send(question, true, fromWake)) {
         setInput(question)
         setVoiceBubble(null)
@@ -133,10 +142,10 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   const latestTurn = turns.at(-1)
   const latestId = latestTurn?.id
   const revisingRecipe = latestTurn?.revision?.original
-  const open = mode === 'conversation'
   const floating = voiceBubble === null && mode === 'floating'
   const composerVisible = voiceBubble === null && !floating
   const position = useAssistantPosition(floating)
+  const microphoneLabel = listening ? (open || keepVoiceDraft.current ? '结束语音输入' : '结束语音并发送') : '语音输入'
 
   const chooseVoice = (enabled: boolean) => {
     const choice = enabled ? 'enabled' : 'declined'
@@ -413,7 +422,11 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
     setMode('capsule')
   }
   const openConversation = () => {
-    if (voiceBubble !== null) voice.stopDictation()
+    if (voiceBubble !== null) {
+      keepVoiceDraft.current = true
+      dictationBase.current = inputRef.current
+      setInput(withDictation(voiceBubble))
+    }
     setVoiceBubble(null)
     setMode('conversation')
     requestAnimationFrame(() => field.current?.focus({ preventScroll: true }))
@@ -511,16 +524,21 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   const errorNote = error && <div className="k-ai-voice-error" role="status">
     {error}{needsLogin && <button type="button" className="k-ai-login" onClick={signIn}>去登录</button>}
   </div>
+  const localVoiceAction = voice.offerLocal && <button type="button" className="k-ai-login" disabled={listening || busy}
+    onClick={() => voice.useLocalVoice(consent === 'enabled' || voice.wakeEnabled)}>使用本机语音（首次约 42 MB）</button>
+  const nativeVoiceAction = voice.localCapture && voice.nativeSupported && <button type="button" className="k-ai-login"
+    disabled={listening} onClick={voice.useNativeVoice}>切回系统语音</button>
   const voiceError = voice.error && <div className="k-ai-voice-error" role="status">
     {voice.error}{consent === 'enabled' && !voice.wakeEnabled && <button type="button" className="k-ai-login" onClick={() => chooseVoice(true)}>重新开启语音唤醒</button>}
+    {localVoiceAction}{!open && nativeVoiceAction}
   </div>
   const stop = () => active.current?.abort()
   const controlsDisabled = busy || saving !== undefined
 
   return <>
-    {interactive && voice.supported && consent === 'unknown' && <Modal title="开启语音唤醒" className="k-ai-consent" onClose={() => chooseVoice(false)}>
+    {interactive && voice.nativeSupported && consent === 'unknown' && <Modal title="开启语音唤醒" className="k-ai-consent" onClose={() => chooseVoice(false)}>
       <p>允许使用麦克风后，说「小厨小厨」即可唤出小厨，边看菜谱边提问。</p>
-      <p>仅在网页前台收听，可随时关闭。{voice.localCapture ? '录音在本机识别，首次使用会下载约 42 MB 的中文模型。' : '语音由浏览器识别，可能使用其在线服务。'}登录且获准使用小厨时，唤醒后说完的问题会自动发送给智谱。</p>
+      <p>仅在网页前台收听，可随时关闭。语音由浏览器识别，可能使用其在线服务。展开对话时，语音会留在输入框。通过悬浮球唤醒时，说完的问题会自动发送给小厨。</p>
       <div className="k-modal-actions"><button type="button" className="btn btn--ghost" onClick={() => chooseVoice(false)}>暂不开启</button><button type="button" className="btn" onClick={() => chooseVoice(true)}>授权麦克风并开启</button></div>
     </Modal>}
     <div className={`k-ai-dock${floating ? ' is-floating' : ''}`} ref={position.dock} data-side={position.side}>
@@ -564,7 +582,8 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
                   清空对话
                 </button>
               </div>
-              {!voice.supported && <small className="k-ai-no-voice">当前浏览器不支持语音，请使用文字输入。</small>}
+              {!voice.supported && <small className="k-ai-no-voice">当前浏览器不支持系统语音。{voice.offerLocal ? <> {localVoiceAction}</> : '请使用文字输入。'}</small>}
+              {nativeVoiceAction && <small className="k-ai-no-voice">{nativeVoiceAction}</small>}
               {(recipe || availableConstraints) && <fieldset className="k-ai-sharing" disabled={busy}>
                 {recipe && <ShareOption checked={shareRecipe} onChange={setShareRecipe} label="附带当前菜谱" />}
                 {availableConstraints && <ShareOption checked={shareConstraints} onChange={setShareConstraints} label="附带我的饮食偏好或限制" />}
@@ -653,7 +672,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
           <div className="k-ai-quick__actions">
             {busy ? <button type="button" className="k-ai-quick__send" aria-label="停止回复" title="停止回复" onClick={stop}><span aria-hidden="true">■</span></button> :
               <button type="submit" className="k-ai-quick__send" disabled={!input.trim()} aria-label="发送消息" title="发送消息"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button>}
-            <button type="button" className={`k-ai-quick__mic${listening ? ' is-listening' : ''}`} disabled={!voice.supported || (busy && !listening)} aria-label={listening ? '结束语音并发送' : '语音输入'} aria-pressed={listening} title={voice.supported ? listening ? '结束语音并发送' : '语音输入' : '当前浏览器不支持语音输入'} onClick={() => listening ? voice.finishDictation() : voice.dictate()}>
+            <button type="button" className={`k-ai-quick__mic${listening ? ' is-listening' : ''}`} disabled={!voice.supported || (busy && !listening)} aria-label={microphoneLabel} aria-pressed={listening} title={voice.supported ? microphoneLabel : '当前浏览器不支持语音输入'} onClick={() => listening ? voice.finishDictation() : voice.dictate()}>
               {listening ? <CloseIcon /> : <Microphone />}
             </button>
             <button type="button" className="k-ai-quick__close" aria-label="关闭小厨" title="关闭小厨" onClick={closeAssistant}><CloseIcon /></button>

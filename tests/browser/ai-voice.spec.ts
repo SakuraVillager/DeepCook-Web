@@ -40,23 +40,38 @@ async function result(page: Page, ...parts: string[]) {
 const input = (page: Page) => page.getByRole('textbox', { name: '向 AI 小厨提问' })
 const starts = (page: Page) => page.evaluate(() => (window as any).__voice.starts as number)
 
-test('browser dictation shows interim text and automatically sends once speech ends', async ({ page }) => {
+test('expanded chat keeps browser dictation editable until the user sends it', async ({ page }) => {
   await open(page)
   await input(page).fill('请问：')
   await page.getByRole('button', { name: '语音输入', exact: true }).click()
-  await expect(page.getByRole('button', { name: '结束语音并发送' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '结束语音输入', exact: true })).toBeVisible()
   await result(page, '番')
   await expect(input(page)).toHaveValue('请问： 番')
   await result(page, '番茄怎么切？')
   await expect(input(page)).toHaveValue('请问： 番茄怎么切？')
   await expect(page.locator('.k-ai-message')).toHaveCount(0)
   await page.evaluate(() => (window as any).__voice.speechEnd())
-  await expect(page.locator('.k-ai-message.is-user')).toHaveText('你请问： 番茄怎么切？')
-  await expect(page.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
   await expect(page.getByRole('button', { name: '语音输入', exact: true })).toBeVisible()
-  await expect(input(page)).toHaveValue('')
+  await expect(input(page)).toHaveValue('请问： 番茄怎么切？')
   await page.evaluate(() => (window as any).__voice.end())
-  await expect(page.locator('.k-ai-message.is-user')).toHaveCount(1)
+  await expect(page.locator('.k-ai-message')).toHaveCount(0)
+  await input(page).fill('番茄怎么去皮？')
+  await page.getByRole('button', { name: '发送消息' }).click()
+  await expect(page.locator('.k-ai-message.is-user')).toHaveText('你番茄怎么去皮？')
+  await expect(page.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
+})
+
+test('wake speech in the expanded chat appends to its draft without replacing the panel', async ({ page }) => {
+  await open(page)
+  await input(page).fill('请问：')
+  await page.getByRole('button', { name: '语音唤醒', exact: true }).click()
+  await result(page, '小厨小厨，可以少放盐吗？')
+  await expect(input(page)).toHaveValue('请问： 可以少放盐吗？')
+  await expect(page.getByRole('dialog', { name: 'AI 小厨' })).toBeVisible()
+  await expect(page.locator('.k-ai-orb')).toHaveCount(0)
+  await page.getByRole('button', { name: '结束语音输入', exact: true }).click()
+  await expect(input(page)).toHaveValue('请问： 可以少放盐吗？')
+  await expect(page.locator('.k-ai-message')).toHaveCount(0)
 })
 
 test('wake word becomes a breathing orb, expands with live text, then automatically sends and shows the reply', async ({ page }) => {
@@ -102,6 +117,7 @@ test('wake dictation keeps recognized text when the service reports a network er
   })
   await open(page)
   await page.getByRole('button', { name: '语音唤醒', exact: true }).click()
+  await page.getByRole('button', { name: '关闭小厨', exact: true }).click()
   await expect.poll(() => starts(page)).toBe(1)
   await result(page, '小厨小厨，可以少放盐吗？')
   await expect(page.locator('.k-ai-orb')).toContainText('可以少放盐吗？')
@@ -141,6 +157,7 @@ test('cancelling an orb or leaving the foreground never submits partial speech',
   await open(page)
   await input(page).fill('保留的文字草稿')
   await page.getByRole('button', { name: '语音唤醒', exact: true }).click()
+  await page.getByRole('button', { name: '关闭小厨', exact: true }).click()
   await result(page, '小厨小厨，想问但是还没说完')
   await expect(page.locator('.k-ai-orb')).toContainText('想问但是还没说完')
   await page.getByRole('button', { name: '取消语音对话' }).click()
@@ -149,6 +166,7 @@ test('cancelling an orb or leaving the foreground never submits partial speech',
   await page.getByRole('button', { name: '查看完整对话' }).click()
   await expect(input(page)).toHaveValue('保留的文字草稿')
   await expect(page.locator('.k-ai-message')).toHaveCount(0)
+  await page.getByRole('button', { name: '关闭小厨', exact: true }).click()
   await result(page, '小厨小厨，换一个还没说完的问题')
   await expect(page.locator('.k-ai-orb')).toBeVisible()
   await page.evaluate(() => {
@@ -212,25 +230,43 @@ test('unsupported browsers keep the conversation usable with disabled voice cont
   await page.getByRole('button', { name: '打开 AI 小厨' }).click()
   await page.getByRole('button', { name: '查看完整对话' }).click()
   await expect(page.getByRole('button', { name: '语音输入', exact: true })).toBeDisabled()
-  await expect(page.getByText('当前浏览器不支持语音，请使用文字输入。')).toBeVisible()
+  await expect(page.getByText('当前浏览器不支持系统语音。')).toBeVisible()
   await input(page).fill('测试文字输入')
   await page.getByRole('button', { name: '发送消息' }).click()
   await expect(page.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
 })
 
-test('Windows Edge uses direct microphone permission instead of the browser speech service', async ({ page }) => {
+test('Windows Edge uses browser speech by default and needs a click for local recognition', async ({ page }) => {
+  const downloads: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('vosk-model-small-cn')) downloads.push(request.url())
+  })
   await page.addInitScript({ content: mockSpeech + `
-    Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Windows NT 10.0) Edg/146.0' })
+    Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Windows NT 10.0) Edg/146.0' });
+    window.__localCapture = 0;
     navigator.mediaDevices.getUserMedia = async () => {
+      window.__localCapture++;
       throw new DOMException('Permission denied', 'NotAllowedError')
     };
   ` })
   await page.goto('/app/#/discover')
   await page.getByRole('button', { name: '打开 AI 小厨' }).click()
   await page.getByRole('button', { name: '语音输入', exact: true }).click()
+  await expect.poll(() => starts(page)).toBe(1)
+  await page.evaluate(() => (window as any).__voice.error('network'))
+  await expect.poll(() => starts(page)).toBe(2)
+  await page.evaluate(() => (window as any).__voice.error('network'))
+  const fallback = page.getByRole('button', { name: '使用本机语音（首次约 42 MB）' })
+  await expect(fallback).toBeVisible()
+  expect(await page.evaluate(() => (window as any).__localCapture)).toBe(0)
+  expect(downloads).toEqual([])
+  await fallback.click()
   await expect(page.locator('.k-ai-voice-error')).toContainText('麦克风权限未开启')
+  expect(await page.evaluate(() => (window as any).__localCapture)).toBe(1)
+  await page.getByRole('button', { name: '切回系统语音' }).click()
   await expect(page.getByRole('button', { name: '语音输入', exact: true })).toBeEnabled()
-  expect(await starts(page)).toBe(0)
+  await page.getByRole('button', { name: '语音输入', exact: true }).click()
+  await expect.poll(() => starts(page)).toBe(3)
 })
 
 test('capsule voice input streams into the compact field and sends after speaking', async ({ page }) => {
@@ -328,6 +364,7 @@ test('prefixed recognition accepts a wake word split between sessions and surviv
   await expect(page.locator('.k-ai-orb')).toHaveCount(0)
   await page.evaluate(() => (window as any).__voice.end())
   await expect.poll(() => starts(page)).toBe(3)
+  await page.getByRole('button', { name: '关闭小厨', exact: true }).click()
   await page.evaluate(() => (window as any).__voice.result(['小厨，鸡蛋要几个？'], true))
   await expect(page.getByRole('dialog', { name: 'AI 小厨' }).locator('.is-assistant')).toContainText(aiReply)
   await expect(page.locator('.k-ai-message.is-user')).toHaveText('你鸡蛋要几个？')
@@ -341,6 +378,7 @@ test('unsupported continuous mode falls back to one-shot listening without disab
   await expect.poll(() => starts(page)).toBe(2)
   expect(await page.evaluate(() => (window as any).__voice.instances.at(-1).continuous)).toBe(false)
   await expect(page.getByRole('button', { name: '语音唤醒', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: '关闭小厨', exact: true }).click()
   await page.evaluate(() => (window as any).__voice.result(['小厨小厨，怎么少放油？'], true))
   await expect(page.getByRole('dialog', { name: 'AI 小厨' }).locator('.is-assistant')).toContainText(aiReply)
   await expect(page.locator('.k-ai-message.is-user')).toHaveText('你怎么少放油？')
@@ -363,19 +401,20 @@ test('wake recovers from a missing start event and an error without an end event
   await page.evaluate(() => (window as any).__voice.instances.at(-1).onerror?.({ error: 'no-speech' }))
   await page.clock.runFor(2500)
   await expect.poll(() => starts(page)).toBe(3)
+  await page.getByRole('button', { name: '关闭小厨', exact: true }).click()
   await page.evaluate(() => (window as any).__voice.result(['小厨小厨，蒸几分钟？'], true))
   await expect(page.locator('.k-ai-message.is-user')).toHaveText('你蒸几分钟？')
   await expect(page.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
 })
 
-test('dictation submits recognized text when audio ends without a speech or session end event', async ({ page }) => {
+test('dictation keeps recognized text when only the audio end event arrives in expanded chat', async ({ page }) => {
   await open(page)
   await page.getByRole('button', { name: '语音输入', exact: true }).click()
   await result(page, '鸡蛋要煮几分钟？')
   await page.evaluate(() => (window as any).__voice.instances.at(-1).onaudioend?.())
-  await expect(page.locator('.k-ai-message.is-user')).toHaveText('你鸡蛋要煮几分钟？')
-  await expect(page.locator('.k-ai-message.is-assistant')).toContainText(aiReply)
   await expect(page.getByRole('button', { name: '语音输入', exact: true })).toBeEnabled()
+  await expect(input(page)).toHaveValue('鸡蛋要煮几分钟？')
+  await expect(page.locator('.k-ai-message')).toHaveCount(0)
 })
 
 test.describe('first-visit microphone consent', () => {

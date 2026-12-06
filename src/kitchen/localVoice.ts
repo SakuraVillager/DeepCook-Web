@@ -7,11 +7,8 @@ import type { Recognition } from './useBrowserVoice'
 const joinChinese = (text: string) => text.trim().replace(/(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu, '')
 const audioRunning = (audio: AudioContext) => audio.state === 'running'
 
-export function usesLocalVoice() {
-  const browser = navigator.userAgent
-  const appleMobile = /iPhone|iPad|iPod/.test(browser) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  const windowsEdge = /Windows/.test(browser) && /Edg\//.test(browser)
-  return (appleMobile || windowsEdge) && !!navigator.mediaDevices?.getUserMedia &&
+export function canUseLocalVoice() {
+  return !!navigator.mediaDevices?.getUserMedia &&
     typeof AudioContext !== 'undefined' && typeof AudioWorkletNode !== 'undefined' &&
     typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined'
 }

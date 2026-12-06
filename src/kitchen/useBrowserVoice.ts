@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createLocalVoice, usesLocalVoice } from './localVoice'
+import { canUseLocalVoice, createLocalVoice } from './localVoice'
 
 type Mode = 'idle' | 'wake' | 'dictation'
 type VoiceState = Mode | 'starting' | 'loading' | 'paused'
@@ -45,8 +45,11 @@ export function useBrowserVoice(callbacks: {
   onTranscript: (text: string) => void
   onFinish: (text: string, fromWake: boolean) => void
 }) {
-  const [localCapture] = useState(() => window.isSecureContext && usesLocalVoice())
-  const [supported] = useState(() => window.isSecureContext && (localCapture || !!speechConstructor()))
+  const [nativeSupported] = useState(() => window.isSecureContext && !!speechConstructor())
+  const [localSupported] = useState(() => window.isSecureContext && canUseLocalVoice())
+  const [localCapture, setLocalCapture] = useState(false)
+  const [offerLocal, setOfferLocal] = useState(false)
+  const supported = nativeSupported || localCapture
   const [state, setState] = useState<VoiceState>('idle')
   const [dictating, setDictating] = useState(false)
   const [wakeEnabled, setWakeEnabled] = useState(false)
@@ -54,14 +57,17 @@ export function useBrowserVoice(callbacks: {
   const wake = useRef(false)
   const handlers = useRef(callbacks)
   useLayoutEffect(() => { handlers.current = callbacks })
-  const control = useRef<{ request: (mode: Mode) => void; finish: () => void } | null>(null)
+  const control = useRef<{
+    request: (mode: Mode) => void
+    finish: () => void
+    selectSource: (useLocal: boolean, mode: Mode) => void
+  } | null>(null)
 
   useEffect(() => {
-    const Constructor = speechConstructor()
-    if (!supported) return
-    const engine = localCapture ? createLocalVoice() : undefined
-    const createRecognition = engine?.create ?? (Constructor && (() => new Constructor()))
-    if (!createRecognition) return
+    if (!nativeSupported && !localSupported) return
+    const Constructor = nativeSupported ? speechConstructor() : undefined
+    let fallbackEngine: ReturnType<typeof createLocalVoice> | undefined
+    let localSelected = false
     let desired: Mode = 'idle'
     let active: Recognition | null = null
     let activeMode: Mode = 'idle'
@@ -82,7 +88,7 @@ export function useBrowserVoice(callbacks: {
     let localReady = false
     let localFailed = false
     let requestStop: (() => void) | undefined
-    if (!engine && Constructor?.available) {
+    if (Constructor?.available) {
       void Promise.resolve().then(() => Constructor.available?.({ langs: ['zh-CN'], processLocally: true })).then((status) => {
         if (!disposed) localReady = status === 'available'
       }).catch(() => {})
@@ -101,6 +107,9 @@ export function useBrowserVoice(callbacks: {
     const begin = () => {
       clearTimeout(restart)
       if (disposed || active || suspended || desired === 'idle') return
+      const engine = localSelected ? fallbackEngine : undefined
+      const createRecognition = engine?.create ?? (Constructor && (() => new Constructor()))
+      if (!createRecognition) return
       if (awaitingWakeQuestion && Date.now() >= wakeDeadline) {
         awaitingWakeQuestion = false
         desired = wake.current ? 'wake' : 'idle'
@@ -262,6 +271,7 @@ export function useBrowserVoice(callbacks: {
           'local-interrupted': '麦克风连接中断，请点击重试。',
         }
         const error = message ?? messages[code] ?? '语音识别暂不可用，请重试或使用文字输入。'
+        setOfferLocal(!engine && (interrupted || code === 'service-not-allowed' || code === 'language-not-supported' || code === 'startup'))
         if (interrupted && activeMode === 'dictation' && !fromWake) setError(error)
         else disable(error)
         endUnresponsiveRecognition()
@@ -297,6 +307,7 @@ export function useBrowserVoice(callbacks: {
           fastEnds = 0
         }
         if (fastEnds >= 3 && !keepWaiting) {
+          if (!engine) setOfferLocal(true)
           disable('浏览器未能持续收听，语音唤醒已停止，可点击重新开启。')
           setState('idle')
           return
@@ -326,9 +337,9 @@ export function useBrowserVoice(callbacks: {
       try { outgoing.abort() } catch { outgoing.onend?.() }
       if (active === outgoing) limit = setTimeout(() => outgoing.onend?.(), 750)
     }
-    const request = (mode: Mode) => {
-      if (mode === 'wake' && desired === 'wake') return
-      if (mode !== 'idle' && !suspended) engine?.prepare()
+    const request = (mode: Mode, sourceChanged = false) => {
+      if (!sourceChanged && mode === 'wake' && desired === 'wake') return
+      if (mode !== 'idle' && !suspended && localSelected) fallbackEngine?.prepare()
       desired = mode
       setDictating(mode === 'dictation')
       if (mode === 'dictation') handlers.current.onBegin(false)
@@ -341,7 +352,8 @@ export function useBrowserVoice(callbacks: {
       clearTimeout(restart)
       clearTimeout(limit)
       if (active) {
-        if (activeMode !== mode || mode === 'idle') {
+        if (activeMode !== mode || mode === 'idle' || sourceChanged) {
+          if (sourceChanged) activeMode = 'idle'
           setState(mode === 'idle' ? 'idle' : 'starting')
           abortActive()
         }
@@ -367,6 +379,11 @@ export function useBrowserVoice(callbacks: {
     const pageHide = () => updateVisibility(true)
     control.current = {
       request,
+      selectSource: (useLocal, mode) => {
+        if (useLocal) fallbackEngine ??= createLocalVoice()
+        localSelected = useLocal
+        request(mode, true)
+      },
       finish: () => {
         if (desired !== 'dictation') return
         if (!active || activeMode !== 'dictation') {
@@ -393,26 +410,49 @@ export function useBrowserVoice(callbacks: {
         active.onstart = active.onresult = active.onerror = active.onend = active.onaudioend = active.onspeechend = null
         try { active.abort() } catch { /* The service may already be closed. */ }
       }
-      engine?.dispose()
+      fallbackEngine?.dispose()
       control.current = null
     }
-  }, [localCapture, supported])
+  }, [nativeSupported, localSupported])
+
+  const clearError = () => {
+    setError('')
+    setOfferLocal(false)
+  }
 
   const setWake = (enabled: boolean) => {
     if (!supported) return
     if (wake.current === enabled) return
     wake.current = enabled
     setWakeEnabled(wake.current)
-    setError('')
+    clearError()
     control.current?.request(wake.current ? 'wake' : 'idle')
   }
   const toggleWake = () => setWake(!wake.current)
   const dictate = () => {
     if (!supported) return
-    setError('')
+    clearError()
     control.current?.request('dictation')
+  }
+  const useLocalVoice = (resumeWake: boolean) => {
+    if (!localSupported || localCapture || !control.current) return
+    clearError()
+    wake.current = resumeWake
+    setWakeEnabled(resumeWake)
+    setLocalCapture(true)
+    control.current.selectSource(true, resumeWake ? 'wake' : 'dictation')
+  }
+  const useNativeVoice = () => {
+    if (!nativeSupported || !localCapture || !control.current) return
+    clearError()
+    setLocalCapture(false)
+    control.current.selectSource(false, wake.current ? 'wake' : 'idle')
   }
   const stopDictation = () => control.current?.request(wake.current ? 'wake' : 'idle')
   const finishDictation = () => control.current?.finish()
-  return { supported, localCapture, state, dictating, wakeEnabled, error, toggleWake, enableWake: () => setWake(true), disableWake: () => setWake(false), dictate, stopDictation, finishDictation }
+  return {
+    supported, nativeSupported, localCapture, offerLocal: localSupported && !localCapture && (offerLocal || !nativeSupported),
+    state, dictating, wakeEnabled, error, toggleWake, enableWake: () => setWake(true), disableWake: () => setWake(false),
+    dictate, stopDictation, finishDictation, useLocalVoice, useNativeVoice,
+  }
 }
