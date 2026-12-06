@@ -360,6 +360,68 @@ test('the capsule expands, drags and reopens at its saved position while the lau
   expect(1120 - (snapped.x + snapped.width)).toBeLessThan(60)
 })
 
+test('opening and closing stay anchored throughout the animation with a multiline draft', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => localStorage.setItem('deepcook-assistant-position', JSON.stringify({ center: .4, bottom: .64 })))
+  await page.goto('/app/#/recipe/braised-pork')
+  const shell = page.locator('#ai-assistant-panel')
+  await page.getByRole('button', { name: '打开 AI 小厨', exact: true }).click()
+  await expect(shell).toHaveCSS('width', '354px')
+  const input = page.getByRole('textbox', { name: '向 AI 小厨提问' })
+  const draft = '这一段草稿要保留，足够长才能在手机上换行。'.repeat(12)
+  await input.fill(draft)
+  await expect.poll(() => shell.evaluate((element) => element.offsetHeight)).toBeGreaterThan(80)
+  await expect.poll(() => shell.evaluate((element) =>
+    element.getBoundingClientRect().height - element.querySelector('form')!.getBoundingClientRect().height,
+  )).toBe(0)
+
+  async function capture(control: string) {
+    return shell.evaluate(async (element, control) => {
+      const measure = () => {
+        const { x, bottom, width, height } = element.getBoundingClientRect()
+        return { x, bottom, width, height, radius: getComputedStyle(element).borderRadius }
+      }
+      const before = measure()
+      element.querySelector<HTMLButtonElement>(control)!.click()
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+      const transitions = element.getAnimations().filter((animation): animation is CSSTransition =>
+        animation instanceof CSSTransition && ['width', 'height'].includes(animation.transitionProperty))
+      for (const transition of transitions) transition.pause()
+      await Promise.all(transitions.map((transition) => transition.ready))
+      const frames = [0, .25, .5, .75, 1].map((progress) => {
+        for (const transition of transitions) transition.currentTime = Number(transition.effect?.getTiming().duration) * progress
+        return measure()
+      })
+      for (const transition of transitions) transition.finish()
+      return { before, frames }
+    }, control)
+  }
+
+  const expanded = await capture('.k-ai-quick__history')
+  const collapsed = await capture('.k-ai-quick__history')
+  const closed = await capture('.k-ai-quick__close')
+  const reopened = await capture('.k-ai-launcher')
+  for (const { before, frames } of [expanded, collapsed, closed, reopened]) {
+    expect(frames[0]!.height).toBeCloseTo(before.height, 1)
+    expect(frames[0]!.width).toBeCloseTo(before.width, 1)
+    for (const frame of frames) {
+      expect(frame.x).toBeCloseTo(before.x, 1)
+      expect(frame.bottom).toBeCloseTo(before.bottom, 1)
+      expect(frame.radius).toBe(before.radius)
+    }
+    const halfway = frames[2]!
+    const end = frames[4]!
+    expect(halfway.height).toBeGreaterThan(Math.min(before.height, end.height) + 4)
+    expect(halfway.height).toBeLessThan(Math.max(before.height, end.height) - 4)
+  }
+  expect(closed.frames[2]!.width).toBeGreaterThan(56)
+  expect(closed.frames[2]!.width).toBeLessThan(354)
+  expect(closed.frames[4]!.width).toBe(56)
+  expect(reopened.frames[4]!.width).toBe(354)
+  await expect(input).toHaveValue(draft)
+})
+
 test('the same capsule opens and returns with a fixed corner radius, sharing recipe and food profile by default', async ({ page }) => {
   await mockAi(page, undefined, (data) => {
     data.foodSetup.profile.allergens = ['花生']

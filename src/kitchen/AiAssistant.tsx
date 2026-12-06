@@ -97,6 +97,9 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   const savingRevision = useRef<number | null>(null)
   const wholeContinuation = useRef<{ question: string; target: RevisionTarget } | null>(null)
   const history = useRef<{ context: string; messages: AiMessage[] }>({ context: '', messages: [] })
+  const panel = useRef<HTMLElement>(null)
+  const composer = useRef<HTMLFormElement>(null)
+  const measurePanel = useRef<(() => void) | null>(null)
   const log = useRef<HTMLDivElement>(null)
   const transcript = useRef<HTMLDivElement>(null)
   const followReply = useRef(true)
@@ -191,40 +194,6 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
     followReply.current = true
     if (open && scroller) scroller.scrollTop = scroller.scrollHeight
   }, [latestId, open])
-  useLayoutEffect(() => {
-    const scroller = log.current
-    const content = transcript.current
-    const panel = scroller?.parentElement
-    if (!scroller || !content || !panel) return
-    if (!open) {
-      scroller.style.setProperty('--transcript-height', '0px')
-      return
-    }
-    let frame = 0
-    let height = 0
-    const resize = () => {
-      const reserved = panel.offsetHeight - scroller.offsetHeight
-      const limit = Number.parseFloat(getComputedStyle(panel).maxHeight)
-      const measured = Math.min(content.offsetHeight, Math.max(0, limit - reserved))
-      if (height !== measured) {
-        height = measured
-        scroller.style.setProperty('--transcript-height', `${height}px`)
-      }
-      if (followReply.current) scroller.scrollTop = scroller.scrollHeight
-    }
-    resize()
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(resize)
-    })
-    observer.observe(content)
-    observer.observe(scroller)
-    observer.observe(panel)
-    return () => {
-      observer.disconnect()
-      cancelAnimationFrame(frame)
-    }
-  }, [open])
   const sendContext = recipe && shareRecipe ? recipeForAi(recipe, stepId) : undefined
   const availableConstraints = constraintsForAi(effectiveFoodProfile(user))
   const sharedConstraints = shareConstraints && availableConstraints ? availableConstraints : undefined
@@ -236,6 +205,42 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
   const shownPreview = previewsHere.find(({ id }) => id === selectedPreview) ?? previewsHere.at(-1)
   const shownProposal = shownPreview?.review?.type === 'preview' ? shownPreview.review.proposal : undefined
   const shownStep = shownPreview?.revision?.stepId
+  const recipeContextVisible = open && Boolean(revisingRecipe)
+  const noticesVisible = composerVisible && Boolean(error || voice.error)
+  const reviewVisible = mode === 'review' && Boolean(shownProposal)
+
+  useLayoutEffect(() => {
+    const shell = panel.current
+    const form = composer.current
+    const scroller = log.current
+    const content = transcript.current
+    if (!shell || !form || !scroller || !content) return
+    const rows = shell.querySelectorAll<HTMLElement>(':scope > .k-ai-capsule-row.is-visible > div > *')
+    // Measure the contents at their final width, independently of the shell's current size.
+    const parts = [form, ...rows]
+    if (open) parts.push(content)
+    let frame = 0
+    const resize = () => {
+      const height = `${parts.reduce((total, part) => total + part.getBoundingClientRect().height, 0)}px`
+      if (shell.style.getPropertyValue('--ai-content-height') !== height) shell.style.setProperty('--ai-content-height', height)
+      if (open && followReply.current) scroller.scrollTop = scroller.scrollHeight
+    }
+    measurePanel.current = resize
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(resize)
+    })
+    for (const part of parts) observer.observe(part)
+    if (open) observer.observe(scroller)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      measurePanel.current = null
+    }
+  }, [open, recipeContextVisible, noticesVisible, reviewVisible])
+  useLayoutEffect(() => { measurePanel.current?.() }, [
+    open, input, turns, partialReply, busy, recipeContextVisible, noticesVisible, reviewVisible,
+  ])
 
   useLayoutEffect(() => {
     onPageRevision(shownProposal ? { proposal: shownProposal, stepId: shownStep } : undefined)
@@ -555,6 +560,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
       {floating && voice.state === 'loading' && <span className="k-ai-loading-voice" role="status">正在准备本机语音…</span>}
       <section
         id="ai-assistant-panel"
+        ref={panel}
         className={`k-ai-capsule${open ? ' is-open' : ''}${floating ? ' is-floating' : ''}${voiceBubble !== null ? ' is-voice' : ''}`}
         style={voiceBubble ? { '--voice-width': `${Math.min(480, 92 + voiceBubble.length * 13)}px` } as CSSProperties : undefined}
         role={open ? 'dialog' : undefined}
@@ -641,13 +647,13 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
             })}
           </div>
         </div>
-        {revisingRecipe && <div className={`k-ai-capsule-row${open ? ' is-visible' : ''}`} inert={!open} aria-hidden={!open || undefined}>
+        {revisingRecipe && <div className={`k-ai-capsule-row${recipeContextVisible ? ' is-visible' : ''}`} inert={!recipeContextVisible} aria-hidden={!recipeContextVisible || undefined}>
           <div><p className="k-ai-recipe-context">正在翻阅「{revisingRecipe.title}」</p></div>
         </div>}
-        {(errorNote || voiceError) && <div className={`k-ai-capsule-row${composerVisible ? ' is-visible' : ''}`} inert={!composerVisible} aria-hidden={!composerVisible || undefined}>
+        {(errorNote || voiceError) && <div className={`k-ai-capsule-row${noticesVisible ? ' is-visible' : ''}`} inert={!noticesVisible} aria-hidden={!noticesVisible || undefined}>
           <div><div className="k-ai-capsule__notices">{errorNote}{voiceError}</div></div>
         </div>}
-        {shownPreview && shownProposal && <div className={`k-ai-capsule-row${mode === 'review' ? ' is-visible' : ''}`} inert={mode !== 'review'} aria-hidden={mode !== 'review' || undefined}>
+        {shownPreview && shownProposal && <div className={`k-ai-capsule-row${reviewVisible ? ' is-visible' : ''}`} inert={!reviewVisible} aria-hidden={!reviewVisible || undefined}>
           <div>
             <div className="k-ai-review-actions" role="group" aria-label="查看菜谱修改">
               <div className="k-ai-review-nav">
@@ -668,7 +674,7 @@ export function AiAssistant({ recipe, stepId, returnTo, reading, revisionControl
             </div>
           </div>
         </div>}
-        <form id="ai-quick-input" className="k-ai-quick" aria-label="小厨胶囊输入框" inert={!composerVisible} aria-hidden={!composerVisible || undefined} onSubmit={(event) => { event.preventDefault(); send(input) }}>
+        <form ref={composer} id="ai-quick-input" className="k-ai-quick" aria-label="小厨胶囊输入框" inert={!composerVisible} aria-hidden={!composerVisible || undefined} onSubmit={(event) => { event.preventDefault(); send(input) }}>
           <button type="button" className="k-ai-quick__history" aria-label={open ? '缩回胶囊' : '查看完整对话'}
             title={open ? '缩回胶囊' : '展开对话'} aria-expanded={open}
             onClick={open ? collapseConversation : openConversation}><Expand expanded={open} /></button>

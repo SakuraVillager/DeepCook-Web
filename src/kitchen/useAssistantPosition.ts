@@ -23,25 +23,12 @@ function viewport() {
   }
 }
 
-function position(element: HTMLElement, anchor: Anchor, morph: boolean) {
-  const view = viewport()
-  const edge = clamp(view.width * 0.03, 18, 48)
-  const right = view.width - edge - element.offsetWidth
-  const freeLeft = clamp(anchor.center * view.width - element.offsetWidth / 2, edge, right)
-  const snappedLeft = anchor.center < .5 ? edge : Math.max(edge, right)
-  const openWidth = Math.min(480, window.innerWidth - 2 * clamp(window.innerWidth * .03, 18, 48), view.width - 36)
-  // Follow the same width transition from its snapped edge to the remembered center.
-  const progress = morph ? clamp((element.offsetWidth - 56) / Math.max(1, openWidth - 56), 0, 1) : 1
-  const left = snappedLeft + (freeLeft - snappedLeft) * progress
-  const top = clamp(anchor.bottom * view.height - element.offsetHeight, 12, view.height - 12 - element.offsetHeight)
-  return { left: view.left + left, top: view.top + top }
-}
-
 function anchorFor(element: HTMLElement, left: number, top: number): Anchor {
   const view = viewport()
+  const { width, height } = element.getBoundingClientRect()
   return {
-    center: clamp((left - view.left + element.offsetWidth / 2) / view.width, 0, 1),
-    bottom: clamp((top - view.top + element.offsetHeight) / view.height, 0, 1),
+    center: clamp((left - view.left + width / 2) / view.width, 0, 1),
+    bottom: clamp((top - view.top + height) / view.height, 0, 1),
   }
 }
 
@@ -65,15 +52,33 @@ export function useAssistantPosition(floating: boolean) {
     if (!value) {
       element.style.removeProperty('left')
       element.style.removeProperty('top')
-      element.style.removeProperty('right')
-      element.style.removeProperty('bottom')
+      element.style.removeProperty('transform')
+      element.style.right = `calc(var(--ai-view-edge) + ${Math.max(0, window.innerWidth - view.left - view.width)}px)`
+      element.style.bottom = `calc(var(--ai-bottom) + ${Math.max(0, window.innerHeight - view.top - view.height)}px)`
       return
     }
-    const { left, top } = position(element, value, morph)
-    element.style.left = `${left}px`
-    element.style.top = `${top}px`
+    const edge = clamp(view.width * .03, 18, 48)
+    const bottom = clamp(value.bottom * view.height, 12, view.height - 12)
+    let left: number
+    let translateX = '0px'
+    if (morph) {
+      const ballWidth = Number.parseFloat(getComputedStyle(element).getPropertyValue('--ai-pill-size')) || 56
+      const panelWidth = Math.min(480, view.width - 2 * edge)
+      const ballLeft = value.center < .5 ? edge : Math.max(edge, view.width - edge - ballWidth)
+      const panelLeft = clamp(value.center * view.width - panelWidth / 2, edge, view.width - edge - panelWidth)
+      // A percentage translation uses the current width in the same frame as the CSS transition.
+      const slope = (panelLeft - ballLeft) / Math.max(1, panelWidth - ballWidth)
+      left = ballLeft - slope * ballWidth
+      translateX = `${slope * 100}%`
+    } else {
+      const { width } = element.getBoundingClientRect()
+      left = clamp(value.center * view.width - width / 2, edge, view.width - edge - width)
+    }
+    element.style.left = `${view.left + left}px`
+    element.style.top = `${view.top + bottom}px`
     element.style.right = 'auto'
     element.style.bottom = 'auto'
+    element.style.transform = `translate(${translateX}, max(-100%, ${12 - bottom}px))`
   }
 
   useLayoutEffect(() => {
@@ -81,18 +86,15 @@ export function useAssistantPosition(floating: boolean) {
     if (!element) return
     const update = () => place(drag.current?.moved ?? anchor, !drag.current?.moved)
     update()
-    const observer = new ResizeObserver(update)
-    observer.observe(element)
     window.addEventListener('resize', update)
     window.visualViewport?.addEventListener('resize', update)
     window.visualViewport?.addEventListener('scroll', update)
     return () => {
-      observer.disconnect()
       window.removeEventListener('resize', update)
       window.visualViewport?.removeEventListener('resize', update)
       window.visualViewport?.removeEventListener('scroll', update)
     }
-  }, [anchor, floating])
+  }, [anchor])
 
   function remember(next: Anchor) {
     setAnchor(next)
