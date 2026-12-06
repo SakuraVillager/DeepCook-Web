@@ -15,6 +15,7 @@ import uuid
 from PIL import Image, UnidentifiedImageError
 from errors import ApiError
 from account_data import empty_data, validate_data, PRIVATE_PHOTO
+from admin_changes import record_id, remove_photos, text
 from sessions import cookie_name, cookie_token, session_token_hash
 
 PREFIX = '/deepcook-api/v1'
@@ -94,16 +95,21 @@ class Accounts:
         self.db.execute('UPDATE photos SET owner=? WHERE owner=?', [owner,guest])
 
     @staticmethod
-    def credentials(username, password):
+    def username(username):
         if not isinstance(username, str) or not re.fullmatch(r'[a-zA-Z0-9_]{3,24}', username):
             raise ApiError(400, '用户名需为 3–24 位字母、数字或下划线。')
+        return username.lower()
+
+    @classmethod
+    def credentials(cls, username, password):
+        username = cls.username(username)
         if not isinstance(password, str) or not 6 <= len(password) <= 128:
             raise ApiError(400, '密码需为 6–128 个字符。')
         try:
             password.encode('utf-8')
         except UnicodeError:
             raise ApiError(400, '密码包含无法处理的字符。') from None
-        return username.lower(), password
+        return username, password
 
     def insert_account(self, username, password_hash, name):
         # The caller owns the write transaction.
@@ -131,6 +137,64 @@ class Accounts:
                 self.db.execute('ROLLBACK')
                 raise
         return {'id': account_id, 'username': username, 'displayName': display_name, 'createdAt': created_at}
+
+    def require_existing(self, account_id):
+        if account_id and not self.db.execute('SELECT 1 FROM accounts WHERE id=?', (account_id,)).fetchone():
+            raise ApiError(401, '账号已失效，请重新登录。')
+
+    def edit_account(self, environ):
+        self.app.limit(('admin', 'edit-account'), 20, 600)
+        body = self.app.body(environ, {'id', 'username', 'displayName', 'password'}, maximum=2048)
+        account_id = record_id(body['id'])
+        username = self.username(body['username'])
+        name = text(body['displayName'], 12) or username[:12]
+        password = body['password']
+        encoded = self.password(self.credentials(username, password)[1]) if password != '' else None
+        with self.lock:
+            self.db.execute('BEGIN IMMEDIATE')
+            try:
+                account = self.db.execute('SELECT owner FROM accounts WHERE id=?', (account_id,)).fetchone()
+                if not account:
+                    raise ApiError(404, '该账号不存在。')
+                self.db.execute('UPDATE accounts SET username=?,password_hash=COALESCE(?,password_hash) WHERE id=?',
+                                (username, encoded, account_id))
+                self.db.execute('UPDATE profiles SET display_name=? WHERE owner=?', (name, account[0]))
+                self.db.execute("""
+                    UPDATE account_data SET data=json_set(data,'$.profile.name',?), revision=revision+1
+                    WHERE account_id=? AND json_extract(data,'$.profile.name') IS NOT ?
+                """, (name, account_id, name))
+                if encoded:
+                    self.db.execute('DELETE FROM sessions WHERE account_id=?', (account_id,))
+                self.db.execute('COMMIT')
+            except sqlite3.IntegrityError:
+                self.db.execute('ROLLBACK')
+                raise ApiError(409, '这个用户名已被使用，请换一个。') from None
+            except Exception:
+                self.db.execute('ROLLBACK')
+                raise
+        return {'username': username, 'displayName': name, 'sessionsRevoked': bool(encoded)}
+
+    def delete_account(self, environ):
+        account_id = record_id(self.app.body(environ, {'id'}, maximum=2048)['id'])
+        with self.lock:
+            self.db.execute('BEGIN IMMEDIATE')
+            try:
+                account = self.db.execute('SELECT owner FROM accounts WHERE id=?', (account_id,)).fetchone()
+                if account:
+                    owner = account[0]
+                    remove_photos(self.db, 'owner', owner)
+                    for table in ('posts', 'ratings', 'profiles', 'account_media'):
+                        self.db.execute(f'DELETE FROM {table} WHERE owner=?', (owner,))
+                    for table in ('sessions', 'account_data', 'account_mutations'):
+                        self.db.execute(f'DELETE FROM {table} WHERE account_id=?', (account_id,))
+                    self.db.execute('DELETE FROM accounts WHERE id=?', (account_id,))
+                self.db.execute('COMMIT')
+            except Exception:
+                self.db.execute('ROLLBACK')
+                raise
+            self.app.prune()
+            self.prune()
+        return {'ok': True}
 
     def dispatch(self, environ):
         path, method = environ['PATH_INFO'].removeprefix(PREFIX), environ['REQUEST_METHOD']
@@ -165,7 +229,11 @@ class Accounts:
                 try:
                     if path == '/auth/register':
                         account_id, owner, _ = self.insert_account(username, encoded, name or username[:12])
-                    else: account_id, owner = existing['id'], existing['owner']
+                    else:
+                        account_id, owner = existing['id'], existing['owner']
+                        if not self.db.execute('SELECT 1 FROM accounts WHERE id=? AND username=? AND password_hash=?',
+                                               (account_id, username, existing['password_hash'])).fetchone():
+                            raise ApiError(401, '账号信息已变化，请重新登录。')
                     if body['claimGuest']: self.claim(owner, guest)
                     old_token = self.cookie_token(environ)
                     if old_token: self.db.execute('DELETE FROM sessions WHERE token_hash=?', [hashlib.sha256(old_token.encode()).hexdigest()])
@@ -209,12 +277,14 @@ class Accounts:
         if path == '/account/data' and method == 'GET':
             with self.lock:
                 row = self.db.execute('SELECT * FROM account_data WHERE account_id=?', [account['id']]).fetchone()
+                if not row: raise ApiError(401, '账号已失效，请重新登录。')
                 return {'revision': row['revision'], 'data': json.loads(row['data']), 'account': self.public(account)}
         if path == '/account/data' and method == 'PUT':
             body = self.app.body(environ, {'revision','data','mutationId'}, maximum=DATA_LIMIT)
             if type(body['revision']) is not int or body['revision'] < 0: raise ApiError(400, '同步版本无效。')
             if not isinstance(body['mutationId'], str) or not re.fullmatch(r'[a-f0-9-]{36}',body['mutationId']): raise ApiError(400, '保存标识无效。')
             with self.lock:
+                self.require_existing(account['id'])
                 if self.db.execute('SELECT 1 FROM account_mutations WHERE account_id=? AND id=?',[account['id'],body['mutationId']]).fetchone():
                     row=self.db.execute('SELECT * FROM account_data WHERE account_id=?',[account['id']]).fetchone()
                     return {'revision':row['revision'],'data':json.loads(row['data']),'account':self.public(account)}
@@ -258,6 +328,7 @@ class Accounts:
         except (ValueError,OSError,UnidentifiedImageError,Image.DecompressionBombError): raise ApiError(400, '请选择 1 MB 以内、最长边不超过 1200 的 JPEG 图片。') from None
         name = hashlib.sha256(normalized).hexdigest()+'.jpg'
         with self.lock:
+            self.require_existing(account['id'])
             self.prune()
             existing = self.db.execute('SELECT 1 FROM account_media WHERE owner=? AND file=?', [account['owner'],name]).fetchone()
             used,count = self.db.execute('SELECT COALESCE(SUM(size),0),COUNT(*) FROM account_media WHERE owner=?',[account['owner']]).fetchone()

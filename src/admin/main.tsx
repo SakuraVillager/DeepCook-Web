@@ -164,7 +164,7 @@ function Console() {
       {notice && <Notice type="alert">{notice}</Notice>}
       {page === 'database' && <Database request={request} />}
       {page === 'usage' && <Usage request={request} />}
-      {page === 'chat' && <DataGrid table={{ name: 'ai_chat_log', label: '聊天记录', source: 'ai' }} request={request} />}
+      {page === 'chat' && <DataGrid table={{ name: 'ai_chat_log', label: '聊天记录', source: 'ai', write: 'delete' }} request={request} />}
       {page === 'users' && <Users request={request} />}
     </main>
   </div>

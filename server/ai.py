@@ -377,10 +377,21 @@ class DailyQuota:
                 })
             return result
 
-    def update_account(self, account_id, enabled, limit):
+    def update_account(self, account_id, enabled, limit, *, operation='upsert'):
         if type(enabled) is not bool or type(limit) is not int or not 1 <= limit <= MAX_ACCOUNT_LIMIT:
             raise ApiError(400, f'每日对话次数须为 1–{MAX_ACCOUNT_LIMIT} 次。')
         with closing(sqlite3.connect(self.path, timeout=2)) as db, db:
+            if operation == 'create':
+                try:
+                    db.execute('INSERT INTO ai_account_access VALUES(?,?,?)', (account_id, enabled, limit))
+                except sqlite3.IntegrityError:
+                    raise ApiError(409, '该账号已有权限记录，请修改原记录。') from None
+                return
+            if operation == 'update':
+                changed = db.execute('UPDATE ai_account_access SET enabled=?,daily_limit=? WHERE account_id=?', (enabled, limit, account_id))
+                if changed.rowcount != 1:
+                    raise ApiError(404, '该账号的权限记录已不存在。')
+                return
             db.execute('''
                 INSERT INTO ai_account_access VALUES(?,?,?)
                 ON CONFLICT(account_id) DO UPDATE SET enabled=excluded.enabled, daily_limit=excluded.daily_limit

@@ -18,10 +18,10 @@ from datetime import datetime, timezone
 from PIL import Image, UnidentifiedImageError
 from errors import ApiError
 from accounts import Accounts
+from admin_changes import POST_ID, community_record, remove_photos
 from downloads import Downloads
 
 PREFIX = "/deepcook-api/v1"
-POST_ID = re.compile(r"post-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\Z")
 TOKEN = re.compile(r"Bearer ([a-f0-9]{64})\Z")
 PHOTO_FILE = re.compile(r"[a-f0-9]{64}\.jpg\Z")
 PHOTO_LIMIT = 1024 * 1024
@@ -104,7 +104,7 @@ class CommunityApp:
                     path.unlink(missing_ok=True)
             self.accounts.prune(orphan_scan=True)
 
-    def upload(self, environ, recipe, post_id, owner, attach=False):
+    def upload(self, environ, recipe, post_id, owner, attach=False, account_id=None):
         if not POST_ID.fullmatch(post_id): raise ApiError(400, '图片标识无效。')
         with self.lock:
             post = self.db.execute('SELECT * FROM posts WHERE id=?', [post_id]).fetchone()
@@ -122,7 +122,11 @@ class CommunityApp:
         except (ValueError, OSError): raise ApiError(400, '请选择 1 MB 以内的压缩 JPEG 照片。') from None
         source_hash = hashlib.sha256(raw).hexdigest()
         with self.lock:
+            self.accounts.require_existing(account_id)
             if previous and previous['source_hash'] == source_hash and (self.media / previous['file']).is_file():
+                # A concurrent moderation operation may have changed the post or attachment.
+                if self.db.execute('SELECT 1 FROM photos WHERE post_id=? AND file=? AND owner=?', (post_id, previous['file'], owner)).fetchone() is None:
+                    raise ApiError(409, '附图已经变更，请重新打开作业。')
                 if attach: self.db.execute('UPDATE photos SET published=1 WHERE post_id=?', [post_id])
                 elif not previous['published']: self.db.execute('UPDATE photos SET created_at=? WHERE post_id=?', [int(time.time()*1000), post_id])
                 return {'ok': True, 'photoUrl': f'{PREFIX}/photos/{previous["file"]}'}
@@ -145,6 +149,7 @@ class CommunityApp:
         name = hashlib.sha256(normalized).hexdigest() + '.jpg'
         with self.lock:
             # Recheck ownership after decoding, which runs outside the database lock.
+            self.accounts.require_existing(account_id)
             post = self.db.execute('SELECT * FROM posts WHERE id=?', [post_id]).fetchone()
             previous = self.db.execute('SELECT * FROM photos WHERE post_id=?', [post_id]).fetchone()
             if post and (post['owner'] != owner or post['recipe'] != recipe): raise ApiError(403, '作业不属于当前访客。')
@@ -250,11 +255,6 @@ class CommunityApp:
             if count >= limit:
                 raise ApiError(429, "操作太频繁，请稍后再试。")
 
-    def identity(self, environ, required=False):
-        account = self.accounts.current(environ)
-        if account: return account['owner']
-        return self.guest_identity(environ, required)
-
     def guest_identity(self, environ, required=False):
         header = environ.get("HTTP_AUTHORIZATION", "")
         match = TOKEN.fullmatch(header)
@@ -321,7 +321,16 @@ class CommunityApp:
                     or environ.get('HTTP_X_REAL_IP') or environ.get('HTTP_ORIGIN')
                     or not hmac.compare_digest(authorization, ('Bearer ' + self.provision_token).encode())):
                 raise ApiError(404, '接口不存在。')
-            return self.accounts.provision(environ)
+            action = environ.get('QUERY_STRING', '')
+            if not action:
+                return self.accounts.provision(environ)
+            if action == 'action=update':
+                return self.accounts.edit_account(environ)
+            if action == 'action=delete':
+                return self.accounts.delete_account(environ)
+            if action == 'action=records':
+                return community_record(self, self.body(environ, {'table', 'operation', 'key', 'values'}))
+            raise ApiError(404, '接口不存在。')
         match = re.fullmatch(re.escape(PREFIX) + r"/recipes/([a-z0-9-]{1,128})(?:/(rating|posts|uploads)(?:/(post-[a-f0-9-]+))?(?:/(photo))?)?", path)
         if not match:
             raise ApiError(404, "接口不存在。")
@@ -329,7 +338,9 @@ class CommunityApp:
         if recipe not in self.recipes:
             raise ApiError(404, "这道菜谱暂不支持公开交流。")
         writing = method != "GET"
-        owner = self.identity(environ, required=writing)
+        account = self.accounts.current(environ)
+        account_id = account['id'] if account else None
+        owner = account['owner'] if account else self.guest_identity(environ, required=writing)
         # The service binds only to loopback. OpenResty replaces this header.
         ip = environ.get("HTTP_X_REAL_IP", environ.get("REMOTE_ADDR", "local"))
         self.limit((ip, "read"), 600, 60)
@@ -340,11 +351,12 @@ class CommunityApp:
             self.limit((owner, "write"), 15, 60)
             self.limit((ip, "hour"), 120, 3600)
         if resource == 'uploads' and post_id and method == 'PUT' and not attachment:
-            return self.upload(environ, recipe, post_id, owner)
+            return self.upload(environ, recipe, post_id, owner, account_id=account_id)
         if resource == 'posts' and post_id and attachment == 'photo' and method == 'PUT':
-            return self.upload(environ, recipe, post_id, owner, attach=True)
+            return self.upload(environ, recipe, post_id, owner, attach=True, account_id=account_id)
         if resource == 'uploads' and post_id and method == 'DELETE' and not attachment:
             with self.lock:
+                self.accounts.require_existing(account_id)
                 row = self.db.execute('SELECT * FROM photos WHERE post_id=?', [post_id]).fetchone()
                 if row and (row['owner'] != owner or row['recipe'] != recipe): raise ApiError(403, '图片不属于当前访客。')
                 if row and not row['published']:
@@ -383,6 +395,7 @@ class CommunityApp:
             if method == "PUT" and (type(score) is not int or not 1 <= score <= 10):
                 raise ApiError(400, "评分必须为 1–10 分的整数。")
             with self.lock:
+                self.accounts.require_existing(account_id)
                 if method == "PUT":
                     self.db.execute("INSERT INTO ratings VALUES(?,?,?) ON CONFLICT(recipe,owner) DO UPDATE SET score=excluded.score", [recipe, owner, score])
                 else:
@@ -399,6 +412,7 @@ class CommunityApp:
             if not valid or type(body["submission"]) is not bool or type(wants_photo) is not bool or (wants_photo and not body['submission']) or not isinstance(body["id"], str) or not POST_ID.fullmatch(body["id"]):
                 raise ApiError(400, "内容不能为空，最多 2000 字。")
             with self.lock:
+                self.accounts.require_existing(account_id)
                 row = self.db.execute("SELECT * FROM posts WHERE id=?", [body["id"]]).fetchone()
                 photo = self.db.execute('SELECT * FROM photos WHERE post_id=?', [body['id']]).fetchone()
                 if row:
@@ -422,15 +436,14 @@ class CommunityApp:
             return {"ok": True, "id": body["id"]}
         if resource == "posts" and post_id and method == "DELETE":
             with self.lock:
+                self.accounts.require_existing(account_id)
                 row = self.db.execute("SELECT owner FROM posts WHERE id=? AND recipe=?", [post_id, recipe]).fetchone()
                 if row and row["owner"] != owner:
                     raise ApiError(403, "只能删除自己的评论或作业。")
                 self.db.execute('BEGIN IMMEDIATE')
                 try:
-                    photo = self.db.execute('SELECT * FROM photos WHERE post_id=? AND recipe=? AND owner=?', [post_id,recipe,owner]).fetchone()
-                    if photo:
-                        self.db.execute('INSERT OR IGNORE INTO photo_garbage VALUES(?)', [photo['file']])
-                        self.db.execute('DELETE FROM photos WHERE post_id=?', [post_id])
+                    if self.db.execute('SELECT 1 FROM photos WHERE post_id=? AND recipe=? AND owner=?', [post_id,recipe,owner]).fetchone():
+                        remove_photos(self.db, 'post_id', post_id)
                     self.db.execute("DELETE FROM posts WHERE id=? AND recipe=? AND owner=?", [post_id, recipe, owner])
                     self.db.execute('COMMIT')
                 except Exception: self.db.execute('ROLLBACK'); raise

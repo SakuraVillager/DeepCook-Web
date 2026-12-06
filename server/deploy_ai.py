@@ -22,7 +22,7 @@ if args.admin_build and not args.openresty_container:
     parser.error('--admin-build needs --openresty-container')
 
 folder = Path(__file__).resolve().parent
-files = ('ai.py', 'admin.py', 'provider.py', 'sessions.py', 'errors.py', 'deepcook-ai.service', 'nginx-ai.conf')
+files = ('ai.py', 'admin.py', 'admin_changes.py', 'provider.py', 'sessions.py', 'errors.py', 'deepcook-ai.service', 'nginx-ai.conf')
 payload = {name: base64.b64encode((folder / name).read_bytes()).decode('ascii') for name in files}
 frontend = {}
 if args.admin_build:
@@ -93,7 +93,7 @@ if admins:
     write(env, ('\n'.join(lines) + '\n').encode(), 0o600)
 
 root.mkdir(mode=0o755, exist_ok=True)
-for name in ('ai.py', 'admin.py', 'provider.py', 'sessions.py', 'errors.py'):
+for name in ('ai.py', 'admin.py', 'admin_changes.py', 'provider.py', 'sessions.py', 'errors.py'):
     write(root / name, base64.b64decode(files[name]))
 write(Path('/etc/systemd/system/deepcook-ai.service'), base64.b64decode(files['deepcook-ai.service']))
 run('systemd-analyze', 'verify', '/etc/systemd/system/deepcook-ai.service')

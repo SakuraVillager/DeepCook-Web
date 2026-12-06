@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { dateTime, number, type AdminRequest, type Cell, type Column, type RecordRow, type TableInfo, type TableRows } from './api'
 import { Drawer, Icon, Notice, PageButton, useAdminGet } from './ui'
+import { RecordEditor, type RecordOperation } from './RecordEditor'
 
 const groups = [['community', '社区数据库'], ['ai', 'AI 网关数据库']] as const
 const types: Record<Column['type'], string> = {
@@ -20,16 +21,21 @@ function display(column: Column, value: Cell) {
   }
 }
 
-function RecordDetail({ table, row, columns, onClose }: {
-  table: string; row: RecordRow; columns: Column[]; onClose: () => void
+function RecordDetail({ table, row, columns, onClose, onEdit, onDelete }: {
+  table: TableInfo; row: RecordRow; columns: Column[]; onClose: () => void; onEdit: () => void; onDelete: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   return <Drawer title="查看记录" onClose={onClose} dialogRef={dialog}>
-    <p className="detail-caption mono">{table}</p>
+    <p className="detail-caption mono">{table.name}</p>
     <dl className="record-details">{columns.map((column) => <div key={column.name}>
       <dt className="mono">{column.name}<small>{types[column.type]}</small></dt>
       <dd className={row[column.name] == null ? 'muted' : ''}>{display(column, row[column.name]) || '空字符串'}</dd>
     </div>)}</dl>
+    {table.write === 'accounts' && <a href="#users" className="button" onClick={onClose}>前往用户管理</a>}
+    {(table.write === 'records' || table.write === 'delete') && <div className="record-actions">
+      {table.write === 'records' && <button type="button" className="button button--primary" onClick={onEdit}>编辑记录</button>}
+      <button type="button" className="button button--danger" onClick={onDelete}>删除记录</button>
+    </div>}
   </Drawer>
 }
 
@@ -42,6 +48,8 @@ export function DataGrid({ table, request }: { table: TableInfo; request: AdminR
   const [size, setSize] = useState(25)
   const [view, setView] = useState<'data' | 'columns'>('data')
   const [row, setRow] = useState<RecordRow | null>(null)
+  const [operation, setOperation] = useState<RecordOperation>()
+  const [notice, setNotice] = useState('')
   const params = new URLSearchParams({ table: table.name, page: String(page), size: String(size), ...search })
   if (sort) {
     params.set('sort', sort.name)
@@ -55,7 +63,7 @@ export function DataGrid({ table, request }: { table: TableInfo; request: AdminR
     <div className="dataset-tabs">
       <button type="button" aria-pressed={view === 'data'} onClick={() => setView('data')}>数据</button>
       <button type="button" aria-pressed={view === 'columns'} onClick={() => setView('columns')}>字段</button>
-      <span className="badge dataset-mode">只读</span>
+      <span className="badge dataset-mode">{table.write === 'delete' ? '可删除' : table.write ? '可管理' : '只读'}</span>
       <button type="button" className="icon-button dataset-refresh" aria-label="刷新数据" title="刷新数据" onClick={refresh} disabled={loading}><Icon name="refresh" /></button>
     </div>
     {view === 'data' && <form className="data-filters" onSubmit={(event) => {
@@ -75,7 +83,14 @@ export function DataGrid({ table, request }: { table: TableInfo; request: AdminR
         setSearch({ q: '', column: '' })
         setPage(1)
       }}>清除</button>}
+      {table.write === 'records' && <button type="button" className="button button--primary" onClick={() => {
+        setRow(null)
+        setOperation('create')
+        setNotice('')
+      }}>新增记录</button>}
+      {table.write === 'accounts' && <a className="button" href="#users">前往用户管理</a>}
     </form>}
+    {notice && <Notice>{notice}</Notice>}
     {error && <Notice type="alert">{error}</Notice>}
     {loading && <Notice>正在加载表数据…</Notice>}
     {data && view === 'columns' && <div className="table-scroll">
@@ -113,7 +128,15 @@ export function DataGrid({ table, request }: { table: TableInfo; request: AdminR
         <div><PageButton direction="left" disabled={activePage <= 1} onClick={() => setPage(activePage - 1)} /><span>{activePage} / {maxPage}</span><PageButton direction="right" disabled={activePage >= maxPage} onClick={() => setPage(activePage + 1)} /></div>
       </div>
     </>}
-    {row && <RecordDetail table={table.name} row={row} columns={columns} onClose={() => setRow(null)} />}
+    {row && !operation && <RecordDetail table={table} row={row} columns={columns} onClose={() => setRow(null)}
+      onEdit={() => setOperation('update')} onDelete={() => setOperation('delete')} />}
+    {operation && <RecordEditor request={request} table={table} row={row ?? undefined} operation={operation}
+      onClose={() => setOperation(undefined)} onDone={() => {
+        setNotice(operation === 'delete' ? '记录已删除。' : '记录已保存。')
+        setRow(null)
+        setOperation(undefined)
+        refresh()
+      }} />}
   </section>
 }
 

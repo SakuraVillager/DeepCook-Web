@@ -1,4 +1,4 @@
-"""Independent admin authentication and read-only projections of DeepCook's databases."""
+"""Independent admin authentication, data browsing and validated management."""
 from collections import OrderedDict
 from contextlib import closing
 from http.client import HTTPConnection, HTTPException
@@ -14,28 +14,30 @@ import sqlite3
 import time
 
 from errors import ApiError
+from admin_changes import AI_TABLES, COMMUNITY_TABLES, USAGE_FIELDS, day_key, rating_key, record_id, record_request, shape, usage_values
 from sessions import cookie_token, session_token_hash
 
 ADMIN_PATH = '/deepcook-api/v1/ai/admin'
 ENDPOINTS = frozenset(ADMIN_PATH + suffix for suffix in (
-    '', '/access', '/login', '/logout', '/users', '/users/create', '/settings', '/provider', '/provider/check', '/database', '/database/rows',
+    '', '/access', '/login', '/logout', '/users', '/users/create', '/users/update', '/users/delete',
+    '/settings', '/provider', '/provider/check', '/database', '/database/rows',
 ))
 SESSION_SECONDS = 8 * 60 * 60
 USERNAME = re.compile(r'[a-zA-Z0-9_]{3,24}')
 DUMMY_PASSWORD = 'pbkdf2_sha256$600000$' + '00' * 16 + '$' + '00' * 32
 
-# Each browser table explicitly projects operational data. Credentials, token
-# hashes, guest ownership identifiers and private recipe bodies are excluded.
+# Each browser table explicitly projects operational data.
 TABLES = {
     'accounts': ('community', '用户账号', '''
         SELECT a.id,a.username,p.display_name,a.created_at FROM accounts a
         LEFT JOIN profiles p ON a.owner=p.owner
     ''', ('id:text', 'username:text', 'display_name:text', 'created_at:seconds'), 'username', 'id'),
     'ratings': ('community', '评分', '''
-        SELECT r.recipe,COALESCE(a.username,p.display_name) AS author,r.score
+        SELECT r.recipe,COALESCE(a.username,p.display_name) AS author,r.score,
+            admin_rating_key(r.recipe,r.owner) AS record_key
         FROM ratings r LEFT JOIN accounts a ON r.owner=a.owner
         LEFT JOIN profiles p ON r.owner=p.owner
-    ''', ('recipe:text', 'author:text', 'score:integer'), 'recipe', 'author'),
+    ''', ('recipe:text', 'author:text', 'score:integer'), 'recipe', 'record_key'),
     'posts': ('community', '评论与作业', '''
         SELECT t.id,t.recipe,COALESCE(a.username,p.display_name) AS author,
             CASE t.submission WHEN 1 THEN '作业' ELSE '评论' END AS kind,t.body,t.created_at
@@ -80,12 +82,12 @@ def query_params(environ):
     return {key: values[0] for key, values in pairs.items()}
 
 
-def read_body(environ, fields):
+def read_body(environ, fields, maximum=2048):
     if environ.get('CONTENT_TYPE', '').partition(';')[0].strip().lower() != 'application/json':
         raise ApiError(415, '请求格式不正确。')
     try:
         length = int(environ.get('CONTENT_LENGTH') or '0')
-        data = json.loads(environ['wsgi.input'].read(length)) if 0 < length <= 2048 else None
+        data = json.loads(environ['wsgi.input'].read(length)) if 0 < length <= maximum else None
     except (ValueError, RecursionError):
         data = None
     if not isinstance(data, dict) or data.keys() != fields:
@@ -100,13 +102,17 @@ def text_param(params, key, limit):
     return value
 
 
-def table_rows(db, params, quota_path):
+def table_rows(db, params, quota_path, provision_token=None):
     name = params.get('table')
     if name not in TABLES:
         raise ApiError(404, '找不到这张数据表。')
     source, _, select, fields, default_sort, tie_breaker = TABLES[name]
     columns = tuple(tuple(field.split(':', 1)) for field in fields)
     names = [column for column, _ in columns]
+    row_names = [*names, 'record_key'] if name == 'ratings' else names
+    if name == 'ratings':
+        db.create_function('admin_rating_key', 2, lambda recipe, owner: rating_key(provision_token, recipe, owner) if provision_token else None,
+                           deterministic=True)
     search = text_param(params, 'q', 120)
     field = params.get('column')
     sort = params.get('sort', default_sort)
@@ -134,7 +140,7 @@ def table_rows(db, params, quota_path):
             'table': name, 'page': current, 'total': count, 'size': size,
             'sort': sort, 'direction': direction,
             'columns': [{'name': key, 'type': kind} for key, kind in columns],
-            'rows': [dict(zip(names, row)) for row in rows],
+            'rows': [dict(zip(row_names, row)) for row in rows],
         }
 
     if source == 'community':
@@ -262,15 +268,15 @@ class AdminConsole:
         users = self.quota.account_access((row[0], row[1]) for row in selected)
         for user, row in zip(users, selected):
             user.update(displayName=row[2], createdAt=row[3], activeSessions=row[4], administrator=row[0] in self.admins)
-        return {'users': users, 'next': rows[29][1] if len(rows) > 30 else None}
+        return {'users': users, 'next': rows[29][1] if len(rows) > 30 else None, 'canManage': bool(self.provision_token)}
 
-    def create_user(self, environ):
+    def community_write(self, data, action=''):
         if not self.provision_token:
-            raise ApiError(503, '添加用户服务尚未配置。')
-        data = read_body(environ, {'username', 'password'})
+            raise ApiError(503, '社区管理服务尚未配置。')
+        path = '/internal/admin/accounts' + ('?action=' + action if action else '')
         try:
             with closing(HTTPConnection('127.0.0.1', 8391, timeout=6)) as connection:
-                connection.request('POST', '/internal/admin/accounts', json.dumps(data), {
+                connection.request('POST', path, json.dumps(data, ensure_ascii=False).encode(), {
                     'Content-Type': 'application/json',
                     'Authorization': 'Bearer ' + self.provision_token,
                 })
@@ -278,13 +284,82 @@ class AdminConsole:
                     status = response.status
                     result = json.loads(response.read(4096))
         except (OSError, HTTPException, ValueError):
-            raise ApiError(503, '暂时无法确认账号是否已创建，请刷新用户列表后再试。') from None
-        if status in (400, 409, 429) and isinstance(result, dict) and isinstance(result.get('error'), str):
+            raise ApiError(503, '暂时无法确认操作结果，请先刷新列表。') from None
+        if status in (400, 404, 405, 409, 429) and isinstance(result, dict) and isinstance(result.get('error'), str):
             raise ApiError(status, result['error'])
-        if status != 200 or not isinstance(result, dict) or not all(field in result for field in ('id', 'username', 'displayName', 'createdAt')):
-            raise ApiError(503, '暂时无法创建账号，请稍后再试。')
+        if status != 200 or not isinstance(result, dict):
+            raise ApiError(503, '社区管理服务暂不可用，请稍后再试。')
+        return result
+
+    def create_user(self, environ):
+        result = self.community_write(read_body(environ, {'username', 'password'}))
+        if not all(field in result for field in ('id', 'username', 'displayName', 'createdAt')):
+            raise ApiError(503, '暂时无法确认账号是否已创建，请刷新列表。')
         access = self.quota.account_access([(result['id'], result['username'])])[0]
         return {**result, **access, 'administrator': False, 'activeSessions': 0}
+
+    def delete_user(self, environ):
+        data = read_body(environ, {'id'})
+        account_id = record_id(data['id'])
+        if account_id in self.admins:
+            raise ApiError(403, '管理员账号受保护。')
+        self.community_write(data, 'delete')
+        with closing(self.connect()) as store, store:
+            store.execute('DELETE FROM ai_account_access WHERE account_id=?', (account_id,))
+            store.execute('DELETE FROM chat_quota WHERE bucket=?', ('account:' + account_id,))
+            store.execute('DELETE FROM admin_sessions WHERE account_id=?', (account_id,))
+        return {'ok': True}
+
+    def write_record(self, db, environ):
+        data = read_body(environ, {'table', 'operation', 'key', 'values'}, maximum=12288)
+        table, operation, key, values = record_request(data)
+        if table in COMMUNITY_TABLES:
+            return self.community_write(data, 'records')
+        if table == 'ai_account_access':
+            if operation == 'delete':
+                account_id = record_id(shape(key, 'account_id')['account_id'])
+                with closing(self.connect()) as store, store:
+                    changed = store.execute('DELETE FROM ai_account_access WHERE account_id=?', (account_id,))
+                    if changed.rowcount != 1:
+                        raise ApiError(404, '该权限记录已不存在。')
+            else:
+                if operation == 'create':
+                    account_id = record_id(shape(values, 'account_id', 'enabled', 'daily_limit')['account_id'])
+                else:
+                    account_id = record_id(shape(key, 'account_id')['account_id'])
+                    shape(values, 'enabled', 'daily_limit')
+                if not db.execute('SELECT 1 FROM accounts WHERE id=?', (account_id,)).fetchone():
+                    raise ApiError(404, '该账号不存在。')
+                self.quota.update_account(account_id, values['enabled'], values['daily_limit'], operation=operation)
+        elif table == 'ai_daily_usage':
+            with closing(self.connect()) as store, store:
+                if operation == 'create':
+                    shape(values, 'day', *USAGE_FIELDS)
+                    try:
+                        columns = ','.join(USAGE_FIELDS)
+                        store.execute(f'INSERT INTO ai_daily_usage(day,{columns}) VALUES(?,?,?,?,?,?,?,?)',
+                                      (day_key(values['day']), *usage_values(values)))
+                    except sqlite3.IntegrityError:
+                        raise ApiError(409, '这一天已有用量记录，请编辑已有记录。') from None
+                else:
+                    day = day_key(shape(key, 'day')['day'])
+                    if operation == 'delete':
+                        changed = store.execute('DELETE FROM ai_daily_usage WHERE day=?', (day,))
+                    else:
+                        shape(values, *USAGE_FIELDS)
+                        assignments = ','.join(f'{field}=?' for field in USAGE_FIELDS)
+                        changed = store.execute(f'UPDATE ai_daily_usage SET {assignments} WHERE day=?', (*usage_values(values), day))
+                    if changed.rowcount != 1:
+                        raise ApiError(404, '该日期的用量记录已不存在。')
+        elif table == 'ai_chat_log' and operation == 'delete':
+            log_id = record_id(shape(key, 'id')['id'])
+            with closing(self.connect()) as store, store:
+                changed = store.execute('DELETE FROM ai_chat_log WHERE id=?', (log_id,))
+                if changed.rowcount != 1:
+                    raise ApiError(404, '这条聊天记录已不存在。')
+        else:
+            raise ApiError(405, '这张表不支持这个操作。')
+        return {'ok': True}
 
     def dispatch(self, db, environ, path, headers, providers, verify_provider):
         method = environ['REQUEST_METHOD']
@@ -302,14 +377,24 @@ class AdminConsole:
             return {'username': username}
         if path == ADMIN_PATH + '/database' and method == 'GET':
             return {'tables': [
-                {'name': key, 'source': definition[0], 'label': definition[1]} for key, definition in TABLES.items()
+                {'name': key, 'source': definition[0], 'label': definition[1],
+                 'write': ('accounts' if key == 'accounts' and self.provision_token else
+                           'records' if key in AI_TABLES or (key in COMMUNITY_TABLES and self.provision_token) else
+                           'delete' if key == 'ai_chat_log' else None)}
+                for key, definition in TABLES.items()
             ]}
         if path == ADMIN_PATH + '/database/rows' and method == 'GET':
-            return table_rows(db, query_params(environ), self.quota.path)
+            return table_rows(db, query_params(environ), self.quota.path, self.provision_token)
+        if path == ADMIN_PATH + '/database/rows' and method == 'POST':
+            return self.write_record(db, environ)
         if path == ADMIN_PATH + '/users' and method == 'GET':
             return self.users(db, query_params(environ))
         if path == ADMIN_PATH + '/users/create' and method == 'POST':
             return self.create_user(environ)
+        if path == ADMIN_PATH + '/users/update' and method == 'POST':
+            return self.community_write(read_body(environ, {'id', 'username', 'displayName', 'password'}), 'update')
+        if path == ADMIN_PATH + '/users/delete' and method == 'POST':
+            return self.delete_user(environ)
         if path == ADMIN_PATH + '/users' and method == 'POST':
             data = read_body(environ, {'id', 'enabled', 'dailyLimit'})
             account_id = data['id']

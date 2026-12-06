@@ -95,6 +95,8 @@ small { font-size: 12px; }
 .button--primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); font-weight: 650; }
 .button--primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
 .button--subtle { background: transparent; border-color: transparent; color: var(--muted); }
+.button--danger { color: var(--negative); border-color: var(--negative-line); background: var(--negative-bg); }
+.button--danger:hover:not(:disabled) { border-color: var(--negative); }
 input:not([type="checkbox"]), select {
   height: 35px;
   min-width: 0;
@@ -218,6 +220,10 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .record-details dt { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
 .record-details dd { margin-top: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .record-details small { color: var(--muted); font-size: 11px; }
+.record-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.record-details + .record-actions { margin: 14px 0; }
+.access-form textarea { width: 100%; resize: vertical; padding: 8px 10px; font: inherit; color: var(--text); background: var(--canvas); border: 1px solid var(--line); border-radius: 6px; }
+.access-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .usage-workspace { display: grid; gap: 12px; min-width: 0; padding: 10px; }
 .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }

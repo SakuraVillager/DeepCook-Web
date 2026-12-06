@@ -38,6 +38,7 @@ export interface TableInfo {
   name: string
   source: 'community' | 'ai'
   label: string
+  write?: 'accounts' | 'records' | 'delete' | null
 }
 export type Column = { name: string; type: 'text' | 'integer' | 'boolean' | 'seconds' | 'milliseconds' | 'bytes' | 'date' }
 export type Cell = string | number | null

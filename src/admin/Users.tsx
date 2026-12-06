@@ -3,6 +3,8 @@ import { dateTime, errorMessage, number, type AdminRequest, type ManagedUser } f
 import { Drawer, Icon, Notice, PageButton, useAdminGet } from './ui'
 
 type Access = Pick<ManagedUser, 'id' | 'enabled' | 'dailyLimit' | 'usedToday'>
+type Profile = Pick<ManagedUser, 'username' | 'displayName'>
+type UserAction = 'edit' | 'delete'
 
 function CreateUser({ request, onClose, onCreated }: {
   request: AdminRequest; onClose: () => void; onCreated: (user: ManagedUser) => void
@@ -49,8 +51,71 @@ function CreateUser({ request, onClose, onCreated }: {
   </Drawer>
 }
 
-function UserDetail({ user, request, onClose, onSave }: {
-  user: ManagedUser; request: AdminRequest; onClose: () => void; onSave: (access: Access) => void
+function ManageUser({ user, action, request, onClose, onDone }: {
+  user: ManagedUser; action: UserAction; request: AdminRequest; onClose: () => void
+  onDone: (profile?: Pick<ManagedUser, 'username' | 'displayName' | 'activeSessions'>) => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [username, setUsername] = useState(user.username)
+  const [displayName, setDisplayName] = useState(user.displayName ?? '')
+  const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const removing = action === 'delete'
+  const valid = removing ? confirmation.trim() === user.username : /^[a-zA-Z0-9_]{3,24}$/.test(username.trim()) && (!password || password.length >= 6)
+  return <Drawer title={removing ? '删除账号' : '编辑账号'} onClose={() => { if (!busy) onClose() }} dialogRef={dialog}>
+    <form className="access-form" onSubmit={async (event) => {
+      event.preventDefault()
+      if (busy || !valid) return
+      setBusy(true)
+      setError('')
+      try {
+        if (removing) {
+          await request('/users/delete', { body: { id: user.id } })
+          onDone()
+        } else {
+          const result = await request<Profile & { sessionsRevoked: boolean }>('/users/update', {
+            body: { id: user.id, username: username.trim(), displayName, password },
+          })
+          onDone({ username: result.username, displayName: result.displayName, activeSessions: result.sessionsRevoked ? 0 : user.activeSessions })
+        }
+      } catch (failure) { setError(errorMessage(failure)) }
+      finally { setBusy(false) }
+    }}>
+      {removing ? <>
+        <Notice type="alert">将永久删除 @{user.username} 及关联的评分、评论、作业、个人同步数据和图片。</Notice>
+        <label>输入用户名 {user.username} 确认
+          <input value={confirmation} required maxLength={24} disabled={busy} autoComplete="off" onChange={(event) => setConfirmation(event.target.value)} />
+        </label>
+      </> : <>
+        <label>用户名
+          <input value={username} required minLength={3} maxLength={24} pattern="[a-zA-Z0-9_]{3,24}"
+            disabled={busy} autoComplete="off" onChange={(event) => setUsername(event.target.value)} />
+        </label>
+        <label>昵称
+          <input value={displayName} maxLength={12} disabled={busy} autoComplete="off" onChange={(event) => setDisplayName(event.target.value)} />
+        </label>
+        <label>新密码
+          <input type="password" value={password} minLength={6} maxLength={128} disabled={busy} autoComplete="new-password"
+            placeholder="留空则保留当前密码" onChange={(event) => setPassword(event.target.value)} />
+        </label>
+        {password && <Notice>保存新密码后，用户需要重新登录。</Notice>}
+      </>}
+      {error && <Notice type="alert">{error}</Notice>}
+      <div className="record-actions">
+        <button type="submit" className={`button ${removing ? 'button--danger' : 'button--primary'}`} disabled={busy || !valid}>
+          {busy ? '正在提交…' : removing ? '确认删除账号' : '保存账号'}
+        </button>
+        <button type="button" className="button" disabled={busy} onClick={onClose}>取消</button>
+      </div>
+    </form>
+  </Drawer>
+}
+
+function UserDetail({ user, request, canManage, onClose, onSave, onAction }: {
+  user: ManagedUser; request: AdminRequest; canManage: boolean; onClose: () => void
+  onSave: (access: Access) => void; onAction: (action: UserAction) => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [enabled, setEnabled] = useState(user.enabled)
@@ -59,7 +124,7 @@ function UserDetail({ user, request, onClose, onSave }: {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const valid = /^\d+$/.test(limit) && Number(limit) >= 1 && Number(limit) <= 200
-  return <Drawer title="账号详情" onClose={onClose} dialogRef={dialog}>
+  return <Drawer title="账号详情" onClose={() => { if (!saving) onClose() }} dialogRef={dialog}>
     <div className="profile-heading"><span className="avatar">{user.username.slice(0, 1).toUpperCase()}</span><div><h3>{user.displayName || user.username}</h3><span className="muted">@{user.username}</span></div></div>
     <dl className="record-details user-fields">
       <div><dt>账号 ID</dt><dd className="mono">{user.id}</dd></div>
@@ -67,6 +132,10 @@ function UserDetail({ user, request, onClose, onSave }: {
       <div><dt>注册时间</dt><dd>{dateTime.format(new Date(user.createdAt * 1000))}</dd></div>
       <div><dt>有效应用会话</dt><dd>{number.format(user.activeSessions)}</dd></div>
     </dl>
+    {canManage && <div className="record-actions">
+      <button type="button" className="button" disabled={saving} onClick={() => onAction('edit')}>编辑账号</button>
+      {!user.administrator && <button type="button" className="button button--danger" disabled={saving} onClick={() => onAction('delete')}>删除账号</button>}
+    </div>}
     <form className="access-form" onSubmit={async (event) => {
       event.preventDefault()
       if (!valid || saving) return
@@ -74,8 +143,8 @@ function UserDetail({ user, request, onClose, onSave }: {
       setNotice('')
       setError('')
       try {
-        const result = await request<Access>('/users', { body: { id: user.id, enabled, dailyLimit: Number(limit) } })
-        onSave(result)
+        const access = await request<Access>('/users', { body: { id: user.id, enabled, dailyLimit: Number(limit) } })
+        onSave({ id: access.id, enabled: access.enabled, dailyLimit: access.dailyLimit, usedToday: access.usedToday })
         setNotice('AI 权限已保存。')
       } catch (problem) {
         setError(errorMessage(problem))
@@ -102,10 +171,13 @@ export function Users({ request }: { request: AdminRequest }) {
   const [pages, setPages] = useState([''])
   const [selected, setSelected] = useState<ManagedUser | null>(null)
   const [creating, setCreating] = useState(false)
+  const [action, setAction] = useState<UserAction>()
+  const [notice, setNotice] = useState('')
   const [saved, setSaved] = useState<Record<string, Access>>({})
   const query = new URLSearchParams({ search, after: pages.at(-1) ?? '' })
-  const { data, loading, error, refresh } = useAdminGet<{ users: ManagedUser[]; next: string | null }>(request, '/users?' + query)
+  const { data, loading, error, refresh } = useAdminGet<{ users: ManagedUser[]; next: string | null; canManage?: boolean }>(request, '/users?' + query)
   const users = data?.users.map((user) => ({ ...user, ...saved[user.id] })) ?? []
+  const current = selected && { ...selected, ...saved[selected.id] }
   return <>
     <section className="users-workspace" aria-label="注册账号">
       <form className="data-filters" onSubmit={(event) => { event.preventDefault(); setSearch(input.trim()); setPages(['']) }}>
@@ -115,6 +187,7 @@ export function Users({ request }: { request: AdminRequest }) {
         <button type="button" className="icon-button users-refresh" aria-label="刷新用户" title="刷新用户" disabled={loading} onClick={() => { setSaved({}); refresh() }}><Icon name="refresh" /></button>
         <button type="button" className="button button--primary" onClick={() => setCreating(true)}>添加用户</button>
       </form>
+      {notice && <Notice>{notice}</Notice>}
       {loading && <Notice>正在读取用户…</Notice>}
       {error && <Notice type="alert">{error}</Notice>}
       {data && <>
@@ -145,7 +218,21 @@ export function Users({ request }: { request: AdminRequest }) {
       refresh()
       setSelected(user)
     }} />}
-    {selected && <UserDetail key={selected.id} user={{ ...selected, ...saved[selected.id] }} request={request} onClose={() => setSelected(null)}
-      onSave={(access) => setSaved((current) => ({ ...current, [access.id]: access }))} />}
+    {current && !action && <UserDetail key={current.id} user={current} request={request} canManage={Boolean(data?.canManage)}
+      onClose={() => setSelected(null)} onAction={setAction} onSave={(access) => setSaved((current) => ({ ...current, [access.id]: access }))} />}
+    {current && action && <ManageUser user={current} action={action} request={request} onClose={() => setAction(undefined)} onDone={(profile) => {
+      setAction(undefined)
+      if (profile) {
+        setSelected({ ...current, ...profile })
+        setInput(profile.username)
+        setSearch(profile.username)
+        setNotice('账号已保存。')
+      } else {
+        setSelected(null)
+        setNotice('账号已删除。')
+      }
+      setPages([''])
+      refresh()
+    }} />}
   </>
 }
