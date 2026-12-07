@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/download/DeepCook-0.6.3.apk",
+      "destination": "https://deepcook-backend.jijiz.cn/deepcook-api/v1/downloads/DeepCook-0.6.3.apk",
+      "statusCode": 302
+    },
+    {
       "source": "/download/DeepCook-0.6.2.apk",
       "destination": "https://deepcook-backend.jijiz.cn/deepcook-api/v1/downloads/DeepCook-0.6.2.apk",
       "statusCode": 302

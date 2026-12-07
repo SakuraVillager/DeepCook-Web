@@ -297,7 +297,7 @@ export function AndroidIntro() {
               GitHub 下载 <span aria-hidden="true">↗</span>
             </a>
             <p className="android-download__note">
-              安装包使用正式签名。首次使用需联网注册或登录；旧调试版请先同步资料，卸载后再安装本正式版。
+              「DeepCook 新版」使用正式签名，可以和旧版同时安装。登录原来的账号即可同步云端资料。
             </p>
             <a className="android-download__web" href="../app/">
               也可以先用浏览器打开 <span aria-hidden="true">↗</span>

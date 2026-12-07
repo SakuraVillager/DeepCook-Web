@@ -2,7 +2,7 @@
 
 从找到一道菜，到看懂步骤、动手烹饪，再到分享成品与保存自己的拿手菜。DeepCook 将官网、浏览器应用、原生 Android App 和云端服务连接成一套持续使用的厨房工具：固定菜谱离线可读，个人资料随账号同步，评分、评论和交作业由云端共享。
 
-[访问官网](https://deepcook.jijiz.cn/) · [打开网页版](https://deepcook.jijiz.cn/app/) · [Android 项目](https://github.com/SakuraVillager/DeepCook) · [服务器下载 APK](https://deepcook-backend.jijiz.cn/deepcook-api/v1/downloads/DeepCook-0.6.2.apk) · [GitHub Release](https://github.com/SakuraVillager/DeepCook/releases/tag/v0.6.2)
+[访问官网](https://deepcook.jijiz.cn/) · [打开网页版](https://deepcook.jijiz.cn/app/) · [Android 项目](https://github.com/SakuraVillager/DeepCook) · [服务器下载 APK](https://deepcook-backend.jijiz.cn/deepcook-api/v1/downloads/DeepCook-0.6.3.apk) · [GitHub Release](https://github.com/SakuraVillager/DeepCook/releases/tag/v0.6.3)
 
 ## 项目亮点
 
@@ -133,7 +133,7 @@ npm run preview
 | `/android/` | Android 功能介绍与两种 APK 下载入口 |
 | `/app/` | 浏览器应用，支持内部路由直接刷新 |
 | `/catalog/` | 固定菜谱、引用图片和来源许可 |
-| `/download/DeepCook-0.6.2.apk` | 重定向至服务器的正式 APK 下载 |
+| `/download/DeepCook-0.6.3.apk` | 重定向至服务器的正式 APK 下载 |
 | `/download/DeepCook-0.5.1-preview.apk` | 旧下载路径兼容跳转 |
 
 EdgeOne 重定向在 [edgeone.json](edgeone.json) 中配置，并随构建复制到产物；本地开发与预览也提供相同的下载跳转。APK 保存在服务器和 GitHub Releases，静态站点中不包含大型安装包。
@@ -153,9 +153,7 @@ python3 tools/sync-catalog.py ~/DeepCook
 3. 更新 [app-download.ts](src/data/app-download.ts) 与 [edgeone.json](edgeone.json)，网站各入口共用版本和地址；保留旧下载路径兼容跳转。
 4. 重新构建和部署静态站点，检查两个下载源及断点续传。
 
-当前正式包为 **0.6.2 / Android 8.0+ / 137.9 MB**。正式签名与旧调试版不同，旧用户需先同步资料，卸载旧版后安装；后续正式版本需持续使用同一发布密钥。
-
-0.6.2 已核对版本、非调试标记、原正式签名与包内密钥检查；服务器和 GitHub 安装包校验值一致。网页 AI 预览、响应式对话框与下载入口回归通过。网页 AI 当前只返回固定测试消息；正式 APK 尚未启用在线 AI 服务。
+当前正式包为 **0.6.3 / Android 8.0+**。「DeepCook 新版」使用新的独立应用 ID，可以和 0.6.2 同时安装。登录原账号可同步云端资料，旧版未同步的资料留在旧应用。在线小厨和 Web 共用服务端网关，使用账号已有的 AI 权限和配额。
 
 ## 验证与质量保障
 
@@ -193,7 +191,7 @@ Python 测试需先在虚拟环境安装服务依赖。已有 Chrome 时可通�
 
 ## 当前能力边界
 
-- **Web 与 Android 按场景互补。** 网页提供找菜、阅读、个人菜谱、云端互动和小厨，AI 对话经服务端网关转发。网页默认使用浏览器系统语音识别，也可手动启用本机语音，首次使用下载约 42 MB 的中文模型。展开对话时，语音转写保留在输入框，确认后发送。App 提供烹饪计时与 AI 厨房，公开 APK 的在线 AI 需要配置服务。
+- **Web 与 Android 按场景互补。** 网页提供找菜、阅读、个人菜谱、云端互动和小厨，AI 对话经服务端网关转发。网页默认使用浏览器系统语音识别，也可手动启用本机语音，首次使用下载约 42 MB 的中文模型。展开对话时，语音转写保留在输入框，确认后发送。App 提供烹饪计时和小厨悬浮球，登录具有 AI 权限的账号即可使用在线问答。
 - **营养数据采用统一估算口径。** 根据 CoFID 2021 与 USDA SR Legacy 的常用食材成分、标注用量和人数进行粗略估算；明确人数时按份折算，其余按整道菜合计。数值仅供饮食参考，未提供的值显示「—」。
 - **离线能力依赖已有内容。** Web 首次访问需要联网，之后可读取缓存的菜谱文本；图片按需缓存，最多 160 个资源，未缓存图片显示占位。注册、云端写入和跨设备同步需要网络。
 - **账号恢复与部署仍有扩展空间。** 当前提供用户名密码注册、登录、退出与改密，尚未启用邮箱验证和邮件找回；备份为单机快照，未配置异地容灾。服务定位为小规模单机使用，暂无高可用集群或公开压测结论。
