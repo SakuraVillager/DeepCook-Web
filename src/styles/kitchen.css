@@ -1784,6 +1784,7 @@
 .k-food-warning__group.is-warning .k-food-warning__badge { color: #16130d; background: var(--yolk); }
 
 .k-card .k-card__reason { display: block; margin-top: 10px; padding-right: 0; font-size: 11px; line-height: 1.7; color: var(--olive); }
+.k-card .k-card__author { display: block; margin-top: 6px; font-size: 11px; line-height: 1.6; color: var(--olive); opacity: .82; }
 
 .k-servings-picker { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 12px; margin: 16px 0; padding-block: 12px; border-block: 1px solid var(--line); }
 .k-servings-picker__label { font-size: 12px; }

@@ -18,6 +18,9 @@ export function RecipeCard({
 }) {
   const { go, user, favorite, ready } = useKitchen(),
     saved = user.favorites.some((f) => f.recipeId === recipe.id)
+  const author = recipe.id.startsWith('user-')
+    ? user.profile.name?.trim() || '我'
+    : recipe.collection?.trim() || recipe.source?.author?.trim() || '收录'
   return (
     <article className="k-card">
       <button
@@ -50,6 +53,7 @@ export function RecipeCard({
           {recipe.categories.slice(0, 2).join(' · ')}
           <span>{recipe.servings}</span>
         </p>
+        <p className="k-card__author">作者 · {author}</p>
         {reason && <p className="k-card__reason">{reason}</p>}
         <button
           className={`k-icon k-card__star ${saved ? 'is-saved' : ''}`}
