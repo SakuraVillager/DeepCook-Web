@@ -10,6 +10,7 @@ import { useKitchen } from './context'
 import { isMine, lines, recordVisit, safeUrl, visible } from './domain'
 import type { Recipe } from './types'
 import { Empty, Flip, Modal, Photo, Star } from './ui'
+import { cleanAmount } from './servings'
 import { RevisionText } from './RevisionText'
 import { revisionRows, type RecipeRevision } from './ai-revision'
 
@@ -235,7 +236,7 @@ export function RecipeView({ recipe: original, onRevise, preview }: {
               {revisionRows(recipe.ingredients, edited.ingredients, (ingredient) => ingredient.id).map(({ before, after }) => (
                 <li key={before?.id ?? `added-${after!.id}`}>
                   <span><RevisionText before={before?.name} after={after?.name} /></span>
-                  <span><RevisionText before={before && (before.amount || '无')} after={after && (after.amount || '无')} /></span>
+                  <span><RevisionText before={before && cleanAmount(before.amount || '无')} after={after && cleanAmount(after.amount || '无')} /></span>
                 </li>
               ))}
             </ul>

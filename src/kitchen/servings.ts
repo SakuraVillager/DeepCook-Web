@@ -1,5 +1,9 @@
 import type { Recipe } from './types'
 
+/** Remove HowToCook's "×份数 / 份数 *" formula that can leak into amounts. */
+export const cleanAmount = (amount: string) =>
+  amount.replace(/[×*]\s*份数|份数\s*[×*]|份数/gi, '').replace(/\s+/g, ' ').trim() || '无'
+
 const number = String.raw`(?:\d+(?:\.\d+)?(?:\s*/\s*\d+)?|半|[一二两三四五六七八九十百千]+)`
 const units = ['千克','公斤','毫克','毫升','大汤匙','小茶匙','汤匙','茶匙','大勺','小勺','kg','mg','ml','克','斤','两','升','g','l','勺','杯','碗','滴','撮','片','瓣','根','枚','个','只','条','颗','粒','块','盒','罐','袋','包','张']
 const measured = new RegExp(String.raw`(?<![\d./])(${number})(\s*[~～\-—–至到]\s*(${number}))?(\s*)(${units.join('|')})(?![a-zA-Z])`, 'gi')

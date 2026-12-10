@@ -6020,7 +6020,7 @@
       {
         "id": "i7",
         "name": "大葱",
-        "amount": "2 根  1 根切段,1 根备用"
+        "amount": "2 根 1 根切段,1 根备用"
       },
       {
         "id": "i8",
@@ -7291,42 +7291,42 @@
       {
         "id": "i0",
         "name": "油麦菜（约 200g）",
-        "amount": " * 份数 1 颗"
+        "amount": "1 颗"
       },
       {
         "id": "i1",
         "name": "醋",
-        "amount": " * 份数 15ml"
+        "amount": "15ml"
       },
       {
         "id": "i2",
         "name": "酱油",
-        "amount": " * 份数 5ml"
+        "amount": "5ml"
       },
       {
         "id": "i3",
         "name": "芝麻酱",
-        "amount": " * 份数 10ml"
+        "amount": "10ml"
       },
       {
         "id": "i4",
         "name": "香油",
-        "amount": " * 份数 5ml"
+        "amount": "5ml"
       },
       {
         "id": "i5",
         "name": "糖",
-        "amount": " * 份数 5g"
+        "amount": "5g"
       },
       {
         "id": "i6",
         "name": "蚝油",
-        "amount": " * 份数 10ml"
+        "amount": "10ml"
       },
       {
         "id": "i7",
         "name": "蒜",
-        "amount": " * 份数 两头"
+        "amount": "两头"
       },
       {
         "id": "i8",
@@ -8072,32 +8072,32 @@
       {
         "id": "i0",
         "name": "黄瓜",
-        "amount": "200 克  * 份数"
+        "amount": "200 克"
       },
       {
         "id": "i1",
         "name": "醋",
-        "amount": "7.5 ml + 4 ml * 份数"
+        "amount": "7.5 ml + 4 ml"
       },
       {
         "id": "i2",
         "name": "酱油",
-        "amount": "5 ml + 2.5 ml * 份数"
+        "amount": "5 ml + 2.5 ml"
       },
       {
         "id": "i3",
         "name": "蒜",
-        "amount": "3 瓣 * 份数"
+        "amount": "3 瓣"
       },
       {
         "id": "i4",
         "name": "盐",
-        "amount": "0.4 克 + 0.2 克 * 份数"
+        "amount": "0.4 克 + 0.2 克"
       },
       {
         "id": "i5",
         "name": "香油",
-        "amount": "5 ml + 2 ml * 份数"
+        "amount": "5 ml + 2 ml"
       },
       {
         "id": "i6",
@@ -12644,32 +12644,32 @@
       {
         "id": "i0",
         "name": "肉蟹",
-        "amount": "1 只（大约 300g） * 份数"
+        "amount": "1 只（大约 300g）"
       },
       {
         "id": "i1",
         "name": "咖喱块",
-        "amount": "15g（一小块）*份数"
+        "amount": "15g（一小块）"
       },
       {
         "id": "i2",
         "name": "椰浆",
-        "amount": "100ml*份数"
+        "amount": "100ml"
       },
       {
         "id": "i3",
         "name": "鸡蛋",
-        "amount": "1 个 *份数"
+        "amount": "1 个"
       },
       {
         "id": "i4",
         "name": "洋葱",
-        "amount": "200g *份数"
+        "amount": "200g"
       },
       {
         "id": "i5",
         "name": "大蒜",
-        "amount": "5 瓣 *份数"
+        "amount": "5 瓣"
       },
       {
         "id": "i6",
@@ -19390,27 +19390,27 @@
       {
         "id": "i0",
         "name": "鸡蛋",
-        "amount": "2 个 * 份数"
+        "amount": "2 个"
       },
       {
         "id": "i1",
         "name": "水",
-        "amount": "200ml * 份数"
+        "amount": "200ml"
       },
       {
         "id": "i2",
         "name": "虾皮",
-        "amount": "10 个 * 份数（可选）"
+        "amount": "10 个 （可选）"
       },
       {
         "id": "i3",
         "name": "葱",
-        "amount": "5g *份数（可选）"
+        "amount": "5g （可选）"
       },
       {
         "id": "i4",
         "name": "盐",
-        "amount": "3g * 份数"
+        "amount": "3g"
       },
       {
         "id": "i5",
@@ -28629,72 +28629,72 @@
       {
         "id": "i0",
         "name": "白面煎饼数量",
-        "amount": "份数 * 2 张"
+        "amount": "2 张"
       },
       {
         "id": "i1",
         "name": "白菜",
-        "amount": "份数 * 100 g"
+        "amount": "100 g"
       },
       {
         "id": "i2",
         "name": "粉条（干重）",
-        "amount": "份数 * 50 g"
+        "amount": "50 g"
       },
       {
         "id": "i3",
         "name": "豆腐",
-        "amount": "份数 * 80 g"
+        "amount": "80 g"
       },
       {
         "id": "i4",
         "name": "胡萝卜",
-        "amount": "份数 * 50 g"
+        "amount": "50 g"
       },
       {
         "id": "i5",
         "name": "韭菜",
-        "amount": "份数 * 30 g（可选）"
+        "amount": "30 g（可选）"
       },
       {
         "id": "i6",
         "name": "鸡蛋",
-        "amount": "份数 * 1 个"
+        "amount": "1 个"
       },
       {
         "id": "i7",
         "name": "火腿肠",
-        "amount": "份数 * 40 g（可选）"
+        "amount": "40 g（可选）"
       },
       {
         "id": "i8",
         "name": "食用油",
-        "amount": "份数 * 20 ml"
+        "amount": "20 ml"
       },
       {
         "id": "i9",
         "name": "食盐",
-        "amount": "份数 * 2 g"
+        "amount": "2 g"
       },
       {
         "id": "i10",
         "name": "味精",
-        "amount": "份数 * 1 g（可选）"
+        "amount": "1 g（可选）"
       },
       {
         "id": "i11",
         "name": "孜然粉",
-        "amount": "份数 * 2 g"
+        "amount": "2 g"
       },
       {
         "id": "i12",
         "name": "辣椒粉",
-        "amount": "份数 * 2 g（可选）"
+        "amount": "2 g（可选）"
       },
       {
         "id": "i13",
         "name": "黑胡椒粉",
-        "amount": "份数 * 1 g"
+        "amount": "1 g"
       }
     ],
     "preparation": [],
@@ -29401,12 +29401,12 @@
       {
         "id": "i0",
         "name": "年糕",
-        "amount": "250 g * 份数"
+        "amount": "250 g"
       },
       {
         "id": "i1",
         "name": "小葱",
-        "amount": "2 根 * 份数"
+        "amount": "2 根"
       },
       {
         "id": "i2",
@@ -29421,7 +29421,7 @@
       {
         "id": "i4",
         "name": "盐",
-        "amount": "1-2g * 份数，按口味喜好。"
+        "amount": "1-2g ，按口味喜好。"
       },
       {
         "id": "i5",
@@ -30094,42 +30094,42 @@
       {
         "id": "i0",
         "name": "茄子数量",
-        "amount": "份数 *  1.8 个"
+        "amount": "1.8 个"
       },
       {
         "id": "i1",
         "name": "八角",
-        "amount": "份数 * 1 个"
+        "amount": "1 个"
       },
       {
         "id": "i2",
         "name": "虾皮",
-        "amount": "份数 * 正常男子手抓半把"
+        "amount": "正常男子手抓半把"
       },
       {
         "id": "i3",
         "name": "香葱",
-        "amount": "份数 * 2 颗"
+        "amount": "2 颗"
       },
       {
         "id": "i4",
         "name": "肉末",
-        "amount": "份数 * 50 g"
+        "amount": "50 g"
       },
       {
         "id": "i5",
         "name": "酱油",
-        "amount": "份数 * 40 ml"
+        "amount": "40 ml"
       },
       {
         "id": "i6",
         "name": "糖",
-        "amount": "份数 * 5 g"
+        "amount": "5 g"
       },
       {
         "id": "i7",
         "name": "醋",
-        "amount": "份数 * 10 ml"
+        "amount": "10 ml"
       },
       {
         "id": "i8",
@@ -30292,12 +30292,12 @@
       {
         "id": "i0",
         "name": "青菜",
-        "amount": "100g * 份数"
+        "amount": "100g"
       },
       {
         "id": "i1",
         "name": "蒜瓣",
-        "amount": "2 粒 * 份数"
+        "amount": "2 粒"
       },
       {
         "id": "i2",
@@ -30307,17 +30307,17 @@
       {
         "id": "i3",
         "name": "食盐",
-        "amount": "2g * 份数"
+        "amount": "2g"
       },
       {
         "id": "i4",
         "name": "饮用水",
-        "amount": "70ml * 份数"
+        "amount": "70ml"
       },
       {
         "id": "i5",
         "name": "白糖",
-        "amount": "5g * 份数"
+        "amount": "5g"
       }
     ],
     "preparation": [],
@@ -36091,7 +36091,7 @@
       {
         "id": "i0",
         "name": "虾",
-        "amount": "250g * 份数（建议 1-2 人份）"
+        "amount": "250g （建议 1-2 人份）"
       },
       {
         "id": "i1",
@@ -37579,12 +37579,12 @@
       {
         "id": "i3",
         "name": "中断大火加热的最晚时间 T1",
-        "amount": "1.5  分钟/500ml * 水体积"
+        "amount": "1.5 分钟/500ml * 水体积"
       },
       {
         "id": "i4",
         "name": "米粥能够食用的最早时间 Tr",
-        "amount": "10  分钟/500ml * 水体积"
+        "amount": "10 分钟/500ml * 水体积"
       },
       {
         "id": "i5",
@@ -38009,7 +38009,7 @@
       {
         "id": "i2",
         "name": "食用油",
-        "amount": "300–350 ml  （油量需根据锅具大小调整，如用于深炸则以足以覆盖排骨 2/3 为准）"
+        "amount": "300–350 ml （油量需根据锅具大小调整，如用于深炸则以足以覆盖排骨 2/3 为准）"
       },
       {
         "id": "i3",
@@ -39375,17 +39375,17 @@
       {
         "id": "i0",
         "name": "青茄子的数量",
-        "amount": "份数 * 0.7 个"
+        "amount": "0.7 个"
       },
       {
         "id": "i1",
         "name": "青辣椒",
-        "amount": "份数 * 0.5 个"
+        "amount": "0.5 个"
       },
       {
         "id": "i2",
         "name": "洋葱",
-        "amount": "份数 * 0.3 个"
+        "amount": "0.3 个"
       },
       {
         "id": "i3",
@@ -41808,17 +41808,17 @@
       {
         "id": "i1",
         "name": "面量",
-        "amount": "120 克 * 份数"
+        "amount": "120 克"
       },
       {
         "id": "i2",
         "name": "老干妈",
-        "amount": "15ml * 份数"
+        "amount": "15ml"
       },
       {
         "id": "i3",
         "name": "酱油",
-        "amount": "5ml * 份数"
+        "amount": "5ml"
       }
     ],
     "preparation": [],
@@ -44208,27 +44208,27 @@
       {
         "id": "i0",
         "name": "茄子的数量",
-        "amount": "份数 * 1 个 （每个茄子约 150g）"
+        "amount": "1 个 （每个茄子约 150g）"
       },
       {
         "id": "i1",
         "name": "土豆数量",
-        "amount": "份数 * 1 个（每个土豆约 150g）"
+        "amount": "1 个（每个土豆约 150g）"
       },
       {
         "id": "i2",
         "name": "肉量",
-        "amount": "份数 * 180 克"
+        "amount": "180 克"
       },
       {
         "id": "i3",
         "name": "酱油量",
-        "amount": "份数 * 15 毫升"
+        "amount": "15 毫升"
       },
       {
         "id": "i4",
         "name": "盐量",
-        "amount": "份数 * 5 克"
+        "amount": "5 克"
       },
       {
         "id": "i5",
@@ -46797,7 +46797,7 @@
       {
         "id": "i0",
         "name": "白豆腐的数量",
-        "amount": "份数 * 0.8 向上取整。"
+        "amount": "0.8 向上取整。"
       },
       {
         "id": "i1",
@@ -46812,12 +46812,12 @@
       {
         "id": "i3",
         "name": "盐量",
-        "amount": "份数 * 3g。"
+        "amount": "3g。"
       },
       {
         "id": "i4",
         "name": "鸡精量",
-        "amount": "份数 * 1.5g。"
+        "amount": "1.5g。"
       },
       {
         "id": "i5",
@@ -49715,52 +49715,52 @@
       {
         "id": "i0",
         "name": "冷饭",
-        "amount": "（份数* 500ml）"
+        "amount": "（ 500ml）"
       },
       {
         "id": "i1",
         "name": "鸡蛋",
-        "amount": "（份数* 1.5 // 1 向下取整）"
+        "amount": "（ 1.5 // 1 向下取整）"
       },
       {
         "id": "i2",
         "name": "火腿",
-        "amount": "（份数* 2 个）"
+        "amount": "（ 2 个）"
       },
       {
         "id": "i3",
         "name": "黄瓜",
-        "amount": "（可选，份数* 30g）"
+        "amount": "（可选， 30g）"
       },
       {
         "id": "i4",
         "name": "胡萝卜",
-        "amount": "（可选，份数* 30g）"
+        "amount": "（可选， 30g）"
       },
       {
         "id": "i5",
         "name": "油",
-        "amount": "（份数* 12ml）"
+        "amount": "（ 12ml）"
       },
       {
         "id": "i6",
         "name": "盐",
-        "amount": "（份数\\* 4g - 份数*6g）"
+        "amount": "（ \\* 4g - 6g）"
       },
       {
         "id": "i7",
         "name": "胡椒粉",
-        "amount": "（份数* 8g）"
+        "amount": "（ 8g）"
       },
       {
         "id": "i8",
         "name": "香葱",
-        "amount": "（份数* 1 颗）"
+        "amount": "（ 1 颗）"
       },
       {
         "id": "i9",
         "name": "生抽",
-        "amount": "（份数* 10ml）"
+        "amount": "（ 10ml）"
       },
       {
         "id": "i10",
@@ -50570,12 +50570,12 @@
       {
         "id": "i0",
         "name": "西红柿",
-        "amount": "1 个（约 180g） * 份数"
+        "amount": "1 个（约 180g）"
       },
       {
         "id": "i1",
         "name": "鸡蛋",
-        "amount": "1.5 个 * 份数，向上取整"
+        "amount": "1.5 个 ，向上取整"
       },
       {
         "id": "i2",
@@ -50585,17 +50585,17 @@
       {
         "id": "i3",
         "name": "盐",
-        "amount": "1.5-2g * 份数"
+        "amount": "1.5-2g"
       },
       {
         "id": "i4",
         "name": "糖",
-        "amount": "0-2g * 份数"
+        "amount": "0-2g"
       },
       {
         "id": "i5",
         "name": "葱花",
-        "amount": "0-10g * 份数"
+        "amount": "0-10g"
       }
     ],
     "preparation": [],
@@ -52243,47 +52243,47 @@
       {
         "id": "i0",
         "name": "青椒的数量",
-        "amount": "份数 * 3 个。"
+        "amount": "3 个。"
       },
       {
         "id": "i1",
         "name": "肉量",
-        "amount": "份数 * 200g。"
+        "amount": "200g。"
       },
       {
         "id": "i2",
         "name": "盐量",
-        "amount": "份数 * 3g。"
+        "amount": "3g。"
       },
       {
         "id": "i3",
         "name": "生抽",
-        "amount": "份数 * 3ml。"
+        "amount": "3ml。"
       },
       {
         "id": "i4",
         "name": "蚝油",
-        "amount": "份数 * 3ml。"
+        "amount": "3ml。"
       },
       {
         "id": "i5",
         "name": "大蒜",
-        "amount": "份数 * 5g。"
+        "amount": "5g。"
       },
       {
         "id": "i6",
         "name": "生姜",
-        "amount": "份数 * 5g。"
+        "amount": "5g。"
       },
       {
         "id": "i7",
         "name": "酱油",
-        "amount": "份数 * 2ml。"
+        "amount": "2ml。"
       },
       {
         "id": "i8",
         "name": "豆豉",
-        "amount": "份数 * 3g。"
+        "amount": "3g。"
       },
       {
         "id": "i9",
@@ -54268,22 +54268,22 @@
       {
         "id": "i0",
         "name": "水",
-        "amount": "300 毫升 * 份数"
+        "amount": "300 毫升"
       },
       {
         "id": "i1",
         "name": "小汤圆",
-        "amount": "250 克 * 份数"
+        "amount": "250 克"
       },
       {
         "id": "i2",
         "name": "醪糟",
-        "amount": "50 克 * 份数"
+        "amount": "50 克"
       },
       {
         "id": "i3",
         "name": "枸杞",
-        "amount": "5 颗 * 份数"
+        "amount": "5 颗"
       },
       {
         "id": "i4",
@@ -57209,22 +57209,22 @@
       {
         "id": "i0",
         "name": "韭菜",
-        "amount": "100g * 份数"
+        "amount": "100g"
       },
       {
         "id": "i1",
         "name": "鸡蛋",
-        "amount": "2 个 * 份数"
+        "amount": "2 个"
       },
       {
         "id": "i2",
         "name": "食用油",
-        "amount": "10ml * 份数"
+        "amount": "10ml"
       },
       {
         "id": "i3",
         "name": "盐",
-        "amount": "2g * 份数"
+        "amount": "2g"
       }
     ],
     "preparation": [],
@@ -57441,37 +57441,37 @@
       {
         "id": "i0",
         "name": "香干",
-        "amount": "份数 * 75g"
+        "amount": "75g"
       },
       {
         "id": "i1",
         "name": "青椒的数量",
-        "amount": "份数 * 5 个"
+        "amount": "5 个"
       },
       {
         "id": "i2",
         "name": "肉量",
-        "amount": "份数 * 100g"
+        "amount": "100g"
       },
       {
         "id": "i3",
         "name": "盐量",
-        "amount": "份数 * 3g"
+        "amount": "3g"
       },
       {
         "id": "i4",
         "name": "生抽",
-        "amount": "份数 * 5ml"
+        "amount": "5ml"
       },
       {
         "id": "i5",
         "name": "淀粉",
-        "amount": "份数 * 5g"
+        "amount": "5g"
       },
       {
         "id": "i6",
         "name": "大蒜",
-        "amount": "份数 * 5g（大约 3 个蒜瓣）"
+        "amount": "5g（大约 3 个蒜瓣）"
       },
       {
         "id": "i7",
@@ -61714,37 +61714,37 @@
       {
         "id": "i0",
         "name": "黄瓜",
-        "amount": "100 克  * 份数"
+        "amount": "100 克"
       },
       {
         "id": "i1",
         "name": "猪肉",
-        "amount": "50 克  * 份数"
+        "amount": "50 克"
       },
       {
         "id": "i2",
         "name": "油量",
-        "amount": "50 克 * 份数"
+        "amount": "50 克"
       },
       {
         "id": "i3",
         "name": "盐量",
-        "amount": "10  克  * 份数"
+        "amount": "10 克"
       },
       {
         "id": "i4",
         "name": "酱油",
-        "amount": "5  克  * 份数"
+        "amount": "5 克"
       },
       {
         "id": "i5",
         "name": "蒜瓣",
-        "amount": "2  瓣  * 份数"
+        "amount": "2 瓣"
       },
       {
         "id": "i6",
         "name": "小米辣",
-        "amount": "1  根  * 份数"
+        "amount": "1 根"
       },
       {
         "id": "i7",
@@ -61986,27 +61986,27 @@
       {
         "id": "i0",
         "name": "牛肉量",
-        "amount": "份数 * 100 克 （视就餐者胃容量和锅容量酌情增减）"
+        "amount": "100 克 （视就餐者胃容量和锅容量酌情增减）"
       },
       {
         "id": "i1",
         "name": "洋葱量",
-        "amount": "份数 * 1/12 个（即 3 人时约切 1/4 ）"
+        "amount": "1/12 个（即 3 人时约切 1/4 ）"
       },
       {
         "id": "i2",
         "name": "菜椒量",
-        "amount": "份数 * 1/12 个（即 3 人时约切 1/4 ）"
+        "amount": "1/12 个（即 3 人时约切 1/4 ）"
       },
       {
         "id": "i3",
         "name": "盐量",
-        "amount": "份数 * 1 克"
+        "amount": "1 克"
       },
       {
         "id": "i4",
         "name": "淀粉",
-        "amount": "份数 * 3 克"
+        "amount": "3 克"
       },
       {
         "id": "i5",
@@ -62016,12 +62016,12 @@
       {
         "id": "i6",
         "name": "黑胡椒粉",
-        "amount": "份数 * 1 克（实际上是随便撒）"
+        "amount": "1 克（实际上是随便撒）"
       },
       {
         "id": "i7",
         "name": "花生油",
-        "amount": "份数 * 10ml （实际上油量是依据菜量变动的，如对牛肉的量有增减请按对应比例变动）"
+        "amount": "10ml （实际上油量是依据菜量变动的，如对牛肉的量有增减请按对应比例变动）"
       }
     ],
     "preparation": [],
