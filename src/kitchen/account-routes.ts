@@ -9,3 +9,8 @@ export function accountReturnPath(value?: string | null) {
 export function accountPagePath(mode: 'login' | 'register', next = '/profile') {
   return `/${mode}?next=${encodeURIComponent(accountReturnPath(next))}`
 }
+
+export function foodSetupPath(next: string) {
+  const destination = next === '/profile' ? '/discover' : accountReturnPath(next)
+  return `/food-setup?next=${encodeURIComponent(destination)}`
+}

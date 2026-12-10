@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useKitchen } from './context'
 import { DEFAULT_PREFERENCES, publicUrl, assetUrl } from './domain'
 import { imageData } from './storage'
-import { AVOIDS, LIKES, type Preferences } from './types'
+import type { Preferences } from './types'
 import { Flip, Heading, Modal } from './ui'
 import { isCloudCommunity } from './community-api'
 import { AccountCard } from './AccountCard'
@@ -134,28 +134,6 @@ export function Profile({ focusFood = false }: { focusFood?: boolean }) {
     const timer = window.setTimeout(() => document.getElementById('k-taste')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
     return () => window.clearTimeout(timer)
   }, [focusFood])
-  const toggle = async (kind: 'likes' | 'avoids', tag: string) => {
-    const on = !user.profile[kind].includes(tag)
-    try {
-      await commit((d) => {
-        const other = kind === 'likes' ? 'avoids' : 'likes'
-        return {
-          ...d,
-          profile: {
-            ...d.profile,
-            [kind]: on
-              ? [...d.profile[kind].filter((t) => t !== tag), tag]
-              : d.profile[kind].filter((t) => t !== tag),
-            [other]: on
-              ? d.profile[other].filter((t) => t !== tag)
-              : d.profile[other],
-          },
-        }
-      })
-    } catch {
-      /* Error is shown by provider. */
-    }
-  }
   return (
     <>
       <Heading
@@ -287,30 +265,6 @@ export function Profile({ focusFood = false }: { focusFood?: boolean }) {
           </p>
         </div>
         <div>
-          {(
-            [
-              ['likes', '喜欢这些味道', LIKES],
-              ['avoids', '这些先不放', AVOIDS],
-            ] as const
-          ).map(([kind, title, tags]) => (
-            <fieldset className="k-tag-field" key={kind}>
-              <legend>{title}</legend>
-              <div className="k-tags">
-                {tags.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    disabled={!ready}
-                    aria-pressed={user.profile[kind].includes(t)}
-                    className={user.profile[kind].includes(t) ? 'active' : ''}
-                    onClick={() => void toggle(kind, t)}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          ))}
           <FoodProfileSetup />
         </div>
       </section>

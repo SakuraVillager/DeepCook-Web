@@ -1,7 +1,7 @@
 import { BrandMark } from '../components/BrandMark'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useKitchen } from './context'
-import { accountPagePath, accountReturnPath } from './account-routes'
+import { accountPagePath, accountReturnPath, foodSetupPath } from './account-routes'
 import { Empty, Flip } from './ui'
 
 export function AccountPage({
@@ -21,11 +21,12 @@ export function AccountPage({
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
   const blocked = busy || auth.syncing
+  const redirected = useRef(false)
 
   useEffect(() => {
-    if (auth.ready && auth.account && !auth.expired && !auth.syncing)
-      go(registering ? '/profile?food=1' : destination)
-  }, [auth.ready, auth.account, auth.expired, auth.syncing, destination, go, registering])
+    if (auth.ready && auth.account && !auth.expired && !blocked && !redirected.current)
+      go(destination)
+  }, [auth.ready, auth.account, auth.expired, blocked, destination, go])
 
   if (!auth.enabled)
     return (
@@ -125,7 +126,12 @@ export function AccountPage({
                   })
                   setPassword('')
                   setConfirm('')
-                  notify(registering ? '厨房账号已创建，推荐偏好可在「喜欢的，与不想吃的」下方设置。' : '欢迎回来。')
+                  redirected.current = true
+                  if (registering) go(foodSetupPath(destination), { replace: true })
+                  else {
+                    go(destination)
+                    notify('欢迎回来。')
+                  }
                 } catch (problem) {
                   setError(
                     problem instanceof Error

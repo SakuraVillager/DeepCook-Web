@@ -1,0 +1,313 @@
+/* The four-step setup uses the Android kitchen palette and its 640dp content width. */
+.kitchen--onboarding {
+  --guide-primary: #805600;
+  --guide-on-primary: #fff;
+  --guide-tint: #ffe0a3;
+  --guide-on-tint: #2a1800;
+  --guide-bg: #fffbf4;
+  --guide-ink: #241b10;
+  --guide-muted: #665b49;
+  --guide-card: #fff;
+  --guide-icon-bg: #fcf5e9;
+  --guide-outline: #817560;
+  --guide-line: #d6c9b4;
+  --guide-error: #a12820;
+  background: var(--guide-bg);
+  color: var(--guide-ink);
+}
+
+[data-kitchen-theme='dark'] .kitchen--onboarding {
+  --guide-primary: #f4c35d;
+  --guide-on-primary: #432c00;
+  --guide-tint: #604200;
+  --guide-on-tint: #ffe0a3;
+  --guide-bg: #18140d;
+  --guide-ink: #ede1cf;
+  --guide-muted: #d0c5b3;
+  --guide-card: #120f09;
+  --guide-icon-bg: #211c14;
+  --guide-outline: #9b8e7b;
+  --guide-line: #4d4435;
+  --guide-error: #ffb4ab;
+}
+
+.k-main--onboarding {
+  max-width: 640px;
+  min-height: 100dvh;
+  padding: 0;
+}
+
+.k-main--onboarding > .k-page { animation: none; }
+.kitchen--onboarding > .grain { display: none; }
+.k-guide-loading { padding: 40px 20px; text-align: center; color: var(--guide-muted); }
+
+.k-food-onboarding {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.k-guide-toolbar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: max(4px, env(safe-area-inset-top)) 8px 4px;
+  background: var(--guide-bg);
+}
+
+.k-guide-text-button,
+.k-guide-next,
+.k-guide-chips button,
+.k-guide-choices button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+.k-guide-text-button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--guide-primary);
+  font-weight: 600;
+}
+
+.k-guide-back {
+  width: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.k-guide-back svg { width: 24px; height: 24px; }
+
+.k-guide-progress {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.k-guide-progress span {
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--guide-line) 55%, var(--guide-bg));
+}
+
+.k-guide-progress .active { background: var(--guide-primary); }
+
+.k-guide-page {
+  flex: 1;
+  width: 100%;
+  padding: 12px 20px 24px;
+  animation: food-guide-enter 180ms ease-out both;
+}
+
+@keyframes food-guide-enter {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.k-guide-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 24px;
+  min-height: 90px;
+}
+
+.k-guide-heading h1 {
+  margin: 6px 0 7px;
+  font-size: clamp(25px, 4vw, 32px);
+  line-height: 1.26;
+  font-weight: 500;
+  letter-spacing: 0;
+  outline: none;
+}
+
+.k-guide-heading p { margin: 0; color: var(--guide-muted); }
+.k-guide-heading .k-guide-count { color: var(--guide-primary); font-size: 12px; font-weight: 600; }
+.k-guide-friends { display: block; }
+
+.k-guide-fields {
+  display: grid;
+  gap: 24px;
+}
+
+.k-guide-fields .k-tag-field { min-width: 0; margin: 0; }
+.k-guide-fields legend { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.k-guide-fields legend small {
+  display: block;
+  margin-top: 5px;
+  color: var(--guide-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.k-guide-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.k-guide-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid var(--guide-outline);
+  border-radius: 14px;
+  background: var(--guide-card);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.k-guide-chips svg,
+.k-guide-add svg,
+.k-guide-next svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+.k-guide-chips button.active {
+  border-color: transparent;
+  background: var(--guide-tint);
+  color: var(--guide-on-tint);
+}
+
+.k-guide-choices { display: grid; gap: 8px; }
+
+.k-guide-choices button {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 24px;
+  gap: 12px;
+  align-items: center;
+  min-height: 72px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--guide-line) 65%, var(--guide-bg));
+  border-radius: 16px;
+  background: var(--guide-card);
+  text-align: left;
+}
+
+.k-guide-choices button[aria-pressed='true'] {
+  border-color: var(--guide-primary);
+  background: color-mix(in srgb, var(--guide-tint) 50%, var(--guide-bg));
+}
+
+.k-guide-choice-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--guide-icon-bg);
+  color: var(--guide-primary);
+}
+
+.k-guide-choice-icon svg { width: 23px; height: 23px; }
+.k-guide-choice-text { display: grid; gap: 2px; }
+.k-guide-choice-text b { font-size: 15px; font-weight: 600; }
+.k-guide-choice-text small { font-size: 12px; color: var(--guide-muted); }
+
+.k-guide-radio,
+.k-guide-check {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 19px;
+  height: 19px;
+  border: 2px solid var(--guide-outline);
+}
+
+.k-guide-radio { border-radius: 50%; }
+.k-guide-check { border-radius: 4px; }
+.k-guide-check svg { width: 15px; height: 15px; }
+.k-guide-choices [aria-pressed='true'] :is(.k-guide-radio, .k-guide-check) { border-color: var(--guide-primary); }
+.k-guide-choices [aria-pressed='true'] .k-guide-check { color: var(--guide-on-primary); background: var(--guide-primary); }
+.k-guide-choices [aria-pressed='true'] .k-guide-radio::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--guide-primary);
+}
+
+.k-guide-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 8px;
+  margin-top: 4px;
+}
+
+.k-guide-fields .k-food-safety { margin: 0; color: var(--guide-muted); }
+
+.k-guide-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 8px 20px max(8px, env(safe-area-inset-bottom));
+  background: var(--guide-bg);
+}
+
+.k-guide-actions > div { display: flex; align-items: center; gap: 12px; }
+.k-guide-actions p { margin: 6px 0 0; color: var(--guide-muted); font-size: 12px; }
+.k-guide-actions .k-guide-error { margin: 0 0 8px; color: var(--guide-error); }
+
+.k-guide-next {
+  display: inline-flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--guide-primary);
+  color: var(--guide-on-primary);
+  font-weight: 600;
+}
+
+.k-guide-text-button:hover:not(:disabled) { background: color-mix(in srgb, var(--guide-primary) 8%, transparent); }
+.k-food-onboarding button:focus-visible,
+.k-guide-dialog button:focus-visible { outline: 2px solid var(--guide-primary); outline-offset: 2px; }
+
+.k-guide-dialog.k-modal {
+  width: min(360px, calc(100vw - 48px));
+  padding: 22px;
+  border: 0;
+  border-radius: 24px;
+  color: var(--guide-ink);
+  background: var(--guide-bg);
+}
+
+.k-guide-dialog.k-modal h2 { font-size: 20px; }
+.k-guide-dialog label { display: grid; gap: 6px; font-size: 13px; }
+.k-guide-dialog input { border-radius: 8px; background: var(--guide-card); color: var(--guide-ink); }
+.k-guide-dialog > p { margin-top: 6px; font-size: 12px; color: var(--guide-muted); }
+.k-guide-dialog .k-modal-actions { gap: 4px; }
+
+@media (max-width: 360px) {
+  .k-guide-page,
+  .k-guide-actions { padding-inline: 16px; }
+  .k-guide-friends { width: 76px; height: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-guide-page { animation: none; }
+}

@@ -166,19 +166,10 @@ test('profile tags, name and display settings persist; clearing favorites preser
   await expect(
     page.getByRole('heading', { name: '小林的厨房', exact: true }),
   ).toBeVisible()
-  await page
-    .getByRole('group', { name: '喜欢这些味道' })
-    .getByRole('button', { name: '辣', exact: true })
-    .click()
-  await page
-    .getByRole('group', { name: '这些先不放' })
-    .getByRole('button', { name: '辣', exact: true })
-    .click()
-  await expect(
-    page
-      .getByRole('group', { name: '喜欢这些味道' })
-      .getByRole('button', { name: '辣', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'false')
+  const taste = page.getByRole('group', { name: /偏爱哪些味道/ })
+  await taste.getByRole('button', { name: '酸甜', exact: true }).click()
+  await taste.getByRole('button', { name: '都喜欢', exact: true }).click()
+  await expect(taste.getByRole('button', { name: '酸甜', exact: true })).toHaveAttribute('aria-pressed', 'false')
   await open(page, '/settings')
   await page.getByLabel('明暗模式', { exact: true }).selectOption('dark')
   await page.getByLabel('正文字号', { exact: true }).selectOption('extra')
@@ -197,6 +188,7 @@ test('profile tags, name and display settings persist; clearing favorites preser
   await expect(
     page.getByRole('heading', { name: '小林的厨房', exact: true }),
   ).toBeVisible()
+  await expect(taste.getByRole('button', { name: '都喜欢', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('responsive pages do not overflow and reduced motion remains readable', async ({

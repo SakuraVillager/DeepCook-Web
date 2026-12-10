@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Recipe, SavedRecipe, UserData } from './types'
 import type { AccountState } from './useAccount'
-export type Go = (path: string) => void
+export type Go = (path: string, options?: { replace?: boolean }) => void
 export interface KitchenContext {
   catalog: Recipe[]
   user: UserData

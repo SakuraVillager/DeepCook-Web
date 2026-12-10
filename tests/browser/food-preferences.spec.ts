@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('saved kitchen restrictions affect recommendations and recipe-opening warnings', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/app/#/profile')
-  const avoid = page.locator('fieldset').filter({ has: page.locator('legend', { hasText: /^这些先不放$/ }) })
+  const avoid = page.locator('fieldset').filter({ has: page.locator('legend', { hasText: '有不喜欢或不吃的食材吗' }) })
   await expect(avoid.getByRole('button', { name: '牛肉', exact: true })).toBeEnabled()
   await avoid.getByRole('button', { name: '牛肉', exact: true }).click()
   const allergy = page.locator('fieldset').filter({ has: page.locator('legend', { hasText: '有过敏或不耐受的食材吗' }) })

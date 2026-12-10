@@ -37,6 +37,12 @@ async function accountForm(
       exact: true,
     })
     .click()
+  if (register) {
+    await expect(page).toHaveURL(/#\/food-setup\?/)
+    await page.getByRole('button', { name: '跳过设置', exact: true }).click()
+    await expect(page).toHaveURL(/#\/discover$/)
+    await open(page)
+  }
   await expect(page).toHaveURL(/#\/profile$/)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.locator('.k-account')).toContainText('@' + username)
@@ -163,9 +169,74 @@ test('six-character passwords can register and log in while five characters are 
   await confirm.fill('123456')
   await form.getByRole('checkbox').uncheck()
   await form.getByRole('button', { name: '创建账号', exact: true }).click()
-  await expect(page).toHaveURL(/#\/profile$/)
+  await expect(page).toHaveURL(/#\/food-setup\?/)
+  await page.getByRole('button', { name: '跳过设置', exact: true }).click()
+  await expect(page).toHaveURL(/#\/discover$/)
+  expect((await cloud(page)).data.android.foodSetup).toMatchObject({ completed: true, draft: null })
+  await open(page)
   await page.getByRole('button', { name: '退出登录 ↗' }).click()
   await accountForm(page, username)
+})
+
+test('registration guides new users through the shared Taste Notes settings', async ({ page }) => {
+  await open(page, '/register?next=%2Frecipe%2Fbraised-pork')
+  const form = page.locator('.k-auth-form')
+  await form.getByLabel('用户名', { exact: true }).fill('guide_' + crypto.randomUUID().slice(0, 8))
+  await form.getByLabel('密码', { exact: true }).fill(PASSWORD)
+  await form.getByLabel('再次输入密码', { exact: true }).fill(PASSWORD)
+  await form.getByRole('checkbox').uncheck()
+  await form.getByRole('button', { name: '创建账号', exact: true }).click()
+
+  const guide = page.locator('.k-food-onboarding')
+  await expect(guide.getByRole('heading', { name: '你喜欢吃些什么？' })).toBeVisible()
+  await expect(page.locator('.site-header, footer.footer')).toHaveCount(0)
+  const container = await guide.boundingBox()
+  expect(container).not.toBeNull()
+  expect(container!.width).toBeLessThanOrEqual(640)
+  expect(Math.abs(container!.x * 2 + container!.width - 1440)).toBeLessThan(2)
+  const cuisine = guide.getByRole('button', { name: '粤式风味', exact: true })
+  await expect(cuisine.locator('svg path').first()).toHaveAttribute('d', /\S+/)
+  await cuisine.click()
+  await guide.getByRole('button', { name: '微辣', exact: true }).click()
+  await page.reload()
+  await expect(cuisine).toHaveAttribute('aria-pressed', 'true')
+  await guide.getByRole('button', { name: '下一步', exact: true }).click()
+  await expect(guide.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
+  expect((await cloud(page)).data.android.foodSetup).toMatchObject({ page: 1, completed: false })
+
+  await page.setViewportSize({ width: 320, height: 740 })
+  await expect(guide.getByRole('heading', { name: '有什么需要避开？' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await guide.getByRole('button', { name: '鸡蛋', exact: true }).click()
+  const avoid = guide.getByRole('group', { name: /有不喜欢或不吃的食材吗/ })
+  await avoid.getByRole('button', { name: '添加其他食材' }).click()
+  const dialog = page.getByRole('dialog', { name: '添加其他忌口' })
+  await dialog.getByLabel('添加忌口食材').fill('秋葵')
+  await dialog.getByRole('button', { name: '添加', exact: true }).click()
+  await expect(avoid.getByRole('button', { name: '秋葵' })).toHaveAttribute('aria-pressed', 'true')
+  await guide.getByRole('button', { name: '上一步' }).click()
+  await expect(cuisine).toHaveAttribute('aria-pressed', 'true')
+  await guide.getByRole('button', { name: '下一步', exact: true }).click()
+  await expect(avoid.getByRole('button', { name: '秋葵' })).toHaveAttribute('aria-pressed', 'true')
+  await guide.getByRole('button', { name: '下一步', exact: true }).click()
+  await guide.getByRole('button', { name: /刚开始学/ }).click()
+  await guide.getByRole('button', { name: '30 min 内', exact: true }).click()
+  await guide.getByRole('button', { name: '2 人', exact: true }).click()
+  await guide.getByRole('button', { name: '下一步', exact: true }).click()
+  await guide.getByRole('button', { name: /快手解决一餐/ }).click()
+  await guide.getByRole('button', { name: '开始找菜', exact: true }).click()
+  await expect(page).toHaveURL(/#\/recipe\/braised-pork$/)
+  expect((await cloud(page)).data.android.foodSetup).toMatchObject({
+    completed: true, page: 0, draft: null,
+    profile: { cuisines: ['粤式风味'], spice: '微辣', allergens: ['鸡蛋'], avoided: ['秋葵'], experience: '刚开始学', minutes: 30, servings: '2 人', goals: ['快手解决一餐'] },
+  })
+
+  await open(page)
+  const notes = page.locator('#k-taste')
+  await expect(notes.getByRole('button', { name: '粤式风味' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(notes.getByRole('button', { name: '秋葵' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(notes.getByText('喜欢这些味道', { exact: true })).toHaveCount(0)
+  await expect(notes.getByText('这些先不放', { exact: true })).toHaveCount(0)
 })
 
 test('login and registration are single-screen pages without the site footer', async ({
@@ -259,13 +330,13 @@ test('registration imports the guest kitchen and all private data follows the ac
   await page.getByRole('button', { name: '保存 ↗', exact: true }).click()
   await expect(page.locator('.k-profile-card h2')).toHaveText('跨设备厨房')
   await page
-    .getByRole('group', { name: '喜欢这些味道' })
-    .getByRole('button', { name: '甜', exact: true })
+    .getByRole('group', { name: /偏爱哪些味道/ })
+    .getByRole('button', { name: '酸甜', exact: true })
     .click()
   await expect(
     page
-      .getByRole('group', { name: '喜欢这些味道' })
-      .getByRole('button', { name: '甜', exact: true }),
+      .getByRole('group', { name: /偏爱哪些味道/ })
+      .getByRole('button', { name: '酸甜', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true')
   await page
     .locator('.k-profile-photo-actions input[type=file]')
@@ -322,8 +393,8 @@ test('registration imports the guest kitchen and all private data follows the ac
       .evaluate((image: HTMLImageElement) => image.decode())
     await expect(
       other
-        .getByRole('group', { name: '喜欢这些味道' })
-        .getByRole('button', { name: '甜', exact: true }),
+        .getByRole('group', { name: /偏爱哪些味道/ })
+        .getByRole('button', { name: '酸甜', exact: true }),
     ).toHaveAttribute('aria-pressed', 'true')
     for (const width of [320, 390, 768, 1024, 1440]) {
       await other.setViewportSize({ width, height: 900 })
@@ -477,10 +548,12 @@ test('the header opens dedicated account pages and returns to the original recip
   await expect(page.getByRole('textbox', { name: '账号昵称', exact: true })).toHaveCount(0)
   await page.getByRole('checkbox').uncheck()
   await page.getByRole('button', { name: '创建账号', exact: true }).click()
+  await expect(page).toHaveURL(/#\/food-setup\?/)
+  await page.getByRole('button', { name: '跳过设置', exact: true }).click()
   await expect(page).toHaveURL(/#\/recipe\/corn-soup$/)
   const displayName = username.slice(0, 12)
   await expect(header.locator('.header-account__name')).toHaveText(displayName)
-  await expect(header.locator('.header-account__avatar')).toHaveText('e')
+  await expect(header.locator('.header-account__avatar svg')).toBeVisible()
   await header
     .getByRole('link', { name: `进入${displayName}的厨房`, exact: true })
     .click()

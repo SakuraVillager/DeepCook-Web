@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { effectiveFoodProfile, foodAssessment, rankedRecommendations } from '../src/kitchen/food-recommendations.ts'
+import { editableFoodProfile, finishFoodProfile } from '../src/kitchen/food-profile-state.ts'
 const { recipes, cases } = JSON.parse(readFileSync(new URL('./fixtures/food-recommendations.json', import.meta.url)))
 for (const scenario of cases) test(`shared food ranking: ${scenario.name}`, () => {
   const profile = effectiveFoodProfile({ foodSetup: { profile: scenario.profile }, profile: { likes: [], avoids: [], ...scenario.userProfile } })
@@ -9,6 +10,20 @@ for (const scenario of cases) test(`shared food ranking: ${scenario.name}`, () =
   assert.deepEqual(entries.map((entry) => entry.recipe.id), scenario.ids)
   assert.ok(entries.every((entry) => entry.reasons.length > 0))
   assert.ok(entries.every((entry) => foodAssessment(entry.recipe, profile).eligible))
+})
+
+test('legacy Taste Notes tags appear in the shared settings and can be removed there', () => {
+  const user = {
+    foodSetup: { profile: { ...cases[0].profile, tastes: ['鲜香'], avoided: ['牛肉'] }, draft: null, page: 0, completed: true },
+    profile: { name: '我的厨房', avatar: null, likes: ['甜'], avoids: ['香菜'] },
+  }
+  const editable = editableFoodProfile(user)
+  assert.deepEqual(editable.tastes, ['鲜香', '甜'])
+  assert.deepEqual(editable.avoided, ['牛肉', '香菜'])
+  const saved = finishFoodProfile(user, { ...editable, avoided: ['牛肉'] })
+  assert.deepEqual(effectiveFoodProfile(saved).avoided, ['牛肉'])
+  assert.deepEqual(effectiveFoodProfile(saved).tastes, ['鲜香', '甜'])
+  assert.equal(saved.profile.name, user.profile.name)
 })
 test('restriction notices identify the type and matched ingredients, including incomplete data', () => {
   const profile = { ...cases[0].profile, allergens: ['大豆'], avoided: ['猪肉'] }

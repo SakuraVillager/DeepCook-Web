@@ -5,7 +5,7 @@ import { Cursor } from '../components/Cursor'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { Browse } from './Browse'
 import { CatalogLoader } from './CatalogLoader'
-import { Kitchen } from './context'
+import { Kitchen, type Go } from './context'
 import { emptyUser, publicUrl, validRecipe, assetUrl } from './domain'
 import { applyImageMap, fetchCatalogMeta, fetchImageMap } from './catalog-api'
 import type { CatalogMetaEntry } from './catalog-api'
@@ -20,6 +20,7 @@ import { Empty, Flip } from './ui'
 import { useAccount } from './useAccount'
 import { readCloudUser, saveCloudUser, userScope } from './account-api'
 import { AccountPage } from './AccountPage'
+import { FoodOnboarding } from './FoodOnboarding'
 import { AiAssistant, type RevisionControl } from './AiAssistant'
 import type { PageRevision } from './ai-revision'
 import { accountPagePath } from './account-routes'
@@ -225,10 +226,11 @@ export default function KitchenApp() {
     },
     [notify, accountId],
   )
-  const go = useCallback((next: string) => {
+  const go = useCallback<Go>((next, { replace = false } = {}) => {
     if (next === activeRoute.current || guard.current?.() === false) return
     authorized.current = true
-    window.location.hash = next
+    if (replace) window.location.replace(`#${next}`)
+    else window.location.hash = next
   }, [])
   useEffect(() => {
     const changed = () => {
@@ -316,6 +318,8 @@ export default function KitchenApp() {
     step = decode(rawStep),
     recipe = [...catalog, ...user.recipes].find((r) => r.id === id)
   const authPage = page === 'login' || page === 'register'
+  const onboarding = page === 'food-setup'
+  const standalone = authPage || onboarding
   useEffect(() => {
     if (page === 'admin') window.location.replace('https://deepcook-backend.jijiz.cn/admin/')
   }, [page])
@@ -337,6 +341,7 @@ export default function KitchenApp() {
       edit: '写一道菜',
       login: '登录厨房账号',
       register: '注册厨房账号',
+      'food-setup': '认识你的口味',
       admin: '运营后台',
     }
     document.title = `${recipe?.title ?? titles[page ?? ''] ?? '在线版'} — DeepCook`
@@ -350,6 +355,7 @@ export default function KitchenApp() {
         next={new URLSearchParams(routeQuery).get('next')}
       />
     )
+  else if (onboarding) content = <FoodOnboarding next={new URLSearchParams(routeQuery).get('next')} />
   else if (page === 'admin') content = (
     <Empty title="管理后台已迁移" text="">
       <a className="btn" href="https://deepcook-backend.jijiz.cn/admin/">打开管理后台</a>
@@ -402,7 +408,7 @@ export default function KitchenApp() {
         user,
         account,
         ready,
-        interactive: introDone || authPage,
+        interactive: introDone || standalone,
         commit,
         refreshUser: loadUser,
         go,
@@ -414,8 +420,8 @@ export default function KitchenApp() {
     >
       <>
         <div
-          className={`kitchen ${reader ? 'kitchen--reader' : ''}${authPage ? ' kitchen--auth' : ''}`}
-          inert={!introDone && !authPage}
+          className={`kitchen ${reader ? 'kitchen--reader' : ''}${authPage ? ' kitchen--auth' : ''}${onboarding ? ' kitchen--onboarding' : ''}`}
+          inert={!introDone && !standalone}
         >
           <a
             className="skip-link"
@@ -427,8 +433,8 @@ export default function KitchenApp() {
           >
             跳到主要内容
           </a>
-          <Cursor reduced={reduced} />
-          {!reader && (
+          {!onboarding && <Cursor reduced={reduced} />}
+          {!reader && !onboarding && (
             <Header
               edition={{
                 items: navItems,
@@ -458,22 +464,22 @@ export default function KitchenApp() {
             </div>
           )}
           <main
-            className={`k-main${authPage ? ' k-main--auth' : ''}`}
+            className={`k-main${authPage ? ' k-main--auth' : ''}${onboarding ? ' k-main--onboarding' : ''}`}
             id="kitchen-main"
             tabIndex={-1}
             ref={main}
           >
             <div
-              key={`${accountId ?? 'guest'}/${reader ? 'reader' : route}`}
+              key={`${authPage ? 'auth' : accountId ?? 'guest'}/${reader ? 'reader' : route}`}
               className="k-page"
             >
               {content}
             </div>
           </main>
-          {!reader && !authPage && (
+          {!reader && !standalone && (
             <Footer homeHref="../index.html" assetPrefix="../" />
           )}
-          {!authPage && page !== 'admin' && (
+          {!standalone && page !== 'admin' && (
             <AiAssistant
               key={!account.expired && accountId ? accountId : 'guest'}
               recipe={page === 'recipe' || reader ? recipe : undefined}
@@ -505,7 +511,7 @@ export default function KitchenApp() {
           )}
           <div className="grain" aria-hidden="true" />
         </div>
-        {!introDone && !authPage && (
+        {!introDone && !standalone && (
           <CatalogLoader
             ready={!loading}
             reduced={reduced}
