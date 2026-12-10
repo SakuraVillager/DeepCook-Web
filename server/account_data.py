@@ -5,6 +5,7 @@ from errors import ApiError
 
 PRIVATE_PHOTO = re.compile(r'/deepcook-api/v1/account/media/([a-f0-9]{64}\.jpg)\Z')
 STATIC_PHOTO = re.compile(r'photos/(?:[\w-]+/)*[\w.-]+\.(?:jpg|jpeg|png|webp)\Z')
+CATALOG_URL_PREFIX = 'https://deepcook.jijiz.cn/catalog/'
 ID = re.compile(r'[a-zA-Z0-9_-]{1,128}\Z')
 LIKES = {'甜','咸','辣','酸','麻','鲜','清淡','油炸','汤羹','下饭'}
 AVOIDS = {'辣','香菜','葱','姜','蒜','海鲜','花生','牛肉','羊肉','内脏'}
@@ -17,6 +18,7 @@ def empty_data(name=''):
 
 
 def validate_data(data):
+    """Validate the pending snapshot and store catalog images as relative paths."""
     photos = set()
 
     def fail(): raise ApiError(400, '厨房资料格式不正确，原数据已保留。')
@@ -30,8 +32,13 @@ def validate_data(data):
         if value is None: return
         if not isinstance(value, str): fail()
         match = PRIVATE_PHOTO.fullmatch(value)
-        if match: photos.add(match[1]); return
-        if static and STATIC_PHOTO.fullmatch(value) and '..' not in value.split('/'): return
+        if match:
+            photos.add(match[1])
+            return value
+        if static:
+            path = value.removeprefix(CATALOG_URL_PREFIX)
+            if STATIC_PHOTO.fullmatch(path) and '..' not in path.split('/'):
+                return path
         fail()
     def identifier(value):
         if not isinstance(value, str) or not ID.fullmatch(value): fail()
@@ -109,7 +116,7 @@ def validate_data(data):
         for key in ['title','region','servings']: text(recipe[key], 200)
         text(recipe['description'], 20000)
         if not recipe['title'].strip(): fail()
-        image(recipe.get('cover'))
+        if 'cover' in recipe: recipe['cover'] = image(recipe['cover'])
         if recipe['minutes'] is not None and (type(recipe['minutes']) is not int or not 1 <= recipe['minutes'] <= 100000): fail()
         if recipe['difficulty'] is not None and (type(recipe['difficulty']) is not int or not 1 <= recipe['difficulty'] <= 5): fail()
         for key in ['categories','aliases','preparation','notes']:
@@ -135,7 +142,8 @@ def validate_data(data):
             if not isinstance(step, dict) or not {'id','order','title','text'} <= set(step) or not set(step) <= {'id','order','title','text','image','ingredientRefs','cue','minutes','kind'}: fail()
             identifier(step['id'])
             if step['id'] in steps or type(step['order']) is not int or not 0 <= step['order'] <= 1000: fail()
-            steps.add(step['id']); text(step['title'], 200); text(step['text'], 20000); image(step.get('image'))
+            steps.add(step['id']); text(step['title'], 200); text(step['text'], 20000)
+            if 'image' in step: step['image'] = image(step['image'])
             if step.get('cue') is not None: text(step['cue'], 2000)
             if step.get('minutes') is not None and (type(step['minutes']) is not int or not 1 <= step['minutes'] <= 100000): fail()
             if step.get('kind') not in (None,'ACTIVE','PASSIVE'): fail()

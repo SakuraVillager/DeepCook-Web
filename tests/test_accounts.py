@@ -183,6 +183,32 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(self.save(cookie, data, revision=revision)['status'], 400)
         self.assertEqual(self.request('/account/data', cookie=cookie)['body'], stored)
 
+    def test_recipe_catalog_cdn_images_are_saved_as_catalog_paths(self):
+        cookie, _ = self.register()
+        data = empty_data()
+        catalog = Path(__file__).parents[1] / 'public/catalog/recipes.json'
+        recipe = json.loads(catalog.read_text(encoding='utf-8'))[0]
+        prefix = 'https://deepcook.jijiz.cn/catalog/'
+        recipe.update(id='user-' + str(uuid.uuid4()), cover=prefix + 'photos/cover.jpg', nutrition=None)
+        recipe['steps'][0]['image'] = prefix + 'photos/steps/example.webp'
+        data['recipes'] = [recipe]
+
+        saved = self.save(cookie, data)
+        self.assertEqual(saved['status'], 200, saved['body'])
+        stored = self.request('/account/data', cookie=cookie)['body']
+        self.assertEqual(stored, saved['body'])
+        self.assertEqual(stored['data']['recipes'][0]['cover'], 'photos/cover.jpg')
+        self.assertEqual(stored['data']['recipes'][0]['steps'][0]['image'], 'photos/steps/example.webp')
+
+        for cover in ('https://other.example/catalog/photos/cover.jpg', prefix + 'photos/../cover.jpg'):
+            with self.subTest(cover=cover):
+                recipe['cover'] = cover
+                self.assertEqual(self.save(cookie, data, revision=stored['revision'])['status'], 400)
+        recipe['cover'] = prefix + 'photos/cover.jpg'
+        data['profile']['avatar'] = recipe['cover']
+        self.assertEqual(self.save(cookie, data, revision=stored['revision'])['status'], 400)
+        self.assertEqual(self.request('/account/data', cookie=cookie)['body'], stored)
+
     def test_android_extension_and_step_timing_preserve_web_fields_and_picture_ownership(self):
         cookie,_=self.register()
         picture=self.upload(cookie)
