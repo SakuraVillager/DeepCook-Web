@@ -1,5 +1,6 @@
 import { endpoint } from './api.ts'
 import type { Recipe } from './types'
+import type { Nutrition } from './nutrition.ts'
 
 export interface ImageMapEntry {
   cover: string | null
@@ -52,4 +53,35 @@ export function applyImageMap(recipes: Recipe[], map: ImageMap | null): Recipe[]
     })
     return changed ? { ...recipe, cover, steps } : recipe
   })
+}
+
+export interface CatalogMetaEntry {
+  nutrition: Nutrition | null
+  ratingCounts: number[]
+}
+export interface CatalogMeta {
+  schema: number
+  version: string
+  recipes: Record<string, CatalogMetaEntry>
+}
+
+/** Fetch per-recipe nutrition + rating distribution from the community API. */
+export async function fetchCatalogMeta(): Promise<CatalogMeta | null> {
+  if (!endpoint) return null
+  try {
+    const response = await fetch(`${endpoint}/catalog/meta`, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok) return null
+    const data: unknown = await response.json()
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      typeof (data as CatalogMeta).recipes !== 'object'
+    )
+      return null
+    return data as CatalogMeta
+  } catch {
+    return null
+  }
 }

@@ -7,7 +7,9 @@ import { Browse } from './Browse'
 import { CatalogLoader } from './CatalogLoader'
 import { Kitchen } from './context'
 import { emptyUser, publicUrl, validRecipe, assetUrl } from './domain'
-import { applyImageMap, fetchImageMap } from './catalog-api'
+import { applyImageMap, fetchCatalogMeta, fetchImageMap } from './catalog-api'
+import type { CatalogMetaEntry } from './catalog-api'
+import { setRemoteNutrition } from './nutrition'
 import { Editor } from './Editor'
 import { Profile, Settings } from './Profile'
 import { RecipeView } from './RecipeView'
@@ -101,13 +103,20 @@ export default function KitchenApp() {
     setIntroDone(false)
     setCatalogError('')
     try {
-      const [response, imageMap] = await Promise.all([
+      const [response, imageMap, meta] = await Promise.all([
         fetch(publicUrl('catalog/recipes.json')),
         fetchImageMap(),
+        fetchCatalogMeta(),
       ])
       if (!response.ok) throw new Error()
       const data: unknown = await response.json()
       if (!Array.isArray(data) || !data.every(validRecipe)) throw new Error()
+      if (meta) {
+        const nutritionMap: Record<string, NonNullable<CatalogMetaEntry['nutrition']>> = {}
+        for (const [id, entry] of Object.entries(meta.recipes))
+          if (entry.nutrition) nutritionMap[id] = entry.nutrition
+        setRemoteNutrition(nutritionMap)
+      }
       setCatalog(applyImageMap(data, imageMap))
     } catch {
       setCatalogError('菜谱暂时无法读取，请检查网络后重试。')

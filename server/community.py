@@ -85,6 +85,16 @@ class CommunityApp:
                 PRIMARY KEY(recipe_id, kind, step_order)
             ) WITHOUT ROWID;
             CREATE INDEX IF NOT EXISTS catalog_images_sha ON catalog_images(sha256);
+            CREATE TABLE IF NOT EXISTS catalog_nutrition (
+                recipe_id TEXT PRIMARY KEY,
+                calories REAL, fat REAL, protein REAL, carbs REAL, fiber REAL, sodium REAL,
+                basis TEXT, note TEXT, updated_at INTEGER NOT NULL
+            ) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS catalog_ratings (
+                recipe_id TEXT NOT NULL, score INTEGER NOT NULL CHECK(score BETWEEN 1 AND 10),
+                count INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY(recipe_id, score)
+            ) WITHOUT ROWID;
         """)
         self.accounts = Accounts(self, secure_cookies=secure_cookies)
         self.downloads = Downloads(Path(database).parent / "releases")
@@ -332,12 +342,38 @@ class CommunityApp:
         ).hexdigest()[:24]
         return {"schema": 1, "version": version, "recipes": images}
 
+    def catalog_meta(self):
+        nutrition, ratings = {}, {}
+        with self.lock:
+            for row in self.db.execute(
+                "SELECT recipe_id, calories, fat, protein, carbs, fiber, sodium, basis, note FROM catalog_nutrition"
+            ):
+                nutrition[row["recipe_id"]] = {
+                    "calories": None if row["calories"] is None else round(row["calories"]),
+                    "fat": row["fat"], "protein": row["protein"], "carbs": row["carbs"], "fiber": row["fiber"],
+                    "sodium": None if row["sodium"] is None else round(row["sodium"]),
+                    "basis": row["basis"], "note": row["note"],
+                }
+            for row in self.db.execute("SELECT recipe_id, score, count FROM catalog_ratings"):
+                ratings.setdefault(row["recipe_id"], [0] * 10)[row["score"] - 1] = row["count"]
+        recipes = {}
+        for rid in set(nutrition) | set(ratings):
+            recipes[rid] = {
+                "nutrition": nutrition.get(rid),
+                "ratingCounts": ratings.get(rid, [0] * 10),
+            }
+        payload = json.dumps(recipes, sort_keys=True, separators=(",", ":"))
+        version = hashlib.sha256(payload.encode()).hexdigest()[:24]
+        return {"schema": 1, "version": version, "recipes": recipes}
+
     def dispatch(self, environ):
         method, path = environ["REQUEST_METHOD"], environ["PATH_INFO"]
         if method == "GET" and path == PREFIX + "/health":
             return {"ok": True, "storage": "sqlite", "uploads": True, "accounts": True}
         if method == "GET" and path == PREFIX + "/catalog/image-map":
             return self.catalog_image_map()
+        if method == "GET" and path == PREFIX + "/catalog/meta":
+            return self.catalog_meta()
         if path.startswith(PREFIX+'/auth/') or path.startswith(PREFIX+'/account/'):
             return self.accounts.dispatch(environ)
         if path == '/internal/backup' and method == 'POST' and environ.get('REMOTE_ADDR') == '127.0.0.1' and not environ.get('HTTP_X_REAL_IP') and hmac.compare_digest(environ.get('HTTP_AUTHORIZATION', ''), 'Bearer '+self.backup_token):
@@ -400,7 +436,9 @@ class CommunityApp:
             with self.lock:
                 counts = [0] * 10
                 for row in self.db.execute("SELECT score,COUNT(*) AS n FROM ratings WHERE recipe=? GROUP BY score", [recipe]):
-                    counts[row["score"] - 1] = row["n"]
+                    counts[row["score"] - 1] += row["n"]
+                for row in self.db.execute("SELECT score,count FROM catalog_ratings WHERE recipe_id=?", [recipe]):
+                    counts[row["score"] - 1] += row["count"]
                 own = self.db.execute("SELECT score FROM ratings WHERE recipe=? AND owner=?", [recipe, owner]).fetchone()
                 totals = {"comment": 0, "submission": 0}
                 for row in self.db.execute("SELECT submission,COUNT(*) AS n FROM posts WHERE recipe=? GROUP BY submission", [recipe]):

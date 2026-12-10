@@ -44,7 +44,7 @@ test('light-recipe ranking reads steps, distinguishes seasonings and leaves miss
   const result = searchKitchenRecipes(dishes, request.search)
   assert.deepEqual(result.choices.map(({ title }) => title), ['清蒸南瓜', '完美水煮蛋', '日式味噌汤'])
   assert.match(result.choices[0].summary, /每份估算脂肪.*钠/)
-  assert.match(result.choices[2].summary, /味噌.*钠暂无估算/)
+  assert.match(result.choices[2].summary, /味噌.*钠.*\d+\s*mg/)
   assert.match(kitchenRecipeDetails(pumpkin), /南瓜.*300 g/)
   const preferences = { ...emptyFoodProfile(), avoided: ['南瓜'] }
   assert.ok(!searchKitchenRecipes(dishes, request.search, preferences).choices.some(({ id }) => id === pumpkin.id))

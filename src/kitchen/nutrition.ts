@@ -16,7 +16,15 @@ export interface Nutrition {
 type Entry = { recipeKey: string[]; values: Nutrition }
 const entries = estimates.recipes as Record<string, Entry>
 
+// Server-provided nutrition (GET /catalog/meta) overrides the bundled estimates.
+let remote: Record<string, Nutrition> = {}
+export function setRemoteNutrition(map: Record<string, Nutrition>) {
+  remote = map
+}
+
 export function recipeNutrition(recipe: Recipe): Nutrition | null {
+  const remoteHit = remote[recipe.id]
+  if (remoteHit) return remoteHit
   const entry = entries[recipe.id]
   if (!entry) return null
   const key = [
