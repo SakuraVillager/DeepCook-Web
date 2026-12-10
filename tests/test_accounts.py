@@ -154,6 +154,35 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(self.save(cookie,latest['data'],revision=latest['revision'])['status'],200)
         self.assertEqual(self.request('/account/data',cookie=cookie)['body']['revision'],2)
 
+    def test_recipe_nutrition_can_be_empty_or_contain_non_negative_values(self):
+        cookie,_=self.register()
+        data=empty_data()
+        catalog = Path(__file__).parents[1] / 'public/catalog/recipes.json'
+        recipe = json.loads(catalog.read_text(encoding='utf-8'))[0]
+        recipe['id'] = 'user-' + str(uuid.uuid4())
+        recipe.pop('nutrition', None)
+        data['recipes'] = [recipe]
+        saved=self.save(cookie,data)
+        self.assertEqual(saved['status'],200,saved['body'])
+
+        nutrition = {'calories': None, 'fat': 0, 'protein': 12.5, 'carbs': None}
+        for value in (None, nutrition, None):
+            with self.subTest(nutrition=value):
+                recipe['nutrition'] = value
+                saved = self.save(cookie, data, revision=saved['body']['revision'])
+                self.assertEqual(saved['status'], 200, saved['body'])
+                stored = self.request('/account/data', cookie=cookie)['body']
+                self.assertEqual(stored['data']['recipes'][0]['nutrition'], value)
+
+        revision = saved['body']['revision']
+        for value in (-1, float('nan'), float('inf'), 10**400, '120', True):
+            with self.subTest(calories=value):
+                recipe['nutrition'] = {**nutrition, 'calories': value}
+                self.assertEqual(self.save(cookie, data, revision=revision)['status'], 400)
+        recipe['nutrition'] = {'calories': 1, 'fat': None, 'protein': None}
+        self.assertEqual(self.save(cookie, data, revision=revision)['status'], 400)
+        self.assertEqual(self.request('/account/data', cookie=cookie)['body'], stored)
+
     def test_android_extension_and_step_timing_preserve_web_fields_and_picture_ownership(self):
         cookie,_=self.register()
         picture=self.upload(cookie)

@@ -1,5 +1,6 @@
 """Bounded, private account data. Images are references, never inline JSON blobs."""
 import re
+from sys import float_info
 from errors import ApiError
 
 PRIVATE_PHOTO = re.compile(r'/deepcook-api/v1/account/media/([a-f0-9]{64}\.jpg)\Z')
@@ -99,7 +100,7 @@ def validate_data(data):
     recipe_ids = set()
     for recipe in data['recipes']:
         required = {'id','version','title','region','description','categories','minutes','difficulty','servings','ingredients','preparation','steps','notes','source'}
-        optional = {'cover','featured','aliases','collection'}
+        optional = {'cover','featured','aliases','collection','nutrition'}
         if not isinstance(recipe, dict) or not required <= set(recipe) or not set(recipe) <= required | optional: fail()
         identifier(recipe['id'])
         if not recipe['id'].startswith('user-') or recipe['id'] in recipe_ids: fail()
@@ -117,6 +118,13 @@ def validate_data(data):
             for value in values: text(value, 20000 if key in ['preparation','notes'] else 200)
         if 'collection' in recipe: text(recipe['collection'], 200)
         if 'featured' in recipe and type(recipe['featured']) is not bool: fail()
+        nutrition = recipe.get('nutrition')
+        if nutrition is not None:
+            if not isinstance(nutrition, dict) or set(nutrition) != {'calories', 'fat', 'protein', 'carbs'}:
+                fail()
+            for value in nutrition.values():
+                if value is not None and (type(value) not in (int, float) or not 0 <= value <= float_info.max):
+                    fail()
         array(recipe['ingredients'], 200); array(recipe['steps'], 200)
         if not recipe['ingredients'] or not recipe['steps']: fail()
         for ingredient in recipe['ingredients']:
