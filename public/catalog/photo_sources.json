@@ -133,1374 +133,6 @@
       "license": "Unlicense",
       "transformation": "centre cropped to 4:3, resized to 1200x900, JPEG q82",
       "bytes": 130853
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated cn cooking-step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai-cn-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated cn cooking-step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai-cn-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated cn cooking-step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai-cn-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated cn cooking-step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai-cn-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated cn cooking-step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai-cn-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated cn cooking-step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai-cn-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated cn cooking-step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai-cn-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated cn cooking-step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai-cn-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated cn cooking-step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai-cn-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated jpkr cooking-step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai-jpkr-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated jpkr cooking-step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai-jpkr-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated jpkr cooking-step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai-jpkr-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated jpkr cooking-step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai-jpkr-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated jpkr cooking-step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai-jpkr-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated jpkr cooking-step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai-jpkr-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated jpkr cooking-step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai-jpkr-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated jpkr cooking-step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai-jpkr-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated jpkr cooking-step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai-jpkr-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated western cooking-step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai-western-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated western cooking-step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai-western-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated western cooking-step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai-western-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated western cooking-step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai-western-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated western cooking-step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai-western-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated western cooking-step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai-western-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated western cooking-step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai-western-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated western cooking-step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai-western-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated western cooking-step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai-western-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated sea cooking-step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai-sea-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated sea cooking-step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai-sea-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated sea cooking-step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai-sea-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated sea cooking-step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai-sea-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated sea cooking-step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai-sea-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated sea cooking-step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai-sea-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated sea cooking-step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai-sea-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated sea cooking-step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai-sea-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated sea cooking-step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai-sea-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated baking cooking-step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai-baking-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated baking cooking-step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai-baking-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated baking cooking-step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai-baking-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated baking cooking-step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai-baking-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated baking cooking-step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai-baking-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated baking cooking-step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai-baking-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated baking cooking-step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai-baking-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated baking cooking-step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai-baking-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated baking cooking-step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai-baking-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated staples cooking-step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai-staples-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated staples cooking-step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai-staples-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated staples cooking-step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai-staples-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated staples cooking-step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai-staples-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated staples cooking-step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai-staples-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated staples cooking-step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai-staples-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated staples cooking-step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai-staples-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated staples cooking-step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai-staples-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated staples cooking-step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai-staples-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated seafood cooking-step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai-seafood-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated seafood cooking-step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai-seafood-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated seafood cooking-step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai-seafood-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated seafood cooking-step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai-seafood-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated seafood cooking-step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai-seafood-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated seafood cooking-step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai-seafood-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated seafood cooking-step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai-seafood-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated seafood cooking-step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai-seafood-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps",
-      "path": "AI-generated seafood cooking-step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai-seafood-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-wok step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-wok-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-wok step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-wok-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-wok step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-wok-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-wok step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-wok-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-wok step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-wok-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-wok step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-wok-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-wok step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-wok-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-wok step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-wok-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-wok step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-wok-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-soup step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-soup-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-soup step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-soup-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-soup step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-soup-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-soup step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-soup-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-soup step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-soup-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-soup step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-soup-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-soup step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-soup-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-soup step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-soup-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-soup step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-soup-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-braise step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-braise-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-braise step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-braise-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-braise step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-braise-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-braise step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-braise-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-braise step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-braise-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-braise step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-braise-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-braise step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-braise-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-braise step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-braise-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated cn-braise step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai2-cn-braise-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated jp-sea step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai2-jp-sea-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated jp-sea step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai2-jp-sea-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated jp-sea step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai2-jp-sea-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated jp-sea step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai2-jp-sea-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated jp-sea step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai2-jp-sea-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated jp-sea step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai2-jp-sea-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated jp-sea step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai2-jp-sea-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated jp-sea step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai2-jp-sea-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated jp-sea step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai2-jp-sea-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated kr step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai2-kr-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated kr step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai2-kr-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated kr step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai2-kr-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated kr step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai2-kr-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated kr step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai2-kr-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated kr step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai2-kr-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated kr step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai2-kr-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated kr step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai2-kr-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated kr step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai2-kr-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated west-pan step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai2-west-pan-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated west-pan step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai2-west-pan-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated west-pan step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai2-west-pan-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated west-pan step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai2-west-pan-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated west-pan step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai2-west-pan-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated west-pan step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai2-west-pan-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated west-pan step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai2-west-pan-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated west-pan step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai2-west-pan-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated west-pan step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai2-west-pan-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated bake-pastry step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai2-bake-pastry-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated bake-pastry step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai2-bake-pastry-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated bake-pastry step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai2-bake-pastry-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated bake-pastry step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai2-bake-pastry-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated bake-pastry step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai2-bake-pastry-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated bake-pastry step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai2-bake-pastry-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated bake-pastry step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai2-bake-pastry-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated bake-pastry step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai2-bake-pastry-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated bake-pastry step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai2-bake-pastry-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated staple-noodle step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai2-staple-noodle-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated staple-noodle step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai2-staple-noodle-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated staple-noodle step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai2-staple-noodle-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated staple-noodle step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai2-staple-noodle-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated staple-noodle step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai2-staple-noodle-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated staple-noodle step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai2-staple-noodle-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated staple-noodle step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai2-staple-noodle-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated staple-noodle step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai2-staple-noodle-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v2",
-      "path": "AI-generated staple-noodle step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai2-staple-noodle-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-quick step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-quick-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-quick step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-quick-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-quick step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-quick-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-quick step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-quick-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-quick step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-quick-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-quick step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-quick-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-quick step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-quick-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-quick step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-quick-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-quick step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-quick-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-seafood step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-seafood-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-seafood step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-seafood-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-seafood step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-seafood-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-seafood step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-seafood-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-seafood step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-seafood-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-seafood step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-seafood-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-seafood step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-seafood-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-seafood step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-seafood-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated cn-seafood step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai3-cn-seafood-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated jp-soup step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai3-jp-soup-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated jp-soup step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai3-jp-soup-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated jp-soup step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai3-jp-soup-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated jp-soup step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai3-jp-soup-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated jp-soup step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai3-jp-soup-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated jp-soup step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai3-jp-soup-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated jp-soup step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai3-jp-soup-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated jp-soup step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai3-jp-soup-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated jp-soup step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai3-jp-soup-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated dessert-drink step tile 01",
-      "url": null,
-      "bundled": "photos/step-ai3-dessert-drink-01.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated dessert-drink step tile 02",
-      "url": null,
-      "bundled": "photos/step-ai3-dessert-drink-02.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated dessert-drink step tile 03",
-      "url": null,
-      "bundled": "photos/step-ai3-dessert-drink-03.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated dessert-drink step tile 04",
-      "url": null,
-      "bundled": "photos/step-ai3-dessert-drink-04.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated dessert-drink step tile 05",
-      "url": null,
-      "bundled": "photos/step-ai3-dessert-drink-05.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated dessert-drink step tile 06",
-      "url": null,
-      "bundled": "photos/step-ai3-dessert-drink-06.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated dessert-drink step tile 07",
-      "url": null,
-      "bundled": "photos/step-ai3-dessert-drink-07.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated dessert-drink step tile 08",
-      "url": null,
-      "bundled": "photos/step-ai3-dessert-drink-08.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
-    },
-    {
-      "recipeId": "generated-cooking-steps-v3",
-      "path": "AI-generated dessert-drink step tile 09",
-      "url": null,
-      "bundled": "photos/step-ai3-dessert-drink-09.jpg",
-      "license": "AI-generated",
-      "transformation": "Cropped from a generated 3×3 contact sheet"
     }
   ],
   "cc0Expansion": {
@@ -1707,6 +339,4165 @@
         "license": "CC0 / public domain (FoodiesFeed)",
         "transformation": "centre cropped to 4:3, resized to 1200x900, JPEG q82",
         "bytes": 165956
+      }
+    ]
+  },
+  "aiStepImages": {
+    "source": "OpenAI image generation",
+    "model": "gpt-6-luna",
+    "license": "Generated for DeepCook",
+    "note": "AI-generated step illustrations; no third-party photography.",
+    "generatedAt": "2026-12-10",
+    "images": [
+      {
+        "recipeId": "braised-pork",
+        "stepOrder": 5,
+        "bundled": "photos/step-braised-pork-05.jpg"
+      },
+      {
+        "recipeId": "cabbage",
+        "stepOrder": 1,
+        "bundled": "photos/step-cabbage-01.jpg"
+      },
+      {
+        "recipeId": "cn-dousha-bao",
+        "stepOrder": 2,
+        "bundled": "photos/step-cn-dousha-bao-02.jpg"
+      },
+      {
+        "recipeId": "cn-hongtang-fagao",
+        "stepOrder": 1,
+        "bundled": "photos/step-cn-hongtang-fagao-01.jpg"
+      },
+      {
+        "recipeId": "cn-jingjiang-rousi",
+        "stepOrder": 4,
+        "bundled": "photos/step-cn-jingjiang-rousi-04.jpg"
+      },
+      {
+        "recipeId": "cn-kele-jichi",
+        "stepOrder": 1,
+        "bundled": "photos/step-cn-kele-jichi-01.jpg"
+      },
+      {
+        "recipeId": "cn-pijiu-ya",
+        "stepOrder": 1,
+        "bundled": "photos/step-cn-pijiu-ya-01.jpg"
+      },
+      {
+        "recipeId": "cn-shangtang-wawacai",
+        "stepOrder": 3,
+        "bundled": "photos/step-cn-shangtang-wawacai-03.jpg"
+      },
+      {
+        "recipeId": "cn-suanla-tang",
+        "stepOrder": 2,
+        "bundled": "photos/step-cn-suanla-tang-02.jpg"
+      },
+      {
+        "recipeId": "cn-suanrong-fensi-zheng-shanbei",
+        "stepOrder": 3,
+        "bundled": "photos/step-cn-suanrong-fensi-zheng-shanbei-03.jpg"
+      },
+      {
+        "recipeId": "cn-tangcu-liji",
+        "stepOrder": 2,
+        "bundled": "photos/step-cn-tangcu-liji-02.jpg"
+      },
+      {
+        "recipeId": "cn-tieban-youyu",
+        "stepOrder": 2,
+        "bundled": "photos/step-cn-tieban-youyu-02.jpg"
+      },
+      {
+        "recipeId": "cn-xianggu-qingcai",
+        "stepOrder": 2,
+        "bundled": "photos/step-cn-xianggu-qingcai-02.jpg"
+      },
+      {
+        "recipeId": "cn-xiaolongbao",
+        "stepOrder": 4,
+        "bundled": "photos/step-cn-xiaolongbao-04.jpg"
+      },
+      {
+        "recipeId": "corn-soup",
+        "stepOrder": 6,
+        "bundled": "photos/step-corn-soup-06.jpg"
+      },
+      {
+        "recipeId": "eu-bolognese",
+        "stepOrder": 2,
+        "bundled": "photos/step-eu-bolognese-02.jpg"
+      },
+      {
+        "recipeId": "eu-crepe",
+        "stepOrder": 3,
+        "bundled": "photos/step-eu-crepe-03.jpg"
+      },
+      {
+        "recipeId": "eu-margherita",
+        "stepOrder": 2,
+        "bundled": "photos/step-eu-margherita-02.jpg"
+      },
+      {
+        "recipeId": "eu-paella",
+        "stepOrder": 2,
+        "bundled": "photos/step-eu-paella-02.jpg"
+      },
+      {
+        "recipeId": "htc-00350cbfad203a1d",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-00350cbfad203a1d-02.jpg"
+      },
+      {
+        "recipeId": "htc-0175adf06f5fdd01",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-0175adf06f5fdd01-03.jpg"
+      },
+      {
+        "recipeId": "htc-0d12168d06e9bb21",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-0d12168d06e9bb21-02.jpg"
+      },
+      {
+        "recipeId": "htc-0f2b773be2e0b8a3",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-0f2b773be2e0b8a3-02.jpg"
+      },
+      {
+        "recipeId": "htc-0fdf098192030592",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-0fdf098192030592-02.jpg"
+      },
+      {
+        "recipeId": "htc-103a45a254561fc0",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-103a45a254561fc0-05.jpg"
+      },
+      {
+        "recipeId": "htc-12a0f2535a3d3305",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-12a0f2535a3d3305-06.jpg"
+      },
+      {
+        "recipeId": "htc-16663c525e6b39c6",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-16663c525e6b39c6-05.jpg"
+      },
+      {
+        "recipeId": "htc-18f5ac325209fad4",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-18f5ac325209fad4-03.jpg"
+      },
+      {
+        "recipeId": "htc-1a5309d32c90a9a3",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-1a5309d32c90a9a3-05.jpg"
+      },
+      {
+        "recipeId": "htc-27b738de814e6ba5",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-27b738de814e6ba5-03.jpg"
+      },
+      {
+        "recipeId": "htc-280e1f88f772ec3c",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-280e1f88f772ec3c-05.jpg"
+      },
+      {
+        "recipeId": "htc-2a9c58483b71a00d",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-2a9c58483b71a00d-02.jpg"
+      },
+      {
+        "recipeId": "htc-2aba0e13c9d6470c",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-2aba0e13c9d6470c-04.jpg"
+      },
+      {
+        "recipeId": "htc-2bde2d31169c74e9",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-2bde2d31169c74e9-03.jpg"
+      },
+      {
+        "recipeId": "htc-2e33e0141c78c027",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-2e33e0141c78c027-04.jpg"
+      },
+      {
+        "recipeId": "htc-30eafb2f0a661bd1",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-30eafb2f0a661bd1-01.jpg"
+      },
+      {
+        "recipeId": "htc-342d514cbf79a116",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-342d514cbf79a116-02.jpg"
+      },
+      {
+        "recipeId": "htc-35820a0555d3e682",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-35820a0555d3e682-01.jpg"
+      },
+      {
+        "recipeId": "htc-36958538b5b1ee45",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-36958538b5b1ee45-06.jpg"
+      },
+      {
+        "recipeId": "htc-36c6b1b2610cd383",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-36c6b1b2610cd383-05.jpg"
+      },
+      {
+        "recipeId": "htc-39425dec38664a3b",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-39425dec38664a3b-03.jpg"
+      },
+      {
+        "recipeId": "htc-3eaf0a4511855c63",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-3eaf0a4511855c63-05.jpg"
+      },
+      {
+        "recipeId": "htc-40b2e9e9786833ec",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-40b2e9e9786833ec-04.jpg"
+      },
+      {
+        "recipeId": "htc-40e20d1b35754039",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-40e20d1b35754039-03.jpg"
+      },
+      {
+        "recipeId": "htc-4211c36ff61d4f89",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-4211c36ff61d4f89-04.jpg"
+      },
+      {
+        "recipeId": "htc-44c3bb871ebac63b",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-44c3bb871ebac63b-03.jpg"
+      },
+      {
+        "recipeId": "htc-460b515020dec166",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-460b515020dec166-02.jpg"
+      },
+      {
+        "recipeId": "htc-48dd3251882e1522",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-48dd3251882e1522-05.jpg"
+      },
+      {
+        "recipeId": "htc-4a879c3b12a8a4ef",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-4a879c3b12a8a4ef-01.jpg"
+      },
+      {
+        "recipeId": "htc-5112cfeefccc6edf",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-5112cfeefccc6edf-03.jpg"
+      },
+      {
+        "recipeId": "htc-580927b6ab1e41c2",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-580927b6ab1e41c2-05.jpg"
+      },
+      {
+        "recipeId": "htc-5ab770d281369817",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-5ab770d281369817-03.jpg"
+      },
+      {
+        "recipeId": "htc-617957ecce2fc981",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-617957ecce2fc981-03.jpg"
+      },
+      {
+        "recipeId": "htc-61c1012b42f158b1",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-61c1012b42f158b1-01.jpg"
+      },
+      {
+        "recipeId": "htc-61ffbcb05ceb03ee",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-61ffbcb05ceb03ee-04.jpg"
+      },
+      {
+        "recipeId": "htc-65d4c06a5b4800be",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-65d4c06a5b4800be-02.jpg"
+      },
+      {
+        "recipeId": "htc-6674e52ce5acad24",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-6674e52ce5acad24-06.jpg"
+      },
+      {
+        "recipeId": "htc-677f373658d27bf3",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-677f373658d27bf3-01.jpg"
+      },
+      {
+        "recipeId": "htc-678acb8ed4c05c1b",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-678acb8ed4c05c1b-03.jpg"
+      },
+      {
+        "recipeId": "htc-68c7a9333f5e4d58",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-68c7a9333f5e4d58-04.jpg"
+      },
+      {
+        "recipeId": "htc-68ca6633c10d07d9",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-68ca6633c10d07d9-01.jpg"
+      },
+      {
+        "recipeId": "htc-6a4a7145b1369b5d",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-6a4a7145b1369b5d-04.jpg"
+      },
+      {
+        "recipeId": "htc-6c8fa75dcb07963c",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-6c8fa75dcb07963c-01.jpg"
+      },
+      {
+        "recipeId": "htc-6e1381b6647edbee",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-6e1381b6647edbee-07.jpg"
+      },
+      {
+        "recipeId": "htc-7047e23423f0ad9b",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-7047e23423f0ad9b-01.jpg"
+      },
+      {
+        "recipeId": "htc-75dec508093166f9",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-75dec508093166f9-04.jpg"
+      },
+      {
+        "recipeId": "htc-77632e4f909da58f",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-77632e4f909da58f-02.jpg"
+      },
+      {
+        "recipeId": "htc-788feaed2146ba64",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-788feaed2146ba64-04.jpg"
+      },
+      {
+        "recipeId": "htc-822fa695f8afb97b",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-822fa695f8afb97b-05.jpg"
+      },
+      {
+        "recipeId": "htc-853f4dcc16af4157",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-853f4dcc16af4157-01.jpg"
+      },
+      {
+        "recipeId": "htc-8b9856cd20471044",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-8b9856cd20471044-06.jpg"
+      },
+      {
+        "recipeId": "htc-9190d44233e72745",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-9190d44233e72745-06.jpg"
+      },
+      {
+        "recipeId": "htc-91bc15e9352de9ea",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-91bc15e9352de9ea-04.jpg"
+      },
+      {
+        "recipeId": "htc-93eb7c2440893496",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-93eb7c2440893496-02.jpg"
+      },
+      {
+        "recipeId": "htc-949bd05cd61f985d",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-949bd05cd61f985d-04.jpg"
+      },
+      {
+        "recipeId": "htc-9990afe9babe2653",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-9990afe9babe2653-07.jpg"
+      },
+      {
+        "recipeId": "htc-9aafc1145d54a0f4",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-9aafc1145d54a0f4-03.jpg"
+      },
+      {
+        "recipeId": "htc-9d5b2964d96ab532",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-9d5b2964d96ab532-02.jpg"
+      },
+      {
+        "recipeId": "htc-9fa6e69063175a41",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-9fa6e69063175a41-02.jpg"
+      },
+      {
+        "recipeId": "htc-a086e2764c0abd41",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-a086e2764c0abd41-03.jpg"
+      },
+      {
+        "recipeId": "htc-a1b0c1fdfc06567c",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-a1b0c1fdfc06567c-01.jpg"
+      },
+      {
+        "recipeId": "htc-abe023d49637389d",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-abe023d49637389d-06.jpg"
+      },
+      {
+        "recipeId": "htc-aef1ffb7e9d0cccd",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-aef1ffb7e9d0cccd-03.jpg"
+      },
+      {
+        "recipeId": "htc-afde2c6a34186f7e",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-afde2c6a34186f7e-04.jpg"
+      },
+      {
+        "recipeId": "htc-b0ca418ed646e4ec",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-b0ca418ed646e4ec-01.jpg"
+      },
+      {
+        "recipeId": "htc-b13f782654bf3db8",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-b13f782654bf3db8-03.jpg"
+      },
+      {
+        "recipeId": "htc-b14f5054692bfa3e",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-b14f5054692bfa3e-04.jpg"
+      },
+      {
+        "recipeId": "htc-bfaaef2163ddf728",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-bfaaef2163ddf728-03.jpg"
+      },
+      {
+        "recipeId": "htc-bfc763083371290e",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-bfc763083371290e-04.jpg"
+      },
+      {
+        "recipeId": "htc-c57bcc7e9419062d",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-c57bcc7e9419062d-01.jpg"
+      },
+      {
+        "recipeId": "htc-c5e2191c72cc18cf",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-c5e2191c72cc18cf-01.jpg"
+      },
+      {
+        "recipeId": "htc-c75ae014f76e19cd",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-c75ae014f76e19cd-01.jpg"
+      },
+      {
+        "recipeId": "htc-cb3741f4d29d165f",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-cb3741f4d29d165f-02.jpg"
+      },
+      {
+        "recipeId": "htc-cd64270612fa1da8",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-cd64270612fa1da8-04.jpg"
+      },
+      {
+        "recipeId": "htc-d1ede91e3649f27a",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-d1ede91e3649f27a-01.jpg"
+      },
+      {
+        "recipeId": "htc-e21f5bfb5fe6ef44",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-e21f5bfb5fe6ef44-05.jpg"
+      },
+      {
+        "recipeId": "htc-e2a148eb6cf115e2",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-e2a148eb6cf115e2-05.jpg"
+      },
+      {
+        "recipeId": "htc-e511d3a4430aac99",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-e511d3a4430aac99-03.jpg"
+      },
+      {
+        "recipeId": "htc-e5f0719e22719962",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-e5f0719e22719962-03.jpg"
+      },
+      {
+        "recipeId": "htc-e708c271324aa14e",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-e708c271324aa14e-03.jpg"
+      },
+      {
+        "recipeId": "htc-e9b1f03369e37ab3",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-e9b1f03369e37ab3-03.jpg"
+      },
+      {
+        "recipeId": "htc-e9ddad293a47544b",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-e9ddad293a47544b-03.jpg"
+      },
+      {
+        "recipeId": "htc-ec9f0780bddb3fb4",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-ec9f0780bddb3fb4-01.jpg"
+      },
+      {
+        "recipeId": "htc-f13ea0db41d81b53",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-f13ea0db41d81b53-03.jpg"
+      },
+      {
+        "recipeId": "htc-f26c5646a21a3d7e",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-f26c5646a21a3d7e-01.jpg"
+      },
+      {
+        "recipeId": "htc-f3b656b5a03f4aeb",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-f3b656b5a03f4aeb-01.jpg"
+      },
+      {
+        "recipeId": "htc-f43c7cdf6c27f066",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-f43c7cdf6c27f066-04.jpg"
+      },
+      {
+        "recipeId": "htc-f5e44764c0542396",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-f5e44764c0542396-05.jpg"
+      },
+      {
+        "recipeId": "htc-f82a5ad59d69212f",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-f82a5ad59d69212f-01.jpg"
+      },
+      {
+        "recipeId": "htc-f8c41af7879a19d5",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-f8c41af7879a19d5-03.jpg"
+      },
+      {
+        "recipeId": "htc-fb61ba750320c4b8",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-fb61ba750320c4b8-02.jpg"
+      },
+      {
+        "recipeId": "htc-fce469feac21f46a",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-fce469feac21f46a-02.jpg"
+      },
+      {
+        "recipeId": "jp-misoshiru",
+        "stepOrder": 2,
+        "bundled": "photos/step-jp-misoshiru-02.jpg"
+      },
+      {
+        "recipeId": "jp-sukiyaki",
+        "stepOrder": 2,
+        "bundled": "photos/step-jp-sukiyaki-02.jpg"
+      },
+      {
+        "recipeId": "jp-tamagoyaki",
+        "stepOrder": 3,
+        "bundled": "photos/step-jp-tamagoyaki-03.jpg"
+      },
+      {
+        "recipeId": "jp-yakisoba",
+        "stepOrder": 1,
+        "bundled": "photos/step-jp-yakisoba-01.jpg"
+      },
+      {
+        "recipeId": "kr-doenjang-soup",
+        "stepOrder": 1,
+        "bundled": "photos/step-kr-doenjang-soup-01.jpg"
+      },
+      {
+        "recipeId": "kr-kimchi-fried-rice",
+        "stepOrder": 2,
+        "bundled": "photos/step-kr-kimchi-fried-rice-02.jpg"
+      },
+      {
+        "recipeId": "other-lamb-kebab",
+        "stepOrder": 3,
+        "bundled": "photos/step-other-lamb-kebab-03.jpg"
+      },
+      {
+        "recipeId": "sea-hainanese-chicken",
+        "stepOrder": 4,
+        "bundled": "photos/step-sea-hainanese-chicken-04.jpg"
+      },
+      {
+        "recipeId": "sea-papaya-salad",
+        "stepOrder": 3,
+        "bundled": "photos/step-sea-papaya-salad-03.jpg"
+      },
+      {
+        "recipeId": "steamed-fish",
+        "stepOrder": 2,
+        "bundled": "photos/step-steamed-fish-02.jpg"
+      },
+      {
+        "recipeId": "us-apple-pie",
+        "stepOrder": 3,
+        "bundled": "photos/step-us-apple-pie-03.jpg"
+      },
+      {
+        "recipeId": "us-buttermilk-pancakes",
+        "stepOrder": 1,
+        "bundled": "photos/step-us-buttermilk-pancakes-01.jpg"
+      },
+      {
+        "recipeId": "us-club-sandwich",
+        "stepOrder": 1,
+        "bundled": "photos/step-us-club-sandwich-01.jpg"
+      },
+      {
+        "recipeId": "world-danish-pancake",
+        "stepOrder": 1,
+        "bundled": "photos/step-world-danish-pancake-01.jpg"
+      },
+      {
+        "recipeId": "world-fajitas",
+        "stepOrder": 3,
+        "bundled": "photos/step-world-fajitas-03.jpg"
+      },
+      {
+        "recipeId": "world-lebanese-lentil-soup",
+        "stepOrder": 3,
+        "bundled": "photos/step-world-lebanese-lentil-soup-03.jpg"
+      },
+      {
+        "recipeId": "world-miso-soup",
+        "stepOrder": 3,
+        "bundled": "photos/step-world-miso-soup-03.jpg"
+      },
+      {
+        "recipeId": "world-naan-bread",
+        "stepOrder": 1,
+        "bundled": "photos/step-world-naan-bread-01.jpg"
+      },
+      {
+        "recipeId": "world-ratatouille",
+        "stepOrder": 4,
+        "bundled": "photos/step-world-ratatouille-04.jpg"
+      },
+      {
+        "recipeId": "world-schnitzel",
+        "stepOrder": 3,
+        "bundled": "photos/step-world-schnitzel-03.jpg"
+      },
+      {
+        "recipeId": "world-spanish-tortilla",
+        "stepOrder": 2,
+        "bundled": "photos/step-world-spanish-tortilla-02.jpg"
+      },
+      {
+        "recipeId": "world-tunisian-tajine",
+        "stepOrder": 3,
+        "bundled": "photos/step-world-tunisian-tajine-03.jpg"
+      },
+      {
+        "recipeId": "world-tzatziki",
+        "stepOrder": 1,
+        "bundled": "photos/step-world-tzatziki-01.jpg"
+      },
+      {
+        "recipeId": "htc-031354976c677d08",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-031354976c677d08-02.jpg"
+      },
+      {
+        "recipeId": "htc-031354976c677d08",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-031354976c677d08-04.jpg"
+      },
+      {
+        "recipeId": "htc-09402d43ecdfcdaa",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-09402d43ecdfcdaa-01.jpg"
+      },
+      {
+        "recipeId": "htc-09402d43ecdfcdaa",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-09402d43ecdfcdaa-03.jpg"
+      },
+      {
+        "recipeId": "htc-0a5faf76b239b093",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-0a5faf76b239b093-04.jpg"
+      },
+      {
+        "recipeId": "htc-0a5faf76b239b093",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-0a5faf76b239b093-05.jpg"
+      },
+      {
+        "recipeId": "htc-127edac8e578c1e1",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-127edac8e578c1e1-05.jpg"
+      },
+      {
+        "recipeId": "htc-127edac8e578c1e1",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-127edac8e578c1e1-06.jpg"
+      },
+      {
+        "recipeId": "htc-1d96b8fc5bded0b8",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-1d96b8fc5bded0b8-01.jpg"
+      },
+      {
+        "recipeId": "htc-1d96b8fc5bded0b8",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-1d96b8fc5bded0b8-04.jpg"
+      },
+      {
+        "recipeId": "htc-20f6144a04ec886a",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-20f6144a04ec886a-01.jpg"
+      },
+      {
+        "recipeId": "htc-20f6144a04ec886a",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-20f6144a04ec886a-04.jpg"
+      },
+      {
+        "recipeId": "htc-22a66ee1b18916b6",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-22a66ee1b18916b6-01.jpg"
+      },
+      {
+        "recipeId": "htc-22a66ee1b18916b6",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-22a66ee1b18916b6-03.jpg"
+      },
+      {
+        "recipeId": "htc-24562260b0e14389",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-24562260b0e14389-01.jpg"
+      },
+      {
+        "recipeId": "htc-24562260b0e14389",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-24562260b0e14389-03.jpg"
+      },
+      {
+        "recipeId": "htc-249efab791e10293",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-249efab791e10293-01.jpg"
+      },
+      {
+        "recipeId": "htc-249efab791e10293",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-249efab791e10293-02.jpg"
+      },
+      {
+        "recipeId": "htc-292d0a9d95d851f8",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-292d0a9d95d851f8-02.jpg"
+      },
+      {
+        "recipeId": "htc-292d0a9d95d851f8",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-292d0a9d95d851f8-06.jpg"
+      },
+      {
+        "recipeId": "htc-322c053e9c0d5664",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-322c053e9c0d5664-05.jpg"
+      },
+      {
+        "recipeId": "htc-322c053e9c0d5664",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-322c053e9c0d5664-08.jpg"
+      },
+      {
+        "recipeId": "htc-38acd3af9efb50f4",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-38acd3af9efb50f4-02.jpg"
+      },
+      {
+        "recipeId": "htc-38acd3af9efb50f4",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-38acd3af9efb50f4-06.jpg"
+      },
+      {
+        "recipeId": "htc-414dff648871bbab",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-414dff648871bbab-02.jpg"
+      },
+      {
+        "recipeId": "htc-414dff648871bbab",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-414dff648871bbab-03.jpg"
+      },
+      {
+        "recipeId": "htc-41754f839cbffa65",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-41754f839cbffa65-05.jpg"
+      },
+      {
+        "recipeId": "htc-41754f839cbffa65",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-41754f839cbffa65-06.jpg"
+      },
+      {
+        "recipeId": "htc-4217ebd7f1e5c453",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-4217ebd7f1e5c453-03.jpg"
+      },
+      {
+        "recipeId": "htc-4217ebd7f1e5c453",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-4217ebd7f1e5c453-05.jpg"
+      },
+      {
+        "recipeId": "htc-45ad36b6133c9eea",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-45ad36b6133c9eea-03.jpg"
+      },
+      {
+        "recipeId": "htc-45ad36b6133c9eea",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-45ad36b6133c9eea-06.jpg"
+      },
+      {
+        "recipeId": "htc-4d2ca8f35f3b92a5",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-4d2ca8f35f3b92a5-06.jpg"
+      },
+      {
+        "recipeId": "htc-4d2ca8f35f3b92a5",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-4d2ca8f35f3b92a5-07.jpg"
+      },
+      {
+        "recipeId": "htc-5097e0e1af4e2096",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-5097e0e1af4e2096-04.jpg"
+      },
+      {
+        "recipeId": "htc-5097e0e1af4e2096",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-5097e0e1af4e2096-05.jpg"
+      },
+      {
+        "recipeId": "htc-50b2a23c6648d539",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-50b2a23c6648d539-02.jpg"
+      },
+      {
+        "recipeId": "htc-50b2a23c6648d539",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-50b2a23c6648d539-03.jpg"
+      },
+      {
+        "recipeId": "htc-54b72d4f7cf820fb",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-54b72d4f7cf820fb-05.jpg"
+      },
+      {
+        "recipeId": "htc-54b72d4f7cf820fb",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-54b72d4f7cf820fb-07.jpg"
+      },
+      {
+        "recipeId": "htc-5b50c173e66f4a3c",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-5b50c173e66f4a3c-03.jpg"
+      },
+      {
+        "recipeId": "htc-5b50c173e66f4a3c",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-5b50c173e66f4a3c-07.jpg"
+      },
+      {
+        "recipeId": "htc-65787a402898eee6",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-65787a402898eee6-05.jpg"
+      },
+      {
+        "recipeId": "htc-65787a402898eee6",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-65787a402898eee6-06.jpg"
+      },
+      {
+        "recipeId": "htc-708eac43f7297750",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-708eac43f7297750-07.jpg"
+      },
+      {
+        "recipeId": "htc-708eac43f7297750",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-708eac43f7297750-08.jpg"
+      },
+      {
+        "recipeId": "htc-814045db735286f0",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-814045db735286f0-02.jpg"
+      },
+      {
+        "recipeId": "htc-814045db735286f0",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-814045db735286f0-04.jpg"
+      },
+      {
+        "recipeId": "htc-824114aa00bd36da",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-824114aa00bd36da-06.jpg"
+      },
+      {
+        "recipeId": "htc-824114aa00bd36da",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-824114aa00bd36da-08.jpg"
+      },
+      {
+        "recipeId": "htc-91b68386ebf30740",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-91b68386ebf30740-03.jpg"
+      },
+      {
+        "recipeId": "htc-91b68386ebf30740",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-91b68386ebf30740-06.jpg"
+      },
+      {
+        "recipeId": "htc-920d017802b3b131",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-920d017802b3b131-01.jpg"
+      },
+      {
+        "recipeId": "htc-920d017802b3b131",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-920d017802b3b131-05.jpg"
+      },
+      {
+        "recipeId": "htc-92f286f58f84ff0a",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-92f286f58f84ff0a-04.jpg"
+      },
+      {
+        "recipeId": "htc-92f286f58f84ff0a",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-92f286f58f84ff0a-06.jpg"
+      },
+      {
+        "recipeId": "htc-946a3f88bdeca579",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-946a3f88bdeca579-02.jpg"
+      },
+      {
+        "recipeId": "htc-946a3f88bdeca579",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-946a3f88bdeca579-04.jpg"
+      },
+      {
+        "recipeId": "htc-9e09ccc87f3f13a4",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-9e09ccc87f3f13a4-01.jpg"
+      },
+      {
+        "recipeId": "htc-9e09ccc87f3f13a4",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-9e09ccc87f3f13a4-05.jpg"
+      },
+      {
+        "recipeId": "htc-a5e465c958471c82",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-a5e465c958471c82-03.jpg"
+      },
+      {
+        "recipeId": "htc-a5e465c958471c82",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-a5e465c958471c82-07.jpg"
+      },
+      {
+        "recipeId": "htc-a7f8fdd45ba301f7",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-a7f8fdd45ba301f7-05.jpg"
+      },
+      {
+        "recipeId": "htc-a7f8fdd45ba301f7",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-a7f8fdd45ba301f7-06.jpg"
+      },
+      {
+        "recipeId": "htc-aaa0f1f21191196b",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-aaa0f1f21191196b-03.jpg"
+      },
+      {
+        "recipeId": "htc-aaa0f1f21191196b",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-aaa0f1f21191196b-04.jpg"
+      },
+      {
+        "recipeId": "htc-bb86c640c665f7c5",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-bb86c640c665f7c5-05.jpg"
+      },
+      {
+        "recipeId": "htc-bb86c640c665f7c5",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-bb86c640c665f7c5-07.jpg"
+      },
+      {
+        "recipeId": "htc-c40321c423784be7",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-c40321c423784be7-04.jpg"
+      },
+      {
+        "recipeId": "htc-c40321c423784be7",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-c40321c423784be7-06.jpg"
+      },
+      {
+        "recipeId": "htc-c76a2b7f954a8466",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-c76a2b7f954a8466-05.jpg"
+      },
+      {
+        "recipeId": "htc-c76a2b7f954a8466",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-c76a2b7f954a8466-06.jpg"
+      },
+      {
+        "recipeId": "htc-cc2c4f786f63e19d",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-cc2c4f786f63e19d-01.jpg"
+      },
+      {
+        "recipeId": "htc-cc2c4f786f63e19d",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-cc2c4f786f63e19d-06.jpg"
+      },
+      {
+        "recipeId": "htc-cf76d9b00d1d4cfd",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-cf76d9b00d1d4cfd-06.jpg"
+      },
+      {
+        "recipeId": "htc-cf76d9b00d1d4cfd",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-cf76d9b00d1d4cfd-07.jpg"
+      },
+      {
+        "recipeId": "htc-d051be3bc11e466c",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-d051be3bc11e466c-02.jpg"
+      },
+      {
+        "recipeId": "htc-d051be3bc11e466c",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-d051be3bc11e466c-05.jpg"
+      },
+      {
+        "recipeId": "htc-d18a2e8594150f59",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-d18a2e8594150f59-01.jpg"
+      },
+      {
+        "recipeId": "htc-d18a2e8594150f59",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-d18a2e8594150f59-05.jpg"
+      },
+      {
+        "recipeId": "htc-d916492c172d5d9a",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-d916492c172d5d9a-02.jpg"
+      },
+      {
+        "recipeId": "htc-d916492c172d5d9a",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-d916492c172d5d9a-05.jpg"
+      },
+      {
+        "recipeId": "htc-dba23a8f0c47ddb1",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-dba23a8f0c47ddb1-03.jpg"
+      },
+      {
+        "recipeId": "htc-dba23a8f0c47ddb1",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-dba23a8f0c47ddb1-04.jpg"
+      },
+      {
+        "recipeId": "htc-e38c861fa4b779d7",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-e38c861fa4b779d7-05.jpg"
+      },
+      {
+        "recipeId": "htc-e38c861fa4b779d7",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-e38c861fa4b779d7-06.jpg"
+      },
+      {
+        "recipeId": "htc-e4f312a87ba6fab8",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-e4f312a87ba6fab8-02.jpg"
+      },
+      {
+        "recipeId": "htc-e4f312a87ba6fab8",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-e4f312a87ba6fab8-05.jpg"
+      },
+      {
+        "recipeId": "htc-e53cc385a1a0a9b7",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-e53cc385a1a0a9b7-01.jpg"
+      },
+      {
+        "recipeId": "htc-e53cc385a1a0a9b7",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-e53cc385a1a0a9b7-03.jpg"
+      },
+      {
+        "recipeId": "htc-f37f90893ddaa1c1",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-f37f90893ddaa1c1-01.jpg"
+      },
+      {
+        "recipeId": "htc-f37f90893ddaa1c1",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-f37f90893ddaa1c1-07.jpg"
+      },
+      {
+        "recipeId": "htc-f3e472bcc3e687e5",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-f3e472bcc3e687e5-02.jpg"
+      },
+      {
+        "recipeId": "htc-f3e472bcc3e687e5",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-f3e472bcc3e687e5-04.jpg"
+      },
+      {
+        "recipeId": "htc-f5276d1d68214bc8",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-f5276d1d68214bc8-03.jpg"
+      },
+      {
+        "recipeId": "htc-f5276d1d68214bc8",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-f5276d1d68214bc8-04.jpg"
+      },
+      {
+        "recipeId": "htc-ffc03aba56cef358",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-ffc03aba56cef358-05.jpg"
+      },
+      {
+        "recipeId": "htc-ffc03aba56cef358",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-ffc03aba56cef358-06.jpg"
+      },
+      {
+        "recipeId": "mapo-tofu",
+        "stepOrder": 3,
+        "bundled": "photos/step-mapo-tofu-03.jpg"
+      },
+      {
+        "recipeId": "mapo-tofu",
+        "stepOrder": 9,
+        "bundled": "photos/step-mapo-tofu-09.jpg"
+      },
+      {
+        "recipeId": "three-treasures",
+        "stepOrder": 8,
+        "bundled": "photos/step-three-treasures-08.jpg"
+      },
+      {
+        "recipeId": "three-treasures",
+        "stepOrder": 14,
+        "bundled": "photos/step-three-treasures-14.jpg"
+      },
+      {
+        "recipeId": "world-beef-goulash",
+        "stepOrder": 2,
+        "bundled": "photos/step-world-beef-goulash-02.jpg"
+      },
+      {
+        "recipeId": "world-beef-goulash",
+        "stepOrder": 5,
+        "bundled": "photos/step-world-beef-goulash-05.jpg"
+      },
+      {
+        "recipeId": "world-pho-soup",
+        "stepOrder": 1,
+        "bundled": "photos/step-world-pho-soup-01.jpg"
+      },
+      {
+        "recipeId": "world-pho-soup",
+        "stepOrder": 2,
+        "bundled": "photos/step-world-pho-soup-02.jpg"
+      },
+      {
+        "recipeId": "htc-06a218a8627c1797",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-06a218a8627c1797-04.jpg"
+      },
+      {
+        "recipeId": "htc-06a218a8627c1797",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-06a218a8627c1797-05.jpg"
+      },
+      {
+        "recipeId": "htc-06a218a8627c1797",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-06a218a8627c1797-06.jpg"
+      },
+      {
+        "recipeId": "htc-0d138afee09924fb",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-0d138afee09924fb-05.jpg"
+      },
+      {
+        "recipeId": "htc-0d138afee09924fb",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-0d138afee09924fb-06.jpg"
+      },
+      {
+        "recipeId": "htc-0d138afee09924fb",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-0d138afee09924fb-08.jpg"
+      },
+      {
+        "recipeId": "htc-0f850528c9848307",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-0f850528c9848307-04.jpg"
+      },
+      {
+        "recipeId": "htc-0f850528c9848307",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-0f850528c9848307-05.jpg"
+      },
+      {
+        "recipeId": "htc-0f850528c9848307",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-0f850528c9848307-06.jpg"
+      },
+      {
+        "recipeId": "htc-1157639fe340eb72",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-1157639fe340eb72-02.jpg"
+      },
+      {
+        "recipeId": "htc-1157639fe340eb72",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-1157639fe340eb72-05.jpg"
+      },
+      {
+        "recipeId": "htc-1157639fe340eb72",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-1157639fe340eb72-09.jpg"
+      },
+      {
+        "recipeId": "htc-150f56720d904551",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-150f56720d904551-05.jpg"
+      },
+      {
+        "recipeId": "htc-150f56720d904551",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-150f56720d904551-06.jpg"
+      },
+      {
+        "recipeId": "htc-150f56720d904551",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-150f56720d904551-08.jpg"
+      },
+      {
+        "recipeId": "htc-1a65efb5c3b641c0",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-1a65efb5c3b641c0-03.jpg"
+      },
+      {
+        "recipeId": "htc-1a65efb5c3b641c0",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-1a65efb5c3b641c0-06.jpg"
+      },
+      {
+        "recipeId": "htc-1a65efb5c3b641c0",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-1a65efb5c3b641c0-07.jpg"
+      },
+      {
+        "recipeId": "htc-1a8b110f53c68d13",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-1a8b110f53c68d13-06.jpg"
+      },
+      {
+        "recipeId": "htc-1a8b110f53c68d13",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-1a8b110f53c68d13-08.jpg"
+      },
+      {
+        "recipeId": "htc-1a8b110f53c68d13",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-1a8b110f53c68d13-09.jpg"
+      },
+      {
+        "recipeId": "htc-1d22844abab0cf64",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-1d22844abab0cf64-02.jpg"
+      },
+      {
+        "recipeId": "htc-1d22844abab0cf64",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-1d22844abab0cf64-04.jpg"
+      },
+      {
+        "recipeId": "htc-1d22844abab0cf64",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-1d22844abab0cf64-06.jpg"
+      },
+      {
+        "recipeId": "htc-1d64ef29c97b798f",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-1d64ef29c97b798f-02.jpg"
+      },
+      {
+        "recipeId": "htc-1d64ef29c97b798f",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-1d64ef29c97b798f-03.jpg"
+      },
+      {
+        "recipeId": "htc-1d64ef29c97b798f",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-1d64ef29c97b798f-09.jpg"
+      },
+      {
+        "recipeId": "htc-2130948c0fd24404",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-2130948c0fd24404-06.jpg"
+      },
+      {
+        "recipeId": "htc-2130948c0fd24404",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-2130948c0fd24404-08.jpg"
+      },
+      {
+        "recipeId": "htc-2130948c0fd24404",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-2130948c0fd24404-09.jpg"
+      },
+      {
+        "recipeId": "htc-288b3f0b016a90e1",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-288b3f0b016a90e1-05.jpg"
+      },
+      {
+        "recipeId": "htc-288b3f0b016a90e1",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-288b3f0b016a90e1-08.jpg"
+      },
+      {
+        "recipeId": "htc-288b3f0b016a90e1",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-288b3f0b016a90e1-09.jpg"
+      },
+      {
+        "recipeId": "htc-29dc63b5178d6725",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-29dc63b5178d6725-07.jpg"
+      },
+      {
+        "recipeId": "htc-29dc63b5178d6725",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-29dc63b5178d6725-08.jpg"
+      },
+      {
+        "recipeId": "htc-29dc63b5178d6725",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-29dc63b5178d6725-09.jpg"
+      },
+      {
+        "recipeId": "htc-2ce6f52e55265187",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-2ce6f52e55265187-06.jpg"
+      },
+      {
+        "recipeId": "htc-2ce6f52e55265187",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-2ce6f52e55265187-08.jpg"
+      },
+      {
+        "recipeId": "htc-2ce6f52e55265187",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-2ce6f52e55265187-09.jpg"
+      },
+      {
+        "recipeId": "htc-3a4b1f2e6d2d06c0",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-3a4b1f2e6d2d06c0-06.jpg"
+      },
+      {
+        "recipeId": "htc-3a4b1f2e6d2d06c0",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-3a4b1f2e6d2d06c0-07.jpg"
+      },
+      {
+        "recipeId": "htc-3a4b1f2e6d2d06c0",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-3a4b1f2e6d2d06c0-10.jpg"
+      },
+      {
+        "recipeId": "htc-40e28313bc713fcc",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-40e28313bc713fcc-01.jpg"
+      },
+      {
+        "recipeId": "htc-40e28313bc713fcc",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-40e28313bc713fcc-04.jpg"
+      },
+      {
+        "recipeId": "htc-40e28313bc713fcc",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-40e28313bc713fcc-06.jpg"
+      },
+      {
+        "recipeId": "htc-47b0d27fb06bcb51",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-47b0d27fb06bcb51-05.jpg"
+      },
+      {
+        "recipeId": "htc-47b0d27fb06bcb51",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-47b0d27fb06bcb51-06.jpg"
+      },
+      {
+        "recipeId": "htc-47b0d27fb06bcb51",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-47b0d27fb06bcb51-08.jpg"
+      },
+      {
+        "recipeId": "htc-49e499d0553bde8d",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-49e499d0553bde8d-02.jpg"
+      },
+      {
+        "recipeId": "htc-49e499d0553bde8d",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-49e499d0553bde8d-03.jpg"
+      },
+      {
+        "recipeId": "htc-49e499d0553bde8d",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-49e499d0553bde8d-07.jpg"
+      },
+      {
+        "recipeId": "htc-4f1a2679eb840431",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-4f1a2679eb840431-05.jpg"
+      },
+      {
+        "recipeId": "htc-4f1a2679eb840431",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-4f1a2679eb840431-08.jpg"
+      },
+      {
+        "recipeId": "htc-4f1a2679eb840431",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-4f1a2679eb840431-09.jpg"
+      },
+      {
+        "recipeId": "htc-4f64350b4de56e6b",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-4f64350b4de56e6b-04.jpg"
+      },
+      {
+        "recipeId": "htc-4f64350b4de56e6b",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-4f64350b4de56e6b-07.jpg"
+      },
+      {
+        "recipeId": "htc-4f64350b4de56e6b",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-4f64350b4de56e6b-11.jpg"
+      },
+      {
+        "recipeId": "htc-50cf74d8dc74aa7a",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-50cf74d8dc74aa7a-05.jpg"
+      },
+      {
+        "recipeId": "htc-50cf74d8dc74aa7a",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-50cf74d8dc74aa7a-06.jpg"
+      },
+      {
+        "recipeId": "htc-50cf74d8dc74aa7a",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-50cf74d8dc74aa7a-07.jpg"
+      },
+      {
+        "recipeId": "htc-5a5cd50a4aaddb61",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-5a5cd50a4aaddb61-04.jpg"
+      },
+      {
+        "recipeId": "htc-5a5cd50a4aaddb61",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-5a5cd50a4aaddb61-08.jpg"
+      },
+      {
+        "recipeId": "htc-5a5cd50a4aaddb61",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-5a5cd50a4aaddb61-09.jpg"
+      },
+      {
+        "recipeId": "htc-5a753afd111fed65",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-5a753afd111fed65-05.jpg"
+      },
+      {
+        "recipeId": "htc-5a753afd111fed65",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-5a753afd111fed65-06.jpg"
+      },
+      {
+        "recipeId": "htc-5a753afd111fed65",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-5a753afd111fed65-07.jpg"
+      },
+      {
+        "recipeId": "htc-5fa782ab3b20344d",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-5fa782ab3b20344d-04.jpg"
+      },
+      {
+        "recipeId": "htc-5fa782ab3b20344d",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-5fa782ab3b20344d-05.jpg"
+      },
+      {
+        "recipeId": "htc-5fa782ab3b20344d",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-5fa782ab3b20344d-06.jpg"
+      },
+      {
+        "recipeId": "htc-6417780c575ca5ed",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-6417780c575ca5ed-04.jpg"
+      },
+      {
+        "recipeId": "htc-6417780c575ca5ed",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-6417780c575ca5ed-06.jpg"
+      },
+      {
+        "recipeId": "htc-6417780c575ca5ed",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-6417780c575ca5ed-09.jpg"
+      },
+      {
+        "recipeId": "htc-648523905ae1f658",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-648523905ae1f658-02.jpg"
+      },
+      {
+        "recipeId": "htc-648523905ae1f658",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-648523905ae1f658-03.jpg"
+      },
+      {
+        "recipeId": "htc-648523905ae1f658",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-648523905ae1f658-10.jpg"
+      },
+      {
+        "recipeId": "htc-6573f2eb3d7f337c",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-6573f2eb3d7f337c-03.jpg"
+      },
+      {
+        "recipeId": "htc-6573f2eb3d7f337c",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-6573f2eb3d7f337c-04.jpg"
+      },
+      {
+        "recipeId": "htc-6573f2eb3d7f337c",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-6573f2eb3d7f337c-05.jpg"
+      },
+      {
+        "recipeId": "htc-6cda991d90ce7cd9",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-6cda991d90ce7cd9-04.jpg"
+      },
+      {
+        "recipeId": "htc-6cda991d90ce7cd9",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-6cda991d90ce7cd9-06.jpg"
+      },
+      {
+        "recipeId": "htc-6cda991d90ce7cd9",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-6cda991d90ce7cd9-08.jpg"
+      },
+      {
+        "recipeId": "htc-72605b6e5df12044",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-72605b6e5df12044-03.jpg"
+      },
+      {
+        "recipeId": "htc-72605b6e5df12044",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-72605b6e5df12044-04.jpg"
+      },
+      {
+        "recipeId": "htc-72605b6e5df12044",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-72605b6e5df12044-06.jpg"
+      },
+      {
+        "recipeId": "htc-73a12a8bea38553f",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-73a12a8bea38553f-07.jpg"
+      },
+      {
+        "recipeId": "htc-73a12a8bea38553f",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-73a12a8bea38553f-10.jpg"
+      },
+      {
+        "recipeId": "kung-pao",
+        "stepOrder": 9,
+        "bundled": "photos/step-kung-pao-09.jpg"
+      },
+      {
+        "recipeId": "kung-pao",
+        "stepOrder": 16,
+        "bundled": "photos/step-kung-pao-16.jpg"
+      },
+      {
+        "recipeId": "kung-pao",
+        "stepOrder": 17,
+        "bundled": "photos/step-kung-pao-17.jpg"
+      },
+      {
+        "recipeId": "kung-pao",
+        "stepOrder": 18,
+        "bundled": "photos/step-kung-pao-18.jpg"
+      },
+      {
+        "recipeId": "world-ukrainian-borscht",
+        "stepOrder": 3,
+        "bundled": "photos/step-world-ukrainian-borscht-03.jpg"
+      },
+      {
+        "recipeId": "world-ukrainian-borscht",
+        "stepOrder": 7,
+        "bundled": "photos/step-world-ukrainian-borscht-07.jpg"
+      },
+      {
+        "recipeId": "world-ukrainian-borscht",
+        "stepOrder": 8,
+        "bundled": "photos/step-world-ukrainian-borscht-08.jpg"
+      },
+      {
+        "recipeId": "world-shakshouka",
+        "stepOrder": 2,
+        "bundled": "photos/step-world-shakshouka-02.jpg"
+      },
+      {
+        "recipeId": "world-shakshouka",
+        "stepOrder": 3,
+        "bundled": "photos/step-world-shakshouka-03.jpg"
+      },
+      {
+        "recipeId": "world-shakshouka",
+        "stepOrder": 6,
+        "bundled": "photos/step-world-shakshouka-06.jpg"
+      },
+      {
+        "recipeId": "htc-b8b6c7d1722ec85d",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-b8b6c7d1722ec85d-02.jpg"
+      },
+      {
+        "recipeId": "htc-b8b6c7d1722ec85d",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-b8b6c7d1722ec85d-06.jpg"
+      },
+      {
+        "recipeId": "htc-b8b6c7d1722ec85d",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-b8b6c7d1722ec85d-09.jpg"
+      },
+      {
+        "recipeId": "htc-a05b627440bbbb05",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-a05b627440bbbb05-02.jpg"
+      },
+      {
+        "recipeId": "htc-a05b627440bbbb05",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-a05b627440bbbb05-03.jpg"
+      },
+      {
+        "recipeId": "htc-a05b627440bbbb05",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-a05b627440bbbb05-07.jpg"
+      },
+      {
+        "recipeId": "htc-ceb4b4a04f909eb2",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-ceb4b4a04f909eb2-02.jpg"
+      },
+      {
+        "recipeId": "htc-ceb4b4a04f909eb2",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-ceb4b4a04f909eb2-05.jpg"
+      },
+      {
+        "recipeId": "htc-ceb4b4a04f909eb2",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-ceb4b4a04f909eb2-11.jpg"
+      },
+      {
+        "recipeId": "htc-ceb4b4a04f909eb2",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-ceb4b4a04f909eb2-16.jpg"
+      },
+      {
+        "recipeId": "htc-ceb4b4a04f909eb2",
+        "stepOrder": 17,
+        "bundled": "photos/step-htc-ceb4b4a04f909eb2-17.jpg"
+      },
+      {
+        "recipeId": "htc-e2015e2e0cc1c5e7",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-e2015e2e0cc1c5e7-01.jpg"
+      },
+      {
+        "recipeId": "htc-e2015e2e0cc1c5e7",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-e2015e2e0cc1c5e7-09.jpg"
+      },
+      {
+        "recipeId": "htc-e2015e2e0cc1c5e7",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-e2015e2e0cc1c5e7-11.jpg"
+      },
+      {
+        "recipeId": "htc-e2015e2e0cc1c5e7",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-e2015e2e0cc1c5e7-13.jpg"
+      },
+      {
+        "recipeId": "htc-8d02690da7199d2d",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-8d02690da7199d2d-03.jpg"
+      },
+      {
+        "recipeId": "htc-8d02690da7199d2d",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-8d02690da7199d2d-09.jpg"
+      },
+      {
+        "recipeId": "htc-8d02690da7199d2d",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-8d02690da7199d2d-10.jpg"
+      },
+      {
+        "recipeId": "htc-8d02690da7199d2d",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-8d02690da7199d2d-12.jpg"
+      },
+      {
+        "recipeId": "htc-a4fb0751e1704362",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-a4fb0751e1704362-05.jpg"
+      },
+      {
+        "recipeId": "htc-a4fb0751e1704362",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-a4fb0751e1704362-09.jpg"
+      },
+      {
+        "recipeId": "htc-a4fb0751e1704362",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-a4fb0751e1704362-10.jpg"
+      },
+      {
+        "recipeId": "htc-a4fb0751e1704362",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-a4fb0751e1704362-12.jpg"
+      },
+      {
+        "recipeId": "htc-d9904098db67b351",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-d9904098db67b351-02.jpg"
+      },
+      {
+        "recipeId": "htc-d9904098db67b351",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-d9904098db67b351-07.jpg"
+      },
+      {
+        "recipeId": "htc-d9904098db67b351",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-d9904098db67b351-08.jpg"
+      },
+      {
+        "recipeId": "htc-d9904098db67b351",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-d9904098db67b351-13.jpg"
+      },
+      {
+        "recipeId": "htc-617f7ae9488e0b06",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-617f7ae9488e0b06-02.jpg"
+      },
+      {
+        "recipeId": "htc-617f7ae9488e0b06",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-617f7ae9488e0b06-05.jpg"
+      },
+      {
+        "recipeId": "htc-617f7ae9488e0b06",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-617f7ae9488e0b06-06.jpg"
+      },
+      {
+        "recipeId": "htc-617f7ae9488e0b06",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-617f7ae9488e0b06-12.jpg"
+      },
+      {
+        "recipeId": "htc-617f7ae9488e0b06",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-617f7ae9488e0b06-13.jpg"
+      },
+      {
+        "recipeId": "htc-617f7ae9488e0b06",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-617f7ae9488e0b06-16.jpg"
+      },
+      {
+        "recipeId": "htc-83c2759e7cb25a73",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-83c2759e7cb25a73-02.jpg"
+      },
+      {
+        "recipeId": "htc-83c2759e7cb25a73",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-83c2759e7cb25a73-03.jpg"
+      },
+      {
+        "recipeId": "htc-83c2759e7cb25a73",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-83c2759e7cb25a73-04.jpg"
+      },
+      {
+        "recipeId": "htc-1bda94c2a4792404",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-1bda94c2a4792404-06.jpg"
+      },
+      {
+        "recipeId": "htc-1bda94c2a4792404",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-1bda94c2a4792404-11.jpg"
+      },
+      {
+        "recipeId": "htc-1bda94c2a4792404",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-1bda94c2a4792404-12.jpg"
+      },
+      {
+        "recipeId": "htc-1bda94c2a4792404",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-1bda94c2a4792404-14.jpg"
+      },
+      {
+        "recipeId": "htc-1bda94c2a4792404",
+        "stepOrder": 15,
+        "bundled": "photos/step-htc-1bda94c2a4792404-15.jpg"
+      },
+      {
+        "recipeId": "htc-1bda94c2a4792404",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-1bda94c2a4792404-16.jpg"
+      },
+      {
+        "recipeId": "htc-1bda94c2a4792404",
+        "stepOrder": 17,
+        "bundled": "photos/step-htc-1bda94c2a4792404-17.jpg"
+      },
+      {
+        "recipeId": "htc-373d56f2f32aba5c",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-373d56f2f32aba5c-02.jpg"
+      },
+      {
+        "recipeId": "htc-373d56f2f32aba5c",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-373d56f2f32aba5c-09.jpg"
+      },
+      {
+        "recipeId": "htc-373d56f2f32aba5c",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-373d56f2f32aba5c-10.jpg"
+      },
+      {
+        "recipeId": "htc-373d56f2f32aba5c",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-373d56f2f32aba5c-11.jpg"
+      },
+      {
+        "recipeId": "htc-373d56f2f32aba5c",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-373d56f2f32aba5c-14.jpg"
+      },
+      {
+        "recipeId": "htc-ad28ce802c922811",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-ad28ce802c922811-05.jpg"
+      },
+      {
+        "recipeId": "htc-ad28ce802c922811",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-ad28ce802c922811-06.jpg"
+      },
+      {
+        "recipeId": "htc-ad28ce802c922811",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-ad28ce802c922811-08.jpg"
+      },
+      {
+        "recipeId": "htc-ad28ce802c922811",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-ad28ce802c922811-09.jpg"
+      },
+      {
+        "recipeId": "htc-ad28ce802c922811",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-ad28ce802c922811-10.jpg"
+      },
+      {
+        "recipeId": "htc-ad28ce802c922811",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-ad28ce802c922811-16.jpg"
+      },
+      {
+        "recipeId": "htc-02e515d6befb2d79",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-02e515d6befb2d79-03.jpg"
+      },
+      {
+        "recipeId": "htc-02e515d6befb2d79",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-02e515d6befb2d79-04.jpg"
+      },
+      {
+        "recipeId": "htc-02e515d6befb2d79",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-02e515d6befb2d79-05.jpg"
+      },
+      {
+        "recipeId": "htc-02e515d6befb2d79",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-02e515d6befb2d79-06.jpg"
+      },
+      {
+        "recipeId": "htc-b48ca1e354ea6391",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-b48ca1e354ea6391-06.jpg"
+      },
+      {
+        "recipeId": "htc-b48ca1e354ea6391",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-b48ca1e354ea6391-07.jpg"
+      },
+      {
+        "recipeId": "htc-b48ca1e354ea6391",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-b48ca1e354ea6391-10.jpg"
+      },
+      {
+        "recipeId": "htc-b48ca1e354ea6391",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-b48ca1e354ea6391-11.jpg"
+      },
+      {
+        "recipeId": "htc-c5aa148342a3c9c0",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-c5aa148342a3c9c0-05.jpg"
+      },
+      {
+        "recipeId": "htc-c5aa148342a3c9c0",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-c5aa148342a3c9c0-06.jpg"
+      },
+      {
+        "recipeId": "htc-c5aa148342a3c9c0",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-c5aa148342a3c9c0-13.jpg"
+      },
+      {
+        "recipeId": "htc-c5aa148342a3c9c0",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-c5aa148342a3c9c0-14.jpg"
+      },
+      {
+        "recipeId": "htc-c5aa148342a3c9c0",
+        "stepOrder": 20,
+        "bundled": "photos/step-htc-c5aa148342a3c9c0-20.jpg"
+      },
+      {
+        "recipeId": "htc-c5aa148342a3c9c0",
+        "stepOrder": 21,
+        "bundled": "photos/step-htc-c5aa148342a3c9c0-21.jpg"
+      },
+      {
+        "recipeId": "htc-c5aa148342a3c9c0",
+        "stepOrder": 22,
+        "bundled": "photos/step-htc-c5aa148342a3c9c0-22.jpg"
+      },
+      {
+        "recipeId": "htc-c5aa148342a3c9c0",
+        "stepOrder": 23,
+        "bundled": "photos/step-htc-c5aa148342a3c9c0-23.jpg"
+      },
+      {
+        "recipeId": "htc-c5aa148342a3c9c0",
+        "stepOrder": 26,
+        "bundled": "photos/step-htc-c5aa148342a3c9c0-26.jpg"
+      },
+      {
+        "recipeId": "htc-2a46b4b88f72e03b",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-2a46b4b88f72e03b-02.jpg"
+      },
+      {
+        "recipeId": "htc-2a46b4b88f72e03b",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-2a46b4b88f72e03b-06.jpg"
+      },
+      {
+        "recipeId": "htc-2a46b4b88f72e03b",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-2a46b4b88f72e03b-11.jpg"
+      },
+      {
+        "recipeId": "htc-2a46b4b88f72e03b",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-2a46b4b88f72e03b-16.jpg"
+      },
+      {
+        "recipeId": "htc-2a46b4b88f72e03b",
+        "stepOrder": 18,
+        "bundled": "photos/step-htc-2a46b4b88f72e03b-18.jpg"
+      },
+      {
+        "recipeId": "htc-2a46b4b88f72e03b",
+        "stepOrder": 19,
+        "bundled": "photos/step-htc-2a46b4b88f72e03b-19.jpg"
+      },
+      {
+        "recipeId": "htc-2a46b4b88f72e03b",
+        "stepOrder": 21,
+        "bundled": "photos/step-htc-2a46b4b88f72e03b-21.jpg"
+      },
+      {
+        "recipeId": "htc-2a46b4b88f72e03b",
+        "stepOrder": 25,
+        "bundled": "photos/step-htc-2a46b4b88f72e03b-25.jpg"
+      },
+      {
+        "recipeId": "htc-1e38411f713685dd",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-1e38411f713685dd-02.jpg"
+      },
+      {
+        "recipeId": "htc-1e38411f713685dd",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-1e38411f713685dd-04.jpg"
+      },
+      {
+        "recipeId": "htc-1e38411f713685dd",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-1e38411f713685dd-07.jpg"
+      },
+      {
+        "recipeId": "htc-1e38411f713685dd",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-1e38411f713685dd-10.jpg"
+      },
+      {
+        "recipeId": "htc-1e38411f713685dd",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-1e38411f713685dd-11.jpg"
+      },
+      {
+        "recipeId": "htc-dc93ff485c88a7a2",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-dc93ff485c88a7a2-06.jpg"
+      },
+      {
+        "recipeId": "htc-dc93ff485c88a7a2",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-dc93ff485c88a7a2-08.jpg"
+      },
+      {
+        "recipeId": "htc-dc93ff485c88a7a2",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-dc93ff485c88a7a2-09.jpg"
+      },
+      {
+        "recipeId": "htc-b69537e9b0c4b779",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-b69537e9b0c4b779-05.jpg"
+      },
+      {
+        "recipeId": "htc-b69537e9b0c4b779",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-b69537e9b0c4b779-08.jpg"
+      },
+      {
+        "recipeId": "htc-b69537e9b0c4b779",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-b69537e9b0c4b779-09.jpg"
+      },
+      {
+        "recipeId": "htc-b9a1d9770073562a",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-b9a1d9770073562a-05.jpg"
+      },
+      {
+        "recipeId": "htc-b9a1d9770073562a",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-b9a1d9770073562a-06.jpg"
+      },
+      {
+        "recipeId": "htc-b9a1d9770073562a",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-b9a1d9770073562a-07.jpg"
+      },
+      {
+        "recipeId": "htc-b9a1d9770073562a",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-b9a1d9770073562a-10.jpg"
+      },
+      {
+        "recipeId": "htc-dacc0e7e690a15f0",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-dacc0e7e690a15f0-12.jpg"
+      },
+      {
+        "recipeId": "htc-dacc0e7e690a15f0",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-dacc0e7e690a15f0-14.jpg"
+      },
+      {
+        "recipeId": "htc-dacc0e7e690a15f0",
+        "stepOrder": 15,
+        "bundled": "photos/step-htc-dacc0e7e690a15f0-15.jpg"
+      },
+      {
+        "recipeId": "htc-dacc0e7e690a15f0",
+        "stepOrder": 19,
+        "bundled": "photos/step-htc-dacc0e7e690a15f0-19.jpg"
+      },
+      {
+        "recipeId": "htc-dacc0e7e690a15f0",
+        "stepOrder": 20,
+        "bundled": "photos/step-htc-dacc0e7e690a15f0-20.jpg"
+      },
+      {
+        "recipeId": "htc-dacc0e7e690a15f0",
+        "stepOrder": 21,
+        "bundled": "photos/step-htc-dacc0e7e690a15f0-21.jpg"
+      },
+      {
+        "recipeId": "htc-dacc0e7e690a15f0",
+        "stepOrder": 22,
+        "bundled": "photos/step-htc-dacc0e7e690a15f0-22.jpg"
+      },
+      {
+        "recipeId": "htc-3edbafd077f73ff3",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-3edbafd077f73ff3-06.jpg"
+      },
+      {
+        "recipeId": "htc-3edbafd077f73ff3",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-3edbafd077f73ff3-09.jpg"
+      },
+      {
+        "recipeId": "htc-3edbafd077f73ff3",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-3edbafd077f73ff3-10.jpg"
+      },
+      {
+        "recipeId": "htc-3edbafd077f73ff3",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-3edbafd077f73ff3-12.jpg"
+      },
+      {
+        "recipeId": "htc-3edbafd077f73ff3",
+        "stepOrder": 15,
+        "bundled": "photos/step-htc-3edbafd077f73ff3-15.jpg"
+      },
+      {
+        "recipeId": "htc-1f6cfac235de433a",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-1f6cfac235de433a-03.jpg"
+      },
+      {
+        "recipeId": "htc-1f6cfac235de433a",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-1f6cfac235de433a-06.jpg"
+      },
+      {
+        "recipeId": "htc-1f6cfac235de433a",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-1f6cfac235de433a-07.jpg"
+      },
+      {
+        "recipeId": "htc-1f6cfac235de433a",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-1f6cfac235de433a-10.jpg"
+      },
+      {
+        "recipeId": "htc-c9c1689e47ff765c",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-c9c1689e47ff765c-03.jpg"
+      },
+      {
+        "recipeId": "htc-c9c1689e47ff765c",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-c9c1689e47ff765c-10.jpg"
+      },
+      {
+        "recipeId": "htc-c9c1689e47ff765c",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-c9c1689e47ff765c-11.jpg"
+      },
+      {
+        "recipeId": "htc-c9c1689e47ff765c",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-c9c1689e47ff765c-12.jpg"
+      },
+      {
+        "recipeId": "htc-c9c1689e47ff765c",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-c9c1689e47ff765c-13.jpg"
+      },
+      {
+        "recipeId": "htc-c9c1689e47ff765c",
+        "stepOrder": 18,
+        "bundled": "photos/step-htc-c9c1689e47ff765c-18.jpg"
+      },
+      {
+        "recipeId": "htc-95eb9c00a57faaa5",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-95eb9c00a57faaa5-02.jpg"
+      },
+      {
+        "recipeId": "htc-95eb9c00a57faaa5",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-95eb9c00a57faaa5-05.jpg"
+      },
+      {
+        "recipeId": "htc-95eb9c00a57faaa5",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-95eb9c00a57faaa5-09.jpg"
+      },
+      {
+        "recipeId": "htc-d15091497996c3ef",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-d15091497996c3ef-07.jpg"
+      },
+      {
+        "recipeId": "htc-d15091497996c3ef",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-d15091497996c3ef-08.jpg"
+      },
+      {
+        "recipeId": "htc-d15091497996c3ef",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-d15091497996c3ef-10.jpg"
+      },
+      {
+        "recipeId": "htc-2ed6cf0478f173fe",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-2ed6cf0478f173fe-03.jpg"
+      },
+      {
+        "recipeId": "htc-2ed6cf0478f173fe",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-2ed6cf0478f173fe-08.jpg"
+      },
+      {
+        "recipeId": "htc-2ed6cf0478f173fe",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-2ed6cf0478f173fe-12.jpg"
+      },
+      {
+        "recipeId": "htc-2ed6cf0478f173fe",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-2ed6cf0478f173fe-14.jpg"
+      },
+      {
+        "recipeId": "htc-2ed6cf0478f173fe",
+        "stepOrder": 15,
+        "bundled": "photos/step-htc-2ed6cf0478f173fe-15.jpg"
+      },
+      {
+        "recipeId": "htc-801600c707bb7f6a",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-801600c707bb7f6a-04.jpg"
+      },
+      {
+        "recipeId": "htc-801600c707bb7f6a",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-801600c707bb7f6a-06.jpg"
+      },
+      {
+        "recipeId": "htc-801600c707bb7f6a",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-801600c707bb7f6a-07.jpg"
+      },
+      {
+        "recipeId": "htc-aa59c235ffc20cda",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-aa59c235ffc20cda-05.jpg"
+      },
+      {
+        "recipeId": "htc-aa59c235ffc20cda",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-aa59c235ffc20cda-06.jpg"
+      },
+      {
+        "recipeId": "htc-aa59c235ffc20cda",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-aa59c235ffc20cda-08.jpg"
+      },
+      {
+        "recipeId": "htc-aa59c235ffc20cda",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-aa59c235ffc20cda-12.jpg"
+      },
+      {
+        "recipeId": "htc-c8feda2006c4d215",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-c8feda2006c4d215-05.jpg"
+      },
+      {
+        "recipeId": "htc-c8feda2006c4d215",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-c8feda2006c4d215-06.jpg"
+      },
+      {
+        "recipeId": "htc-c8feda2006c4d215",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-c8feda2006c4d215-08.jpg"
+      },
+      {
+        "recipeId": "htc-ec5179fc88ee1bd5",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-ec5179fc88ee1bd5-03.jpg"
+      },
+      {
+        "recipeId": "htc-ec5179fc88ee1bd5",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-ec5179fc88ee1bd5-05.jpg"
+      },
+      {
+        "recipeId": "htc-ec5179fc88ee1bd5",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-ec5179fc88ee1bd5-06.jpg"
+      },
+      {
+        "recipeId": "htc-ecae5220671c39af",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-ecae5220671c39af-02.jpg"
+      },
+      {
+        "recipeId": "htc-ecae5220671c39af",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-ecae5220671c39af-03.jpg"
+      },
+      {
+        "recipeId": "htc-ecae5220671c39af",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-ecae5220671c39af-04.jpg"
+      },
+      {
+        "recipeId": "htc-e9b179096587074a",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-e9b179096587074a-02.jpg"
+      },
+      {
+        "recipeId": "htc-e9b179096587074a",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-e9b179096587074a-03.jpg"
+      },
+      {
+        "recipeId": "htc-e9b179096587074a",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-e9b179096587074a-04.jpg"
+      },
+      {
+        "recipeId": "htc-73b34579ff0e4a67",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-73b34579ff0e4a67-05.jpg"
+      },
+      {
+        "recipeId": "htc-73b34579ff0e4a67",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-73b34579ff0e4a67-08.jpg"
+      },
+      {
+        "recipeId": "htc-73b34579ff0e4a67",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-73b34579ff0e4a67-09.jpg"
+      },
+      {
+        "recipeId": "htc-73b34579ff0e4a67",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-73b34579ff0e4a67-10.jpg"
+      },
+      {
+        "recipeId": "htc-73b34579ff0e4a67",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-73b34579ff0e4a67-14.jpg"
+      },
+      {
+        "recipeId": "htc-73b34579ff0e4a67",
+        "stepOrder": 15,
+        "bundled": "photos/step-htc-73b34579ff0e4a67-15.jpg"
+      },
+      {
+        "recipeId": "htc-73b34579ff0e4a67",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-73b34579ff0e4a67-16.jpg"
+      },
+      {
+        "recipeId": "htc-73b34579ff0e4a67",
+        "stepOrder": 17,
+        "bundled": "photos/step-htc-73b34579ff0e4a67-17.jpg"
+      },
+      {
+        "recipeId": "htc-73b34579ff0e4a67",
+        "stepOrder": 18,
+        "bundled": "photos/step-htc-73b34579ff0e4a67-18.jpg"
+      },
+      {
+        "recipeId": "htc-73b34579ff0e4a67",
+        "stepOrder": 21,
+        "bundled": "photos/step-htc-73b34579ff0e4a67-21.jpg"
+      },
+      {
+        "recipeId": "htc-73b34579ff0e4a67",
+        "stepOrder": 22,
+        "bundled": "photos/step-htc-73b34579ff0e4a67-22.jpg"
+      },
+      {
+        "recipeId": "htc-73b34579ff0e4a67",
+        "stepOrder": 28,
+        "bundled": "photos/step-htc-73b34579ff0e4a67-28.jpg"
+      },
+      {
+        "recipeId": "htc-c52f0bf257da0b3c",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-c52f0bf257da0b3c-09.jpg"
+      },
+      {
+        "recipeId": "htc-c52f0bf257da0b3c",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-c52f0bf257da0b3c-10.jpg"
+      },
+      {
+        "recipeId": "htc-c52f0bf257da0b3c",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-c52f0bf257da0b3c-11.jpg"
+      },
+      {
+        "recipeId": "htc-c52f0bf257da0b3c",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-c52f0bf257da0b3c-12.jpg"
+      },
+      {
+        "recipeId": "htc-c52f0bf257da0b3c",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-c52f0bf257da0b3c-14.jpg"
+      },
+      {
+        "recipeId": "htc-c52f0bf257da0b3c",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-c52f0bf257da0b3c-16.jpg"
+      },
+      {
+        "recipeId": "htc-c52f0bf257da0b3c",
+        "stepOrder": 18,
+        "bundled": "photos/step-htc-c52f0bf257da0b3c-18.jpg"
+      },
+      {
+        "recipeId": "htc-c52f0bf257da0b3c",
+        "stepOrder": 21,
+        "bundled": "photos/step-htc-c52f0bf257da0b3c-21.jpg"
+      },
+      {
+        "recipeId": "htc-b80fc917b705e95b",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-b80fc917b705e95b-04.jpg"
+      },
+      {
+        "recipeId": "htc-b80fc917b705e95b",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-b80fc917b705e95b-07.jpg"
+      },
+      {
+        "recipeId": "htc-b80fc917b705e95b",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-b80fc917b705e95b-12.jpg"
+      },
+      {
+        "recipeId": "htc-b80fc917b705e95b",
+        "stepOrder": 15,
+        "bundled": "photos/step-htc-b80fc917b705e95b-15.jpg"
+      },
+      {
+        "recipeId": "htc-b80fc917b705e95b",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-b80fc917b705e95b-16.jpg"
+      },
+      {
+        "recipeId": "htc-2eb4a45a2e3ddd82",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-2eb4a45a2e3ddd82-01.jpg"
+      },
+      {
+        "recipeId": "htc-2eb4a45a2e3ddd82",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-2eb4a45a2e3ddd82-04.jpg"
+      },
+      {
+        "recipeId": "htc-2eb4a45a2e3ddd82",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-2eb4a45a2e3ddd82-09.jpg"
+      },
+      {
+        "recipeId": "htc-2eb4a45a2e3ddd82",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-2eb4a45a2e3ddd82-10.jpg"
+      },
+      {
+        "recipeId": "htc-8c3af213e85c417e",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-8c3af213e85c417e-02.jpg"
+      },
+      {
+        "recipeId": "htc-8c3af213e85c417e",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-8c3af213e85c417e-03.jpg"
+      },
+      {
+        "recipeId": "htc-8c3af213e85c417e",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-8c3af213e85c417e-04.jpg"
+      },
+      {
+        "recipeId": "htc-96dd22806c801283",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-96dd22806c801283-03.jpg"
+      },
+      {
+        "recipeId": "htc-96dd22806c801283",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-96dd22806c801283-05.jpg"
+      },
+      {
+        "recipeId": "htc-96dd22806c801283",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-96dd22806c801283-06.jpg"
+      },
+      {
+        "recipeId": "htc-dd9b76b4698c9484",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-dd9b76b4698c9484-02.jpg"
+      },
+      {
+        "recipeId": "htc-dd9b76b4698c9484",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-dd9b76b4698c9484-09.jpg"
+      },
+      {
+        "recipeId": "htc-dd9b76b4698c9484",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-dd9b76b4698c9484-10.jpg"
+      },
+      {
+        "recipeId": "htc-dd9b76b4698c9484",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-dd9b76b4698c9484-11.jpg"
+      },
+      {
+        "recipeId": "htc-2616a5a03457ab9f",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-2616a5a03457ab9f-01.jpg"
+      },
+      {
+        "recipeId": "htc-2616a5a03457ab9f",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-2616a5a03457ab9f-06.jpg"
+      },
+      {
+        "recipeId": "htc-2616a5a03457ab9f",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-2616a5a03457ab9f-08.jpg"
+      },
+      {
+        "recipeId": "htc-2616a5a03457ab9f",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-2616a5a03457ab9f-11.jpg"
+      },
+      {
+        "recipeId": "htc-2616a5a03457ab9f",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-2616a5a03457ab9f-12.jpg"
+      },
+      {
+        "recipeId": "htc-2616a5a03457ab9f",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-2616a5a03457ab9f-14.jpg"
+      },
+      {
+        "recipeId": "htc-2616a5a03457ab9f",
+        "stepOrder": 18,
+        "bundled": "photos/step-htc-2616a5a03457ab9f-18.jpg"
+      },
+      {
+        "recipeId": "htc-571da379bc04a550",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-571da379bc04a550-07.jpg"
+      },
+      {
+        "recipeId": "htc-571da379bc04a550",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-571da379bc04a550-08.jpg"
+      },
+      {
+        "recipeId": "htc-571da379bc04a550",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-571da379bc04a550-09.jpg"
+      },
+      {
+        "recipeId": "htc-571da379bc04a550",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-571da379bc04a550-10.jpg"
+      },
+      {
+        "recipeId": "htc-571da379bc04a550",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-571da379bc04a550-13.jpg"
+      },
+      {
+        "recipeId": "htc-632366b21003bc03",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-632366b21003bc03-04.jpg"
+      },
+      {
+        "recipeId": "htc-632366b21003bc03",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-632366b21003bc03-05.jpg"
+      },
+      {
+        "recipeId": "htc-632366b21003bc03",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-632366b21003bc03-06.jpg"
+      },
+      {
+        "recipeId": "htc-632366b21003bc03",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-632366b21003bc03-11.jpg"
+      },
+      {
+        "recipeId": "htc-c5fddf9813b2dc7a",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-c5fddf9813b2dc7a-04.jpg"
+      },
+      {
+        "recipeId": "htc-c5fddf9813b2dc7a",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-c5fddf9813b2dc7a-05.jpg"
+      },
+      {
+        "recipeId": "htc-c5fddf9813b2dc7a",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-c5fddf9813b2dc7a-06.jpg"
+      },
+      {
+        "recipeId": "htc-abbf66d7a0c12870",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-abbf66d7a0c12870-02.jpg"
+      },
+      {
+        "recipeId": "htc-abbf66d7a0c12870",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-abbf66d7a0c12870-08.jpg"
+      },
+      {
+        "recipeId": "htc-abbf66d7a0c12870",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-abbf66d7a0c12870-12.jpg"
+      },
+      {
+        "recipeId": "htc-abbf66d7a0c12870",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-abbf66d7a0c12870-16.jpg"
+      },
+      {
+        "recipeId": "htc-abbf66d7a0c12870",
+        "stepOrder": 17,
+        "bundled": "photos/step-htc-abbf66d7a0c12870-17.jpg"
+      },
+      {
+        "recipeId": "htc-1473dff6924a687c",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-1473dff6924a687c-02.jpg"
+      },
+      {
+        "recipeId": "htc-1473dff6924a687c",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-1473dff6924a687c-04.jpg"
+      },
+      {
+        "recipeId": "htc-1473dff6924a687c",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-1473dff6924a687c-05.jpg"
+      },
+      {
+        "recipeId": "htc-1473dff6924a687c",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-1473dff6924a687c-07.jpg"
+      },
+      {
+        "recipeId": "htc-1473dff6924a687c",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-1473dff6924a687c-08.jpg"
+      },
+      {
+        "recipeId": "htc-dea3a1be2e77f36a",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-dea3a1be2e77f36a-02.jpg"
+      },
+      {
+        "recipeId": "htc-dea3a1be2e77f36a",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-dea3a1be2e77f36a-04.jpg"
+      },
+      {
+        "recipeId": "htc-dea3a1be2e77f36a",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-dea3a1be2e77f36a-11.jpg"
+      },
+      {
+        "recipeId": "htc-dea3a1be2e77f36a",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-dea3a1be2e77f36a-12.jpg"
+      },
+      {
+        "recipeId": "htc-902ce562e2268ddc",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-902ce562e2268ddc-06.jpg"
+      },
+      {
+        "recipeId": "htc-902ce562e2268ddc",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-902ce562e2268ddc-07.jpg"
+      },
+      {
+        "recipeId": "htc-902ce562e2268ddc",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-902ce562e2268ddc-08.jpg"
+      },
+      {
+        "recipeId": "htc-b898ff51880d2d8b",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-b898ff51880d2d8b-02.jpg"
+      },
+      {
+        "recipeId": "htc-b898ff51880d2d8b",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-b898ff51880d2d8b-04.jpg"
+      },
+      {
+        "recipeId": "htc-b898ff51880d2d8b",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-b898ff51880d2d8b-08.jpg"
+      },
+      {
+        "recipeId": "htc-eb849be42cbb064b",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-eb849be42cbb064b-02.jpg"
+      },
+      {
+        "recipeId": "htc-eb849be42cbb064b",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-eb849be42cbb064b-04.jpg"
+      },
+      {
+        "recipeId": "htc-eb849be42cbb064b",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-eb849be42cbb064b-09.jpg"
+      },
+      {
+        "recipeId": "htc-f64edf0ff4660fb1",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-f64edf0ff4660fb1-04.jpg"
+      },
+      {
+        "recipeId": "htc-f64edf0ff4660fb1",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-f64edf0ff4660fb1-09.jpg"
+      },
+      {
+        "recipeId": "htc-f64edf0ff4660fb1",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-f64edf0ff4660fb1-12.jpg"
+      },
+      {
+        "recipeId": "htc-f64edf0ff4660fb1",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-f64edf0ff4660fb1-13.jpg"
+      },
+      {
+        "recipeId": "htc-f64edf0ff4660fb1",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-f64edf0ff4660fb1-14.jpg"
+      },
+      {
+        "recipeId": "htc-f64edf0ff4660fb1",
+        "stepOrder": 17,
+        "bundled": "photos/step-htc-f64edf0ff4660fb1-17.jpg"
+      },
+      {
+        "recipeId": "htc-c1d599a83ce0a500",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-c1d599a83ce0a500-04.jpg"
+      },
+      {
+        "recipeId": "htc-c1d599a83ce0a500",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-c1d599a83ce0a500-09.jpg"
+      },
+      {
+        "recipeId": "htc-c1d599a83ce0a500",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-c1d599a83ce0a500-10.jpg"
+      },
+      {
+        "recipeId": "htc-b261aa97c4abb8ab",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-b261aa97c4abb8ab-03.jpg"
+      },
+      {
+        "recipeId": "htc-b261aa97c4abb8ab",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-b261aa97c4abb8ab-04.jpg"
+      },
+      {
+        "recipeId": "htc-b261aa97c4abb8ab",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-b261aa97c4abb8ab-06.jpg"
+      },
+      {
+        "recipeId": "htc-9a222b1883cad0aa",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-9a222b1883cad0aa-03.jpg"
+      },
+      {
+        "recipeId": "htc-9a222b1883cad0aa",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-9a222b1883cad0aa-07.jpg"
+      },
+      {
+        "recipeId": "htc-9a222b1883cad0aa",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-9a222b1883cad0aa-09.jpg"
+      },
+      {
+        "recipeId": "htc-a994a8dc42ec743f",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-a994a8dc42ec743f-02.jpg"
+      },
+      {
+        "recipeId": "htc-a994a8dc42ec743f",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-a994a8dc42ec743f-03.jpg"
+      },
+      {
+        "recipeId": "htc-a994a8dc42ec743f",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-a994a8dc42ec743f-13.jpg"
+      },
+      {
+        "recipeId": "htc-a994a8dc42ec743f",
+        "stepOrder": 15,
+        "bundled": "photos/step-htc-a994a8dc42ec743f-15.jpg"
+      },
+      {
+        "recipeId": "htc-a994a8dc42ec743f",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-a994a8dc42ec743f-16.jpg"
+      },
+      {
+        "recipeId": "htc-a994a8dc42ec743f",
+        "stepOrder": 17,
+        "bundled": "photos/step-htc-a994a8dc42ec743f-17.jpg"
+      },
+      {
+        "recipeId": "htc-581d80efc12c2ca8",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-581d80efc12c2ca8-06.jpg"
+      },
+      {
+        "recipeId": "htc-581d80efc12c2ca8",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-581d80efc12c2ca8-09.jpg"
+      },
+      {
+        "recipeId": "htc-581d80efc12c2ca8",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-581d80efc12c2ca8-11.jpg"
+      },
+      {
+        "recipeId": "htc-581d80efc12c2ca8",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-581d80efc12c2ca8-12.jpg"
+      },
+      {
+        "recipeId": "htc-581d80efc12c2ca8",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-581d80efc12c2ca8-13.jpg"
+      },
+      {
+        "recipeId": "htc-51a4793a1e08410d",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-51a4793a1e08410d-01.jpg"
+      },
+      {
+        "recipeId": "htc-51a4793a1e08410d",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-51a4793a1e08410d-09.jpg"
+      },
+      {
+        "recipeId": "htc-51a4793a1e08410d",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-51a4793a1e08410d-10.jpg"
+      },
+      {
+        "recipeId": "htc-51a4793a1e08410d",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-51a4793a1e08410d-11.jpg"
+      },
+      {
+        "recipeId": "htc-4feef09f05b2b452",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-4feef09f05b2b452-02.jpg"
+      },
+      {
+        "recipeId": "htc-4feef09f05b2b452",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-4feef09f05b2b452-03.jpg"
+      },
+      {
+        "recipeId": "htc-4feef09f05b2b452",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-4feef09f05b2b452-04.jpg"
+      },
+      {
+        "recipeId": "htc-4feef09f05b2b452",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-4feef09f05b2b452-14.jpg"
+      },
+      {
+        "recipeId": "htc-4feef09f05b2b452",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-4feef09f05b2b452-16.jpg"
+      },
+      {
+        "recipeId": "htc-4feef09f05b2b452",
+        "stepOrder": 17,
+        "bundled": "photos/step-htc-4feef09f05b2b452-17.jpg"
+      },
+      {
+        "recipeId": "htc-85c01e8fd94ff747",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-85c01e8fd94ff747-01.jpg"
+      },
+      {
+        "recipeId": "htc-85c01e8fd94ff747",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-85c01e8fd94ff747-02.jpg"
+      },
+      {
+        "recipeId": "htc-85c01e8fd94ff747",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-85c01e8fd94ff747-04.jpg"
+      },
+      {
+        "recipeId": "htc-ebf90ccaf451ad5f",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-ebf90ccaf451ad5f-05.jpg"
+      },
+      {
+        "recipeId": "htc-ebf90ccaf451ad5f",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-ebf90ccaf451ad5f-06.jpg"
+      },
+      {
+        "recipeId": "htc-ebf90ccaf451ad5f",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-ebf90ccaf451ad5f-07.jpg"
+      },
+      {
+        "recipeId": "htc-711ab5d8b4ee07be",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-711ab5d8b4ee07be-03.jpg"
+      },
+      {
+        "recipeId": "htc-711ab5d8b4ee07be",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-711ab5d8b4ee07be-10.jpg"
+      },
+      {
+        "recipeId": "htc-711ab5d8b4ee07be",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-711ab5d8b4ee07be-11.jpg"
+      },
+      {
+        "recipeId": "htc-711ab5d8b4ee07be",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-711ab5d8b4ee07be-12.jpg"
+      },
+      {
+        "recipeId": "htc-711ab5d8b4ee07be",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-711ab5d8b4ee07be-13.jpg"
+      },
+      {
+        "recipeId": "htc-73a12a8bea38553f",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-73a12a8bea38553f-08.jpg"
+      },
+      {
+        "recipeId": "htc-6401f4adb586cfaa",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-6401f4adb586cfaa-04.jpg"
+      },
+      {
+        "recipeId": "htc-6401f4adb586cfaa",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-6401f4adb586cfaa-05.jpg"
+      },
+      {
+        "recipeId": "htc-6401f4adb586cfaa",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-6401f4adb586cfaa-10.jpg"
+      },
+      {
+        "recipeId": "htc-6401f4adb586cfaa",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-6401f4adb586cfaa-11.jpg"
+      },
+      {
+        "recipeId": "htc-6401f4adb586cfaa",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-6401f4adb586cfaa-16.jpg"
+      },
+      {
+        "recipeId": "htc-1bc98124aec50771",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-1bc98124aec50771-01.jpg"
+      },
+      {
+        "recipeId": "htc-1bc98124aec50771",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-1bc98124aec50771-02.jpg"
+      },
+      {
+        "recipeId": "htc-1bc98124aec50771",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-1bc98124aec50771-04.jpg"
+      },
+      {
+        "recipeId": "htc-1bc98124aec50771",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-1bc98124aec50771-05.jpg"
+      },
+      {
+        "recipeId": "htc-b43bc0d5b054c4a8",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-b43bc0d5b054c4a8-06.jpg"
+      },
+      {
+        "recipeId": "htc-b43bc0d5b054c4a8",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-b43bc0d5b054c4a8-07.jpg"
+      },
+      {
+        "recipeId": "htc-b43bc0d5b054c4a8",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-b43bc0d5b054c4a8-11.jpg"
+      },
+      {
+        "recipeId": "htc-0840396cb2725389",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-0840396cb2725389-02.jpg"
+      },
+      {
+        "recipeId": "htc-0840396cb2725389",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-0840396cb2725389-03.jpg"
+      },
+      {
+        "recipeId": "htc-0840396cb2725389",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-0840396cb2725389-06.jpg"
+      },
+      {
+        "recipeId": "htc-0840396cb2725389",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-0840396cb2725389-12.jpg"
+      },
+      {
+        "recipeId": "htc-0840396cb2725389",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-0840396cb2725389-16.jpg"
+      },
+      {
+        "recipeId": "htc-dccabcb0d4a405aa",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-dccabcb0d4a405aa-02.jpg"
+      },
+      {
+        "recipeId": "htc-dccabcb0d4a405aa",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-dccabcb0d4a405aa-03.jpg"
+      },
+      {
+        "recipeId": "htc-dccabcb0d4a405aa",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-dccabcb0d4a405aa-04.jpg"
+      },
+      {
+        "recipeId": "htc-dccabcb0d4a405aa",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-dccabcb0d4a405aa-05.jpg"
+      },
+      {
+        "recipeId": "htc-dccabcb0d4a405aa",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-dccabcb0d4a405aa-06.jpg"
+      },
+      {
+        "recipeId": "htc-dccabcb0d4a405aa",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-dccabcb0d4a405aa-08.jpg"
+      },
+      {
+        "recipeId": "htc-dccabcb0d4a405aa",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-dccabcb0d4a405aa-14.jpg"
+      },
+      {
+        "recipeId": "htc-28a9b2f06a8d98ee",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-28a9b2f06a8d98ee-08.jpg"
+      },
+      {
+        "recipeId": "htc-28a9b2f06a8d98ee",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-28a9b2f06a8d98ee-09.jpg"
+      },
+      {
+        "recipeId": "htc-28a9b2f06a8d98ee",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-28a9b2f06a8d98ee-10.jpg"
+      },
+      {
+        "recipeId": "htc-28a9b2f06a8d98ee",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-28a9b2f06a8d98ee-11.jpg"
+      },
+      {
+        "recipeId": "htc-77665869d6f51479",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-77665869d6f51479-02.jpg"
+      },
+      {
+        "recipeId": "htc-77665869d6f51479",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-77665869d6f51479-08.jpg"
+      },
+      {
+        "recipeId": "htc-77665869d6f51479",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-77665869d6f51479-09.jpg"
+      },
+      {
+        "recipeId": "htc-77665869d6f51479",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-77665869d6f51479-11.jpg"
+      },
+      {
+        "recipeId": "htc-eaaaaa89ddc317c1",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-eaaaaa89ddc317c1-01.jpg"
+      },
+      {
+        "recipeId": "htc-eaaaaa89ddc317c1",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-eaaaaa89ddc317c1-02.jpg"
+      },
+      {
+        "recipeId": "htc-eaaaaa89ddc317c1",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-eaaaaa89ddc317c1-06.jpg"
+      },
+      {
+        "recipeId": "htc-eaaaaa89ddc317c1",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-eaaaaa89ddc317c1-08.jpg"
+      },
+      {
+        "recipeId": "htc-95caf6ad1a8ca8c1",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-95caf6ad1a8ca8c1-02.jpg"
+      },
+      {
+        "recipeId": "htc-95caf6ad1a8ca8c1",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-95caf6ad1a8ca8c1-07.jpg"
+      },
+      {
+        "recipeId": "htc-95caf6ad1a8ca8c1",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-95caf6ad1a8ca8c1-12.jpg"
+      },
+      {
+        "recipeId": "htc-95caf6ad1a8ca8c1",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-95caf6ad1a8ca8c1-14.jpg"
+      },
+      {
+        "recipeId": "htc-95caf6ad1a8ca8c1",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-95caf6ad1a8ca8c1-16.jpg"
+      },
+      {
+        "recipeId": "htc-95caf6ad1a8ca8c1",
+        "stepOrder": 19,
+        "bundled": "photos/step-htc-95caf6ad1a8ca8c1-19.jpg"
+      },
+      {
+        "recipeId": "htc-d3e98d659448e21e",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-d3e98d659448e21e-05.jpg"
+      },
+      {
+        "recipeId": "htc-d3e98d659448e21e",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-d3e98d659448e21e-06.jpg"
+      },
+      {
+        "recipeId": "htc-d3e98d659448e21e",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-d3e98d659448e21e-07.jpg"
+      },
+      {
+        "recipeId": "htc-a5ad40355b767e44",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-a5ad40355b767e44-03.jpg"
+      },
+      {
+        "recipeId": "htc-a5ad40355b767e44",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-a5ad40355b767e44-04.jpg"
+      },
+      {
+        "recipeId": "htc-a5ad40355b767e44",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-a5ad40355b767e44-05.jpg"
+      },
+      {
+        "recipeId": "htc-a5ad40355b767e44",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-a5ad40355b767e44-06.jpg"
+      },
+      {
+        "recipeId": "htc-961ae3ea5f72116b",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-961ae3ea5f72116b-03.jpg"
+      },
+      {
+        "recipeId": "htc-961ae3ea5f72116b",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-961ae3ea5f72116b-06.jpg"
+      },
+      {
+        "recipeId": "htc-961ae3ea5f72116b",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-961ae3ea5f72116b-07.jpg"
+      },
+      {
+        "recipeId": "htc-961ae3ea5f72116b",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-961ae3ea5f72116b-10.jpg"
+      },
+      {
+        "recipeId": "htc-961ae3ea5f72116b",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-961ae3ea5f72116b-12.jpg"
+      },
+      {
+        "recipeId": "htc-961ae3ea5f72116b",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-961ae3ea5f72116b-16.jpg"
+      },
+      {
+        "recipeId": "htc-961ae3ea5f72116b",
+        "stepOrder": 18,
+        "bundled": "photos/step-htc-961ae3ea5f72116b-18.jpg"
+      },
+      {
+        "recipeId": "htc-961ae3ea5f72116b",
+        "stepOrder": 19,
+        "bundled": "photos/step-htc-961ae3ea5f72116b-19.jpg"
+      },
+      {
+        "recipeId": "htc-961ae3ea5f72116b",
+        "stepOrder": 27,
+        "bundled": "photos/step-htc-961ae3ea5f72116b-27.jpg"
+      },
+      {
+        "recipeId": "htc-2e80c786dc11857d",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-2e80c786dc11857d-02.jpg"
+      },
+      {
+        "recipeId": "htc-2e80c786dc11857d",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-2e80c786dc11857d-03.jpg"
+      },
+      {
+        "recipeId": "htc-2e80c786dc11857d",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-2e80c786dc11857d-05.jpg"
+      },
+      {
+        "recipeId": "htc-2e80c786dc11857d",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-2e80c786dc11857d-11.jpg"
+      },
+      {
+        "recipeId": "htc-2e80c786dc11857d",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-2e80c786dc11857d-12.jpg"
+      },
+      {
+        "recipeId": "htc-2e80c786dc11857d",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-2e80c786dc11857d-13.jpg"
+      },
+      {
+        "recipeId": "htc-0d42f08d156d6500",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-0d42f08d156d6500-04.jpg"
+      },
+      {
+        "recipeId": "htc-0d42f08d156d6500",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-0d42f08d156d6500-07.jpg"
+      },
+      {
+        "recipeId": "htc-0d42f08d156d6500",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-0d42f08d156d6500-09.jpg"
+      },
+      {
+        "recipeId": "htc-0d42f08d156d6500",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-0d42f08d156d6500-11.jpg"
+      },
+      {
+        "recipeId": "htc-0d42f08d156d6500",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-0d42f08d156d6500-14.jpg"
+      },
+      {
+        "recipeId": "htc-874ab7d67d2ecf47",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-874ab7d67d2ecf47-06.jpg"
+      },
+      {
+        "recipeId": "htc-874ab7d67d2ecf47",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-874ab7d67d2ecf47-07.jpg"
+      },
+      {
+        "recipeId": "htc-874ab7d67d2ecf47",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-874ab7d67d2ecf47-08.jpg"
+      },
+      {
+        "recipeId": "htc-874ab7d67d2ecf47",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-874ab7d67d2ecf47-09.jpg"
+      },
+      {
+        "recipeId": "htc-874ab7d67d2ecf47",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-874ab7d67d2ecf47-10.jpg"
+      },
+      {
+        "recipeId": "htc-874ab7d67d2ecf47",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-874ab7d67d2ecf47-12.jpg"
+      },
+      {
+        "recipeId": "htc-874ab7d67d2ecf47",
+        "stepOrder": 17,
+        "bundled": "photos/step-htc-874ab7d67d2ecf47-17.jpg"
+      },
+      {
+        "recipeId": "htc-419a5e174596d2a4",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-419a5e174596d2a4-03.jpg"
+      },
+      {
+        "recipeId": "htc-419a5e174596d2a4",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-419a5e174596d2a4-05.jpg"
+      },
+      {
+        "recipeId": "htc-419a5e174596d2a4",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-419a5e174596d2a4-08.jpg"
+      },
+      {
+        "recipeId": "htc-419a5e174596d2a4",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-419a5e174596d2a4-11.jpg"
+      },
+      {
+        "recipeId": "htc-d23cfa9525fbb4e0",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-d23cfa9525fbb4e0-04.jpg"
+      },
+      {
+        "recipeId": "htc-d23cfa9525fbb4e0",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-d23cfa9525fbb4e0-05.jpg"
+      },
+      {
+        "recipeId": "htc-d23cfa9525fbb4e0",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-d23cfa9525fbb4e0-07.jpg"
+      },
+      {
+        "recipeId": "htc-bc33bad07d07b35e",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-bc33bad07d07b35e-02.jpg"
+      },
+      {
+        "recipeId": "htc-bc33bad07d07b35e",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-bc33bad07d07b35e-03.jpg"
+      },
+      {
+        "recipeId": "htc-bc33bad07d07b35e",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-bc33bad07d07b35e-09.jpg"
+      },
+      {
+        "recipeId": "htc-6aa1fa07f6c9c635",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-6aa1fa07f6c9c635-02.jpg"
+      },
+      {
+        "recipeId": "htc-6aa1fa07f6c9c635",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-6aa1fa07f6c9c635-04.jpg"
+      },
+      {
+        "recipeId": "htc-6aa1fa07f6c9c635",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-6aa1fa07f6c9c635-06.jpg"
+      },
+      {
+        "recipeId": "htc-6aa1fa07f6c9c635",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-6aa1fa07f6c9c635-07.jpg"
+      },
+      {
+        "recipeId": "htc-d22fb95d6bedbc3d",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-d22fb95d6bedbc3d-02.jpg"
+      },
+      {
+        "recipeId": "htc-d22fb95d6bedbc3d",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-d22fb95d6bedbc3d-03.jpg"
+      },
+      {
+        "recipeId": "htc-d22fb95d6bedbc3d",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-d22fb95d6bedbc3d-04.jpg"
+      },
+      {
+        "recipeId": "htc-d22fb95d6bedbc3d",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-d22fb95d6bedbc3d-05.jpg"
+      },
+      {
+        "recipeId": "htc-d22fb95d6bedbc3d",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-d22fb95d6bedbc3d-06.jpg"
+      },
+      {
+        "recipeId": "htc-d22fb95d6bedbc3d",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-d22fb95d6bedbc3d-07.jpg"
+      },
+      {
+        "recipeId": "htc-aed4362137768ec1",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-aed4362137768ec1-07.jpg"
+      },
+      {
+        "recipeId": "htc-aed4362137768ec1",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-aed4362137768ec1-09.jpg"
+      },
+      {
+        "recipeId": "htc-aed4362137768ec1",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-aed4362137768ec1-10.jpg"
+      },
+      {
+        "recipeId": "htc-aed4362137768ec1",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-aed4362137768ec1-11.jpg"
+      },
+      {
+        "recipeId": "htc-9dff14f76013f6e0",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-9dff14f76013f6e0-02.jpg"
+      },
+      {
+        "recipeId": "htc-9dff14f76013f6e0",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-9dff14f76013f6e0-03.jpg"
+      },
+      {
+        "recipeId": "htc-9dff14f76013f6e0",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-9dff14f76013f6e0-04.jpg"
+      },
+      {
+        "recipeId": "htc-4541e6c817a96916",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-4541e6c817a96916-02.jpg"
+      },
+      {
+        "recipeId": "htc-4541e6c817a96916",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-4541e6c817a96916-03.jpg"
+      },
+      {
+        "recipeId": "htc-4541e6c817a96916",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-4541e6c817a96916-04.jpg"
+      },
+      {
+        "recipeId": "htc-4541e6c817a96916",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-4541e6c817a96916-05.jpg"
+      },
+      {
+        "recipeId": "htc-4541e6c817a96916",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-4541e6c817a96916-06.jpg"
+      },
+      {
+        "recipeId": "htc-4541e6c817a96916",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-4541e6c817a96916-12.jpg"
+      },
+      {
+        "recipeId": "htc-4541e6c817a96916",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-4541e6c817a96916-13.jpg"
+      },
+      {
+        "recipeId": "htc-4541e6c817a96916",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-4541e6c817a96916-14.jpg"
+      },
+      {
+        "recipeId": "htc-4541e6c817a96916",
+        "stepOrder": 16,
+        "bundled": "photos/step-htc-4541e6c817a96916-16.jpg"
+      },
+      {
+        "recipeId": "htc-4541e6c817a96916",
+        "stepOrder": 28,
+        "bundled": "photos/step-htc-4541e6c817a96916-28.jpg"
+      },
+      {
+        "recipeId": "htc-fba50d40b0800bbf",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-fba50d40b0800bbf-03.jpg"
+      },
+      {
+        "recipeId": "htc-fba50d40b0800bbf",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-fba50d40b0800bbf-04.jpg"
+      },
+      {
+        "recipeId": "htc-fba50d40b0800bbf",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-fba50d40b0800bbf-09.jpg"
+      },
+      {
+        "recipeId": "htc-a4b59bbb98523c61",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-a4b59bbb98523c61-05.jpg"
+      },
+      {
+        "recipeId": "htc-a4b59bbb98523c61",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-a4b59bbb98523c61-07.jpg"
+      },
+      {
+        "recipeId": "htc-a4b59bbb98523c61",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-a4b59bbb98523c61-08.jpg"
+      },
+      {
+        "recipeId": "htc-d36c1927c74c7048",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-d36c1927c74c7048-03.jpg"
+      },
+      {
+        "recipeId": "htc-d36c1927c74c7048",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-d36c1927c74c7048-08.jpg"
+      },
+      {
+        "recipeId": "htc-d36c1927c74c7048",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-d36c1927c74c7048-09.jpg"
+      },
+      {
+        "recipeId": "htc-0e9866e5643e6ccd",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-0e9866e5643e6ccd-07.jpg"
+      },
+      {
+        "recipeId": "htc-0e9866e5643e6ccd",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-0e9866e5643e6ccd-08.jpg"
+      },
+      {
+        "recipeId": "htc-0e9866e5643e6ccd",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-0e9866e5643e6ccd-09.jpg"
+      },
+      {
+        "recipeId": "htc-0e9866e5643e6ccd",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-0e9866e5643e6ccd-11.jpg"
+      },
+      {
+        "recipeId": "htc-49e4e1e85bbfe8f8",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-49e4e1e85bbfe8f8-06.jpg"
+      },
+      {
+        "recipeId": "htc-49e4e1e85bbfe8f8",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-49e4e1e85bbfe8f8-09.jpg"
+      },
+      {
+        "recipeId": "htc-49e4e1e85bbfe8f8",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-49e4e1e85bbfe8f8-10.jpg"
+      },
+      {
+        "recipeId": "htc-49e4e1e85bbfe8f8",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-49e4e1e85bbfe8f8-12.jpg"
+      },
+      {
+        "recipeId": "htc-49e4e1e85bbfe8f8",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-49e4e1e85bbfe8f8-13.jpg"
+      },
+      {
+        "recipeId": "htc-49e4e1e85bbfe8f8",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-49e4e1e85bbfe8f8-14.jpg"
+      },
+      {
+        "recipeId": "htc-ff9dea4298f08dcd",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-ff9dea4298f08dcd-02.jpg"
+      },
+      {
+        "recipeId": "htc-ff9dea4298f08dcd",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-ff9dea4298f08dcd-03.jpg"
+      },
+      {
+        "recipeId": "htc-ff9dea4298f08dcd",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-ff9dea4298f08dcd-04.jpg"
+      },
+      {
+        "recipeId": "htc-ff9dea4298f08dcd",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-ff9dea4298f08dcd-06.jpg"
+      },
+      {
+        "recipeId": "htc-ff9dea4298f08dcd",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-ff9dea4298f08dcd-08.jpg"
+      },
+      {
+        "recipeId": "htc-ff9dea4298f08dcd",
+        "stepOrder": 19,
+        "bundled": "photos/step-htc-ff9dea4298f08dcd-19.jpg"
+      },
+      {
+        "recipeId": "htc-4633664c062d3650",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-4633664c062d3650-02.jpg"
+      },
+      {
+        "recipeId": "htc-4633664c062d3650",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-4633664c062d3650-03.jpg"
+      },
+      {
+        "recipeId": "htc-4633664c062d3650",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-4633664c062d3650-05.jpg"
+      },
+      {
+        "recipeId": "htc-4633664c062d3650",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-4633664c062d3650-06.jpg"
+      },
+      {
+        "recipeId": "htc-ecbf1bf555cf90ed",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-ecbf1bf555cf90ed-01.jpg"
+      },
+      {
+        "recipeId": "htc-ecbf1bf555cf90ed",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-ecbf1bf555cf90ed-02.jpg"
+      },
+      {
+        "recipeId": "htc-ecbf1bf555cf90ed",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-ecbf1bf555cf90ed-04.jpg"
+      },
+      {
+        "recipeId": "htc-ecbf1bf555cf90ed",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-ecbf1bf555cf90ed-08.jpg"
+      },
+      {
+        "recipeId": "htc-efd96f40d1be05ac",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-efd96f40d1be05ac-04.jpg"
+      },
+      {
+        "recipeId": "htc-efd96f40d1be05ac",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-efd96f40d1be05ac-07.jpg"
+      },
+      {
+        "recipeId": "htc-efd96f40d1be05ac",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-efd96f40d1be05ac-09.jpg"
+      },
+      {
+        "recipeId": "htc-efd96f40d1be05ac",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-efd96f40d1be05ac-12.jpg"
+      },
+      {
+        "recipeId": "htc-bd0928f82e92505f",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-bd0928f82e92505f-05.jpg"
+      },
+      {
+        "recipeId": "htc-bd0928f82e92505f",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-bd0928f82e92505f-07.jpg"
+      },
+      {
+        "recipeId": "htc-bd0928f82e92505f",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-bd0928f82e92505f-09.jpg"
+      },
+      {
+        "recipeId": "htc-7ddb62ef1001d348",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-7ddb62ef1001d348-06.jpg"
+      },
+      {
+        "recipeId": "htc-7ddb62ef1001d348",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-7ddb62ef1001d348-07.jpg"
+      },
+      {
+        "recipeId": "htc-7ddb62ef1001d348",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-7ddb62ef1001d348-10.jpg"
+      },
+      {
+        "recipeId": "htc-9835d25396e15856",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-9835d25396e15856-04.jpg"
+      },
+      {
+        "recipeId": "htc-9835d25396e15856",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-9835d25396e15856-05.jpg"
+      },
+      {
+        "recipeId": "htc-9835d25396e15856",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-9835d25396e15856-06.jpg"
+      },
+      {
+        "recipeId": "htc-598880791fadadb7",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-598880791fadadb7-06.jpg"
+      },
+      {
+        "recipeId": "htc-598880791fadadb7",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-598880791fadadb7-07.jpg"
+      },
+      {
+        "recipeId": "htc-598880791fadadb7",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-598880791fadadb7-09.jpg"
+      },
+      {
+        "recipeId": "htc-598880791fadadb7",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-598880791fadadb7-10.jpg"
+      },
+      {
+        "recipeId": "htc-f3bcbbe6cbfb3505",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-f3bcbbe6cbfb3505-02.jpg"
+      },
+      {
+        "recipeId": "htc-f3bcbbe6cbfb3505",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-f3bcbbe6cbfb3505-03.jpg"
+      },
+      {
+        "recipeId": "htc-f3bcbbe6cbfb3505",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-f3bcbbe6cbfb3505-05.jpg"
+      },
+      {
+        "recipeId": "htc-f3bcbbe6cbfb3505",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-f3bcbbe6cbfb3505-06.jpg"
+      },
+      {
+        "recipeId": "htc-f3bcbbe6cbfb3505",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-f3bcbbe6cbfb3505-07.jpg"
+      },
+      {
+        "recipeId": "htc-f3bcbbe6cbfb3505",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-f3bcbbe6cbfb3505-09.jpg"
+      },
+      {
+        "recipeId": "htc-f3bcbbe6cbfb3505",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-f3bcbbe6cbfb3505-14.jpg"
+      },
+      {
+        "recipeId": "htc-e1297263237b454a",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-e1297263237b454a-04.jpg"
+      },
+      {
+        "recipeId": "htc-e1297263237b454a",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-e1297263237b454a-06.jpg"
+      },
+      {
+        "recipeId": "htc-e1297263237b454a",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-e1297263237b454a-07.jpg"
+      },
+      {
+        "recipeId": "htc-a2902089367ef836",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-a2902089367ef836-07.jpg"
+      },
+      {
+        "recipeId": "htc-a2902089367ef836",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-a2902089367ef836-08.jpg"
+      },
+      {
+        "recipeId": "htc-a2902089367ef836",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-a2902089367ef836-09.jpg"
+      },
+      {
+        "recipeId": "htc-c9b72f0464b37584",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-c9b72f0464b37584-05.jpg"
+      },
+      {
+        "recipeId": "htc-c9b72f0464b37584",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-c9b72f0464b37584-06.jpg"
+      },
+      {
+        "recipeId": "htc-c9b72f0464b37584",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-c9b72f0464b37584-07.jpg"
+      },
+      {
+        "recipeId": "htc-1282bbd3a9c9b164",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-1282bbd3a9c9b164-06.jpg"
+      },
+      {
+        "recipeId": "htc-1282bbd3a9c9b164",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-1282bbd3a9c9b164-08.jpg"
+      },
+      {
+        "recipeId": "htc-1282bbd3a9c9b164",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-1282bbd3a9c9b164-09.jpg"
+      },
+      {
+        "recipeId": "htc-1282bbd3a9c9b164",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-1282bbd3a9c9b164-10.jpg"
+      },
+      {
+        "recipeId": "htc-1282bbd3a9c9b164",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-1282bbd3a9c9b164-11.jpg"
+      },
+      {
+        "recipeId": "htc-1282bbd3a9c9b164",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-1282bbd3a9c9b164-13.jpg"
+      },
+      {
+        "recipeId": "htc-1282bbd3a9c9b164",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-1282bbd3a9c9b164-14.jpg"
+      },
+      {
+        "recipeId": "htc-5f3a3719b0e0ae36",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-5f3a3719b0e0ae36-06.jpg"
+      },
+      {
+        "recipeId": "htc-5f3a3719b0e0ae36",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-5f3a3719b0e0ae36-09.jpg"
+      },
+      {
+        "recipeId": "htc-5f3a3719b0e0ae36",
+        "stepOrder": 13,
+        "bundled": "photos/step-htc-5f3a3719b0e0ae36-13.jpg"
+      },
+      {
+        "recipeId": "htc-5f3a3719b0e0ae36",
+        "stepOrder": 14,
+        "bundled": "photos/step-htc-5f3a3719b0e0ae36-14.jpg"
+      },
+      {
+        "recipeId": "htc-5f3a3719b0e0ae36",
+        "stepOrder": 15,
+        "bundled": "photos/step-htc-5f3a3719b0e0ae36-15.jpg"
+      },
+      {
+        "recipeId": "htc-8deffad10bd66074",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-8deffad10bd66074-02.jpg"
+      },
+      {
+        "recipeId": "htc-8deffad10bd66074",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-8deffad10bd66074-04.jpg"
+      },
+      {
+        "recipeId": "htc-8deffad10bd66074",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-8deffad10bd66074-05.jpg"
+      },
+      {
+        "recipeId": "htc-8deffad10bd66074",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-8deffad10bd66074-06.jpg"
+      },
+      {
+        "recipeId": "htc-afbed08955789550",
+        "stepOrder": 2,
+        "bundled": "photos/step-htc-afbed08955789550-02.jpg"
+      },
+      {
+        "recipeId": "htc-afbed08955789550",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-afbed08955789550-04.jpg"
+      },
+      {
+        "recipeId": "htc-afbed08955789550",
+        "stepOrder": 10,
+        "bundled": "photos/step-htc-afbed08955789550-10.jpg"
+      },
+      {
+        "recipeId": "htc-343910aaf7673e11",
+        "stepOrder": 3,
+        "bundled": "photos/step-htc-343910aaf7673e11-03.jpg"
+      },
+      {
+        "recipeId": "htc-343910aaf7673e11",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-343910aaf7673e11-04.jpg"
+      },
+      {
+        "recipeId": "htc-343910aaf7673e11",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-343910aaf7673e11-06.jpg"
+      },
+      {
+        "recipeId": "htc-343910aaf7673e11",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-343910aaf7673e11-07.jpg"
+      },
+      {
+        "recipeId": "htc-343910aaf7673e11",
+        "stepOrder": 8,
+        "bundled": "photos/step-htc-343910aaf7673e11-08.jpg"
+      },
+      {
+        "recipeId": "htc-343910aaf7673e11",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-343910aaf7673e11-09.jpg"
+      },
+      {
+        "recipeId": "htc-343910aaf7673e11",
+        "stepOrder": 11,
+        "bundled": "photos/step-htc-343910aaf7673e11-11.jpg"
+      },
+      {
+        "recipeId": "htc-343910aaf7673e11",
+        "stepOrder": 12,
+        "bundled": "photos/step-htc-343910aaf7673e11-12.jpg"
+      },
+      {
+        "recipeId": "htc-343910aaf7673e11",
+        "stepOrder": 19,
+        "bundled": "photos/step-htc-343910aaf7673e11-19.jpg"
+      },
+      {
+        "recipeId": "htc-636808171f3d3a8b",
+        "stepOrder": 4,
+        "bundled": "photos/step-htc-636808171f3d3a8b-04.jpg"
+      },
+      {
+        "recipeId": "htc-636808171f3d3a8b",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-636808171f3d3a8b-05.jpg"
+      },
+      {
+        "recipeId": "htc-636808171f3d3a8b",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-636808171f3d3a8b-06.jpg"
+      },
+      {
+        "recipeId": "htc-636808171f3d3a8b",
+        "stepOrder": 9,
+        "bundled": "photos/step-htc-636808171f3d3a8b-09.jpg"
+      },
+      {
+        "recipeId": "htc-636808171f3d3a8b",
+        "stepOrder": 15,
+        "bundled": "photos/step-htc-636808171f3d3a8b-15.jpg"
+      },
+      {
+        "recipeId": "htc-636808171f3d3a8b",
+        "stepOrder": 17,
+        "bundled": "photos/step-htc-636808171f3d3a8b-17.jpg"
+      },
+      {
+        "recipeId": "htc-636808171f3d3a8b",
+        "stepOrder": 18,
+        "bundled": "photos/step-htc-636808171f3d3a8b-18.jpg"
+      },
+      {
+        "recipeId": "htc-832e8ac5e9aae360",
+        "stepOrder": 1,
+        "bundled": "photos/step-htc-832e8ac5e9aae360-01.jpg"
+      },
+      {
+        "recipeId": "htc-832e8ac5e9aae360",
+        "stepOrder": 5,
+        "bundled": "photos/step-htc-832e8ac5e9aae360-05.jpg"
+      },
+      {
+        "recipeId": "htc-832e8ac5e9aae360",
+        "stepOrder": 6,
+        "bundled": "photos/step-htc-832e8ac5e9aae360-06.jpg"
+      },
+      {
+        "recipeId": "htc-832e8ac5e9aae360",
+        "stepOrder": 7,
+        "bundled": "photos/step-htc-832e8ac5e9aae360-07.jpg"
       }
     ]
   }

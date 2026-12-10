@@ -103,6 +103,14 @@ test('asset URLs preserve deployment prefixes and nested catalog folders', () =>
     'https://example.test/deepcook/catalog/photos/generated-favorites/dish.png',
   )
   assert.equal(assetUrl('photos/../secret.jpg'), undefined)
+  assert.equal(
+    assetUrl('https://deepcook.jijiz.cn/catalog/photos/step-kung-pao-05.jpg'),
+    'https://deepcook.jijiz.cn/catalog/photos/step-kung-pao-05.jpg',
+  )
+  assert.equal(
+    assetUrl('https://evil.example.com/catalog/photos/x.jpg'),
+    undefined,
+  )
   assert.equal(safeUrl('javascript:alert(1)'), undefined)
   for (const recipe of recipes)
     for (const path of [

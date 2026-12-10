@@ -21,7 +21,10 @@ DEFAULT_ENDPOINTS = {
     ZHIPU_ENDPOINT: ('智谱', 'glm-4.7-flash'),
     DEEPSEEK_ENDPOINT: ('DeepSeek', 'deepseek-chat'),
 }
-MODEL = re.compile(r'[-a-zA-Z0-9_.:/]{1,96}')
+MODEL = re.compile(
+    r'(?=.{1,96}\Z)'
+    r'(?:[-a-zA-Z0-9_.:/]+|@cf/[a-zA-Z0-9][a-zA-Z0-9_.-]*/[a-zA-Z0-9][a-zA-Z0-9_.-]*)'
+)
 HOST_LABEL = re.compile(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?')
 PATH = re.compile(r"/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*")
 GLOBAL_IPV6 = ip_network('2000::/3')
@@ -162,16 +165,17 @@ class ProviderSettings:
         with self.lock:
             if self.saved is not current:
                 raise ApiError(409, '模型连接已在其他页面更新，请刷新后重试。')
-            with tempfile.NamedTemporaryFile(mode='w', dir=self.path.parent, delete=False) as staged:
-                temporary = Path(staged.name)
-                try:
+            staged = tempfile.NamedTemporaryFile(mode='w', dir=self.path.parent, delete=False)
+            temporary = Path(staged.name)
+            try:
+                with staged:
                     json.dump({'endpoint': updated.endpoint, 'model': updated.model, 'api_key': updated.api_key}, staged)
                     staged.flush()
                     os.fsync(staged.fileno())
-                    # NamedTemporaryFile is created with mode 0600.
-                    temporary.replace(self.path)
-                finally:
-                    temporary.unlink(missing_ok=True)
+                # NamedTemporaryFile is created with mode 0600.
+                temporary.replace(self.path)
+            finally:
+                temporary.unlink(missing_ok=True)
             self.saved = updated
 
 

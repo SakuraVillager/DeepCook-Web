@@ -77,6 +77,14 @@ class CommunityApp:
             CREATE INDEX IF NOT EXISTS photos_file ON photos(file, published);
             CREATE INDEX IF NOT EXISTS photos_pending ON photos(published, created_at);
             CREATE TABLE IF NOT EXISTS photo_garbage(file TEXT PRIMARY KEY);
+            CREATE TABLE IF NOT EXISTS catalog_images (
+                recipe_id TEXT NOT NULL, kind TEXT NOT NULL,
+                step_order INTEGER NOT NULL, url TEXT NOT NULL,
+                sha256 TEXT, bytes INTEGER, source_url TEXT, license TEXT,
+                updated_at INTEGER NOT NULL,
+                PRIMARY KEY(recipe_id, kind, step_order)
+            ) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS catalog_images_sha ON catalog_images(sha256);
         """)
         self.accounts = Accounts(self, secure_cookies=secure_cookies)
         self.downloads = Downloads(Path(database).parent / "releases")
@@ -307,10 +315,29 @@ class CommunityApp:
         last = rows[4] if len(rows) > 5 else None
         return {"posts": posts, "next": f'{last["created_at"]}:{last["id"]}' if last else None}
 
+    def catalog_image_map(self):
+        images = {}
+        with self.lock:
+            rows = self.db.execute(
+                "SELECT recipe_id, kind, step_order, url FROM catalog_images"
+            ).fetchall()
+        for row in rows:
+            entry = images.setdefault(row["recipe_id"], {"cover": None, "steps": {}})
+            if row["kind"] == "cover":
+                entry["cover"] = row["url"]
+            else:
+                entry["steps"][str(row["step_order"])] = row["url"]
+        version = hashlib.sha256(
+            json.dumps(images, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()[:24]
+        return {"schema": 1, "version": version, "recipes": images}
+
     def dispatch(self, environ):
         method, path = environ["REQUEST_METHOD"], environ["PATH_INFO"]
         if method == "GET" and path == PREFIX + "/health":
             return {"ok": True, "storage": "sqlite", "uploads": True, "accounts": True}
+        if method == "GET" and path == PREFIX + "/catalog/image-map":
+            return self.catalog_image_map()
         if path.startswith(PREFIX+'/auth/') or path.startswith(PREFIX+'/account/'):
             return self.accounts.dispatch(environ)
         if path == '/internal/backup' and method == 'POST' and environ.get('REMOTE_ADDR') == '127.0.0.1' and not environ.get('HTTP_X_REAL_IP') and hmac.compare_digest(environ.get('HTTP_AUTHORIZATION', ''), 'Bearer '+self.backup_token):
@@ -459,6 +486,8 @@ class CommunityApp:
                    ("X-Content-Type-Options", "nosniff"), ("Vary", "Origin, Authorization, Cookie, X-DeepCook-Account")]
         if environ['PATH_INFO'].startswith((PREFIX+'/auth/', PREFIX+'/account/', '/internal/')):
             headers = [(key, 'private, no-store' if key == 'Cache-Control' else value) for key,value in headers]
+        if environ['PATH_INFO'].startswith(PREFIX + '/catalog/'):
+            headers = [(key, 'public, max-age=300' if key == 'Cache-Control' else value) for key, value in headers]
         if self.allowed_origin(origin):
             headers += [("Access-Control-Allow-Origin", origin), ("Access-Control-Allow-Credentials", "true"), ("Access-Control-Allow-Headers", "Authorization, Content-Type, X-DeepCook-Account"),
                         ("Access-Control-Allow-Methods", "GET, PUT, POST, DELETE, OPTIONS"), ("Access-Control-Max-Age", "600")]

@@ -28,8 +28,30 @@ export const lines = (values: string[]) => values.filter(visible)
 export const isMine = (recipe: Recipe) => recipe.id.startsWith('user-')
 export const publicUrl = (path: string) =>
   new URL(`../${path}`, document.baseURI).href
+// Public CDN origin allowed for absolute catalog image URLs (see VITE_CDN_BASE).
+const cdnOrigin = (() => {
+  const base =
+    (import.meta.env as unknown as { VITE_CDN_BASE?: string } | undefined)
+      ?.VITE_CDN_BASE ??
+    'https://deepcook.jijiz.cn'
+  try {
+    return new URL(base).origin
+  } catch {
+    return 'https://deepcook.jijiz.cn'
+  }
+})()
 export const assetUrl = (path?: string | null): string | undefined => {
   if (!path) return undefined
+  if (/^https?:\/\//.test(path)) {
+    try {
+      const url = new URL(path)
+      if (url.origin === cdnOrigin && url.pathname.startsWith('/catalog/photos/'))
+        return url.href
+    } catch {
+      /* not a valid absolute URL */
+    }
+    return undefined
+  }
   if (path.startsWith('/deepcook-api/')) return privateImageUrl(path)
   if (/^data:image\/(jpeg|png|webp);base64,/.test(path)) return path
   if (
