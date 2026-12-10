@@ -67,7 +67,7 @@ except FileExistsError:
     pass
 else:
     with os.fdopen(fd, 'w') as credentials:
-        credentials.write('DEEPCOOK_ACCOUNT_PROVISION_TOKEN=' + secrets.token_hex(32) + '\n')
+        credentials.write('DEEPCOOK_ACCOUNT_PROVISION_TOKEN=' + secrets.token_hex(32) + '\\n')
 for name in ['deepcook-community.service','deepcook-backup.service','deepcook-backup.timer']:
     shutil.copy2(root/name, pathlib.Path('/etc/systemd/system')/name)
 subprocess.run(['systemctl','daemon-reload'],check=True)
