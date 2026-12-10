@@ -23,6 +23,18 @@ export function setRemoteNutrition(map: Record<string, Nutrition>) {
 }
 
 export function recipeNutrition(recipe: Recipe): Nutrition | null {
+  if (recipe.nutrition)
+    return {
+      calories: recipe.nutrition.calories,
+      fat: recipe.nutrition.fat,
+      protein: recipe.nutrition.protein,
+      carbs: recipe.nutrition.carbs,
+      fiber: null,
+      sodium: null,
+      basis: 'serving',
+      servings: null,
+      note: '由你手动填写；仅供饮食参考。',
+    }
   const remoteHit = remote[recipe.id]
   if (remoteHit) return remoteHit
   const entry = entries[recipe.id]

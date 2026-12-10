@@ -43,6 +43,7 @@ export const blankRecipe = (id = `user-${crypto.randomUUID()}`): Recipe => ({
   preparation: [],
   steps: [step()],
   notes: [],
+  nutrition: { calories: null, fat: null, protein: null, carbs: null },
   source: {
     author: '我的菜谱',
     license: '由你自己添加的菜谱，仅保存在当前浏览器。',
@@ -221,8 +222,10 @@ export function Editor({ id }: { id: string }) {
     }
     setBusy(true)
     const kept = draft.ingredients.filter((i) => i.name.trim())
+    const nutrition = draft.nutrition && Object.values(draft.nutrition).some((v) => v != null) ? draft.nutrition : null
     const recipe: Recipe = {
       ...draft,
+      nutrition,
       title: draft.title.trim(),
       version: (existing?.version ?? 0) + 1,
       featured: false,
@@ -383,6 +386,30 @@ export function Editor({ id }: { id: string }) {
                     value={draft.servings}
                     onChange={(e) => edit({ servings: e.target.value })}
                   />
+                </label>
+                <label>
+                  热量 · kcal
+                  <input type="number" min={0} placeholder="无"
+                    value={draft.nutrition?.calories ?? ''}
+                    onChange={(e) => edit({ nutrition: { calories: e.target.value ? Number(e.target.value) : null, fat: draft.nutrition?.fat ?? null, protein: draft.nutrition?.protein ?? null, carbs: draft.nutrition?.carbs ?? null } })} />
+                </label>
+                <label>
+                  脂肪 · g
+                  <input type="number" min={0} step="0.1" placeholder="无"
+                    value={draft.nutrition?.fat ?? ''}
+                    onChange={(e) => edit({ nutrition: { calories: draft.nutrition?.calories ?? null, fat: e.target.value ? Number(e.target.value) : null, protein: draft.nutrition?.protein ?? null, carbs: draft.nutrition?.carbs ?? null } })} />
+                </label>
+                <label>
+                  蛋白质 · g
+                  <input type="number" min={0} step="0.1" placeholder="无"
+                    value={draft.nutrition?.protein ?? ''}
+                    onChange={(e) => edit({ nutrition: { calories: draft.nutrition?.calories ?? null, fat: draft.nutrition?.fat ?? null, protein: e.target.value ? Number(e.target.value) : null, carbs: draft.nutrition?.carbs ?? null } })} />
+                </label>
+                <label>
+                  碳水 · g
+                  <input type="number" min={0} step="0.1" placeholder="无"
+                    value={draft.nutrition?.carbs ?? ''}
+                    onChange={(e) => edit({ nutrition: { calories: draft.nutrition?.calories ?? null, fat: draft.nutrition?.fat ?? null, protein: draft.nutrition?.protein ?? null, carbs: e.target.value ? Number(e.target.value) : null } })} />
                 </label>
               </div>
               <fieldset className="k-tag-field">

@@ -36,6 +36,13 @@ export interface Recipe {
   featured?: boolean
   aliases?: string[]
   collection?: string
+  /** User-entered core nutrition; overrides the bundled estimate when present. */
+  nutrition?: {
+    calories: number | null
+    fat: number | null
+    protein: number | null
+    carbs: number | null
+  } | null
 }
 export interface Filter {
   query: string
