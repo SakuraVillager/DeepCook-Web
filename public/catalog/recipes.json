@@ -91,7 +91,8 @@
         "title": "步骤 1",
         "text": "原材料准备：猪五花肉切大块（约 4.5cm ，冷冻半小时至一小时更好切）",
         "minutes": 60,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-braised-pork-01.jpg"
       },
       {
         "id": "braised-pork-s2",
@@ -99,7 +100,8 @@
         "title": "步骤 2",
         "text": "豆皮切 2cm 的宽度",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-braised-pork-02.jpg"
       },
       {
         "id": "braised-pork-s3",
@@ -107,7 +109,8 @@
         "title": "步骤 3",
         "text": "生姜切片（每片厚度约 3mm ）",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-braised-pork-03.jpg"
       },
       {
         "id": "braised-pork-s4",
@@ -115,7 +118,8 @@
         "title": "步骤 4",
         "text": "水烧开",
         "minutes": 5,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-braised-pork-04.jpg"
       },
       {
         "id": "braised-pork-s5",
@@ -132,7 +136,8 @@
         "title": "步骤 6",
         "text": "大葱大葱白色的部分葱白",
         "minutes": 1,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-braised-pork-06.jpg"
       },
       {
         "id": "braised-pork-s7",
@@ -140,7 +145,8 @@
         "title": "步骤 7",
         "text": "开始制作：冷水锅中放入切好的猪五花肉，加入料酒与葱姜，煮 15 分钟去掉血腥",
         "minutes": 15,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-braised-pork-07.jpg"
       },
       {
         "id": "braised-pork-s8",
@@ -148,7 +154,8 @@
         "title": "步骤 8",
         "text": "锅中放入两片生姜提味",
         "minutes": 1,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-braised-pork-08.jpg"
       },
       {
         "id": "braised-pork-s9",
@@ -264,7 +271,8 @@
         "title": "步骤 1",
         "text": "鸡蛋加入牛奶以及 5ml 食用油搅拌均匀，备用",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-silky-eggs-01.jpg"
       },
       {
         "id": "silky-eggs-s2",
@@ -272,7 +280,8 @@
         "title": "步骤 2",
         "text": "大火烧热平底锅约 30s, 加入 5ml 食用油",
         "minutes": 1,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-silky-eggs-02.jpg"
       },
       {
         "id": "silky-eggs-s3",
@@ -458,7 +467,8 @@
         "title": "步骤 1",
         "text": "简易版本：手枪腿用剪刀去骨，鸡肉面用刀背拍打一遍，切条后切至 1.5cm 见方肉丁；泡于清水 10 分钟，捞出控干备用（若是鸡胸脯肉，则可以直接进行切丁以及之后的动作）",
         "minutes": 15,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-kung-pao-01.jpg"
       },
       {
         "id": "kung-pao-s2",
@@ -466,7 +476,8 @@
         "title": "步骤 2",
         "text": "取大葱葱绿与姜片 5g 于碗中，倒入 50g 开水备用；葱白切 1.5cm 圆粒备用；取花生放入微波炉高火 5 分钟焙干备用",
         "minutes": 10,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-kung-pao-02.jpg"
       },
       {
         "id": "kung-pao-s3",
@@ -474,7 +485,8 @@
         "title": "步骤 3",
         "text": "鸡丁中加入盐 2g，老抽酱油 5g，料酒 15g，淀粉 15g 搅拌均匀，至微微发干；缓慢加入部分葱姜水，搅拌鸡丁至粘手；保鲜膜密封，放入冰箱腌制 1 小时",
         "minutes": 5,
-        "kind": "PASSIVE"
+        "kind": "PASSIVE",
+        "image": "photos/step-kung-pao-03.jpg"
       },
       {
         "id": "kung-pao-s4",
@@ -482,7 +494,8 @@
         "title": "步骤 4",
         "text": "干辣椒切段；起锅，大火烧热转小火；放入干辣椒焙干至微微发糊，捞起备用；花椒焙干至有香味，捞起备用",
         "minutes": 5,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-kung-pao-04.jpg"
       },
       {
         "id": "kung-pao-s5",
@@ -499,7 +512,8 @@
         "title": "步骤 6",
         "text": "下入葱粒翻炒，加入余下葱姜水不够 100g 再加一点清水（务必是热水）；盖上锅盖，转中小火焖 2 分钟；",
         "minutes": 2,
-        "kind": "PASSIVE"
+        "kind": "PASSIVE",
+        "image": "photos/step-kung-pao-06.jpg"
       },
       {
         "id": "kung-pao-s7",
@@ -533,7 +547,8 @@
         "order": 10,
         "title": "步骤 10",
         "text": "相较于简单版本，这里更加推荐使用二荆条与生花生。并且加入了莴笋陪衬花生的香脆与鸡肉的松软",
-        "kind": "PASSIVE"
+        "kind": "PASSIVE",
+        "image": "photos/step-kung-pao-10.jpg"
       },
       {
         "id": "kung-pao-s11",
@@ -541,7 +556,8 @@
         "title": "步骤 11",
         "text": "稍加复杂但是更加令人垂涎欲滴的版本：莴笋去皮切至 1cm 见方的小块，备用；",
         "minutes": 5,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-kung-pao-11.jpg"
       },
       {
         "id": "kung-pao-s12",
@@ -549,7 +565,8 @@
         "title": "步骤 12",
         "text": "二荆条切成 1cm 长段；",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-kung-pao-12.jpg"
       },
       {
         "id": "kung-pao-s13",
@@ -557,7 +574,8 @@
         "title": "步骤 13",
         "text": "手枪腿用剪刀去骨，鸡肉面用刀背拍打一遍，切条后切至 1.5cm 见方肉丁；泡于清水 10 分钟，捞出控干备用（若是鸡胸脯肉，则可以直接进行切丁以及之后的动作）；",
         "minutes": 15,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-kung-pao-13.jpg"
       },
       {
         "id": "kung-pao-s14",
@@ -707,7 +725,8 @@
         "title": "步骤 1",
         "text": "姜切片切丝、香葱的葱白切段，葱绿切丝，切丝后放入冷水浸泡备用。",
         "minutes": 3,
-        "kind": "PASSIVE"
+        "kind": "PASSIVE",
+        "image": "photos/step-steamed-fish-01.jpg"
       },
       {
         "id": "steamed-fish-s2",
@@ -724,7 +743,8 @@
         "title": "步骤 3",
         "text": "补充一个鲈鱼改刀和摆盘的方法，改刀后可以让鲈鱼立起来蒸，均匀受热，同时吃起来更加方便，无需翻面。",
         "minutes": 2,
-        "kind": "PASSIVE"
+        "kind": "PASSIVE",
+        "image": "photos/step-steamed-fish-03.jpg"
       },
       {
         "id": "steamed-fish-s4",
@@ -732,7 +752,8 @@
         "title": "步骤 4",
         "text": "鱼肚内塞上姜和葱白，鱼身也撒上姜和葱白，量为备用的一半。蒸鱼的碟子用筷子将鱼跟碟子隔开蒸",
         "minutes": 3,
-        "kind": "PASSIVE"
+        "kind": "PASSIVE",
+        "image": "photos/step-steamed-fish-04.jpg"
       },
       {
         "id": "steamed-fish-s5",
@@ -740,7 +761,8 @@
         "title": "步骤 5",
         "text": "水烧热感觉到水温后放进入鱼",
         "minutes": 1,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-steamed-fish-05.jpg"
       },
       {
         "id": "steamed-fish-s6",
@@ -862,7 +884,8 @@
         "title": "步骤 1",
         "text": "准备原料：土豆、茄子、尖椒洗净。",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-three-treasures-01.jpg"
       },
       {
         "id": "three-treasures-s2",
@@ -870,7 +893,8 @@
         "title": "步骤 2",
         "text": "土豆去皮。",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-three-treasures-02.jpg"
       },
       {
         "id": "three-treasures-s3",
@@ -878,7 +902,8 @@
         "title": "步骤 3",
         "text": "茄子、土豆均切成 15g 的不规则的小块。",
         "minutes": 5,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-three-treasures-03.jpg"
       },
       {
         "id": "three-treasures-s4",
@@ -886,7 +911,8 @@
         "title": "步骤 4",
         "text": "尖椒用手顺着纹路撕即可，撕成比土豆、茄子略大 25%的块。",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-three-treasures-04.jpg"
       },
       {
         "id": "three-treasures-s5",
@@ -894,7 +920,8 @@
         "title": "步骤 5",
         "text": "尽可能除去青椒表面的水分，避免后续炸的时候炸水。考虑使用厨房纸或风干半小时。",
         "minutes": 30,
-        "kind": "PASSIVE"
+        "kind": "PASSIVE",
+        "image": "photos/step-three-treasures-05.jpg"
       },
       {
         "id": "three-treasures-s6",
@@ -902,7 +929,8 @@
         "title": "步骤 6",
         "text": "葱切 0.5cm 小段，共取 5g。蒜剁碎成蒜蓉取 15g，分成两份，各 7.5g。姜切沫取 5g。",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-three-treasures-06.jpg"
       },
       {
         "id": "three-treasures-s7",
@@ -910,7 +938,8 @@
         "title": "步骤 7",
         "text": "拿一个空碗，放入生抽 10ml、糖 10g、淀粉 8g，加入 80ml 清水，彻底搅拌均匀，作为调料碗，备用。",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-three-treasures-07.jpg"
       },
       {
         "id": "three-treasures-s8",
@@ -936,7 +965,8 @@
         "title": "步骤 10",
         "text": "捞出土豆，留下油。",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-three-treasures-10.jpg"
       },
       {
         "id": "three-treasures-s11",
@@ -953,7 +983,8 @@
         "title": "步骤 12",
         "text": "捞出茄子，留下油。（也可能没有残余的油了）",
         "minutes": 1,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-three-treasures-12.jpg"
       },
       {
         "id": "three-treasures-s13",
@@ -1130,7 +1161,8 @@
         "title": "步骤 1",
         "text": "备菜：大葱切成 3-4cm 的大段，用刀背拍一下",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-corn-soup-01.jpg"
       },
       {
         "id": "corn-soup-s2",
@@ -1138,7 +1170,8 @@
         "title": "步骤 2",
         "text": "玉米剁成小块",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-corn-soup-02.jpg"
       },
       {
         "id": "corn-soup-s3",
@@ -1146,7 +1179,8 @@
         "title": "步骤 3",
         "text": "胡箩卜切成滚刀块",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-corn-soup-03.jpg"
       },
       {
         "id": "corn-soup-s4",
@@ -1154,7 +1188,8 @@
         "title": "步骤 4",
         "text": "生姜去皮切大片",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-corn-soup-04.jpg"
       },
       {
         "id": "corn-soup-s5",
@@ -1304,7 +1339,8 @@
         "title": "步骤 1",
         "text": "大蒜和生姜切碎，备用",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-mapo-tofu-01.jpg"
       },
       {
         "id": "mapo-tofu-s2",
@@ -1312,7 +1348,8 @@
         "title": "步骤 2",
         "text": "小米辣切成辣椒圈，备用",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-mapo-tofu-02.jpg"
       },
       {
         "id": "mapo-tofu-s3",
@@ -1329,7 +1366,8 @@
         "title": "步骤 4",
         "text": "肉糜中加入一半的食盐和味极鲜酱油，搅拌均匀，备用",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-mapo-tofu-04.jpg"
       },
       {
         "id": "mapo-tofu-s5",
@@ -1337,7 +1375,8 @@
         "title": "步骤 5",
         "text": "鸭蛋用菜刀竖着对半切开（注意安全），去除蛋黄（一定要去除，不然会腥），剩下的蛋白捣碎成大约 2 mm * 2 mm 大小，不用太碎，备用",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-mapo-tofu-05.jpg"
       },
       {
         "id": "mapo-tofu-s6",
@@ -1345,7 +1384,8 @@
         "title": "步骤 6",
         "text": "打开豆腐包装，用水果刀将在盒子中的豆腐划成大约 2.5 cm * 3 cm 大小，备用",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-mapo-tofu-06.jpg"
       },
       {
         "id": "mapo-tofu-s7",
@@ -1483,7 +1523,8 @@
         "title": "步骤 1",
         "text": "花菜朵朝下，没入淡盐水中浸泡 20 分钟。然后洗净用小刀拆成小朵",
         "minutes": 25,
-        "kind": "PASSIVE"
+        "kind": "PASSIVE",
+        "image": "photos/step-cauliflower-01.jpg"
       },
       {
         "id": "cauliflower-s2",
@@ -1491,7 +1532,8 @@
         "title": "步骤 2",
         "text": "入开水锅中焯水 1 分钟，捞出立即用冷水冲淋至完全凉透，沥水备用",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-cauliflower-02.jpg"
       },
       {
         "id": "cauliflower-s3",
@@ -1499,7 +1541,8 @@
         "title": "步骤 3",
         "text": "五花肉切成薄片，大蒜白色切下用刀背拍扁，小红辣椒切成段",
         "minutes": 4,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-cauliflower-03.jpg"
       },
       {
         "id": "cauliflower-s4",
@@ -1507,7 +1550,8 @@
         "title": "步骤 4",
         "text": "锅烧热放油，油热下大葱白爆香",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-cauliflower-04.jpg"
       },
       {
         "id": "cauliflower-s5",
@@ -1628,7 +1672,8 @@
         "title": "步骤 1",
         "text": "菜心洗净，去除根部比较硬或老的地方。此处还用刀刮了刮菜心根茎部分，刮掉外面那层比较硬的，菜心内部更可口，但要注意根茎白灼时长，时间太长的话根茎不脆了",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-greens-01.jpg"
       },
       {
         "id": "greens-s2",
@@ -1636,7 +1681,8 @@
         "title": "步骤 2",
         "text": "大蒜切成蒜末，有洋葱顺便加了点洋葱",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-greens-02.jpg"
       },
       {
         "id": "greens-s3",
@@ -1644,7 +1690,8 @@
         "title": "步骤 3",
         "text": "调制灵魂料汁：生抽 5g 吧、蚝油 5g，加 3g 糖和 100g 清水半碗成一碗汁儿\n>如果要是加淀粉，汤汁儿煮沸后更容易挂在菜心上，味道会更重一些，广东人可能吃不惯",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-greens-03.jpg"
       },
       {
         "id": "greens-s4",
@@ -1789,7 +1836,8 @@
         "title": "步骤 2",
         "text": "手撕包菜，碗中放入 2 g 盐，清洗包菜并沥干备用【参见图二】",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-cabbage-02.jpg"
       },
       {
         "id": "cabbage-s3",
@@ -1797,7 +1845,8 @@
         "title": "步骤 3",
         "text": "姜片、蒜头、小米辣、蒜苗处理后备用【参见图三】",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-cabbage-03.jpg"
       },
       {
         "id": "cabbage-s4",
@@ -1805,7 +1854,8 @@
         "title": "步骤 4",
         "text": "五花肉切片，清水清洗后备用",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-cabbage-04.jpg"
       },
       {
         "id": "cabbage-s5",
@@ -1920,7 +1970,8 @@
         "title": "步骤 1",
         "text": "剪虾枪到根上，虾须虾爪都剪掉，沙包挑掉，开背虾线挑出来，洗净备用",
         "minutes": 5,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-shrimp-01.jpg"
       },
       {
         "id": "shrimp-s2",
@@ -1928,7 +1979,8 @@
         "title": "步骤 2",
         "text": "炸料油\n- 油温三成热放花椒，油热离火，放葱姜（不要让油变色最好）葱稍微变黄沥油 （葱油弄多了可以留着作为拌面使用）。",
         "minutes": 3,
-        "kind": "PASSIVE"
+        "kind": "PASSIVE",
+        "image": "photos/step-shrimp-02.jpg"
       },
       {
         "id": "shrimp-s3",
@@ -1954,7 +2006,8 @@
         "title": "步骤 5",
         "text": "皮亮虾弯就可以起锅，虾摆盘",
         "minutes": 1,
-        "kind": "PASSIVE"
+        "kind": "PASSIVE",
+        "image": "photos/step-shrimp-05.jpg"
       },
       {
         "id": "shrimp-s6",
@@ -2079,7 +2132,8 @@
         "title": "步骤 1",
         "text": "西红柿切成小丁、鸡蛋打入碗中搅拌、豆腐切块备用",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-tomato-tofu-01.jpg"
       },
       {
         "id": "tomato-tofu-s2",
@@ -2194,7 +2248,8 @@
         "title": "步骤 2",
         "text": "用黄油或人造黄油预热平底锅，倒入面糊。",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-world-danish-pancake-02.jpg"
       },
       {
         "id": "world-danish-pancake-s3",
@@ -2202,7 +2257,8 @@
         "title": "步骤 3",
         "text": "一面开始变褐时翻面。",
         "minutes": 1,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-world-danish-pancake-03.jpg"
       },
       {
         "id": "world-danish-pancake-s4",
@@ -2335,7 +2391,8 @@
         "title": "步骤 1",
         "text": "所有蔬菜去皮、刨丝或切片。土豆片暂浸冷水防氧化，用前沥干。",
         "minutes": 5,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-world-ukrainian-borscht-01.jpg"
       },
       {
         "id": "world-ukrainian-borscht-s2",
@@ -2343,7 +2400,8 @@
         "title": "步骤 2",
         "text": "大汤锅（至少 5.5 夸脱）中大火加热，加入 2 汤匙橄榄油。",
         "minutes": 3,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-world-ukrainian-borscht-02.jpg"
       },
       {
         "id": "world-ukrainian-borscht-s3",
@@ -2360,7 +2418,8 @@
         "title": "步骤 4",
         "text": "加入 8 杯高汤和 2 杯水。",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-world-ukrainian-borscht-04.jpg"
       },
       {
         "id": "world-ukrainian-borscht-s5",
@@ -2368,7 +2427,8 @@
         "title": "步骤 5",
         "text": "加入土豆片、胡萝卜片，煮 10–15 分钟，至叉子可轻松穿透。",
         "minutes": 15,
-        "kind": "PASSIVE"
+        "kind": "PASSIVE",
+        "image": "photos/step-world-ukrainian-borscht-05.jpg"
       },
       {
         "id": "world-ukrainian-borscht-s6",
@@ -2376,7 +2436,8 @@
         "title": "步骤 6",
         "text": "其间另用大平底锅中大火加热 2 汤匙油。",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-world-ukrainian-borscht-06.jpg"
       },
       {
         "id": "world-ukrainian-borscht-s7",
@@ -2490,7 +2551,8 @@
         "title": "步骤 1",
         "text": "番茄用热水烫一下，便于去皮。",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-world-shakshouka-01.jpg"
       },
       {
         "id": "world-shakshouka-s2",
@@ -2516,7 +2578,8 @@
         "title": "步骤 4",
         "text": "加入番茄。",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-world-shakshouka-04.jpg"
       },
       {
         "id": "world-shakshouka-s5",
@@ -2524,7 +2587,8 @@
         "title": "步骤 5",
         "text": "加入孜然、甜红椒粉等调味料。",
         "minutes": 2,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-world-shakshouka-05.jpg"
       },
       {
         "id": "world-shakshouka-s6",
@@ -2541,7 +2605,8 @@
         "title": "步骤 7",
         "text": "打入鸡蛋。",
         "minutes": 1,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-world-shakshouka-07.jpg"
       },
       {
         "id": "world-shakshouka-s8",
@@ -2549,7 +2614,8 @@
         "title": "步骤 8",
         "text": "在鸡蛋上调味。",
         "minutes": 1,
-        "kind": "ACTIVE"
+        "kind": "ACTIVE",
+        "image": "photos/step-world-shakshouka-08.jpg"
       },
       {
         "id": "world-shakshouka-s9",
